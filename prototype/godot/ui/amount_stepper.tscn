@@ -1,0 +1,32 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://ui/amount_stepper.gd" id="1"]
+[ext_resource type="PackedScene" path="res://ui/club_button.tscn" id="2"]
+
+[node name="AmountStepper" type="Control"]
+custom_minimum_size = Vector2(158, 44)
+script = ExtResource("1")
+
+[node name="Decrease" parent="." instance=ExtResource("2")]
+text = "−"
+tooltip_text = "Decrease amount"
+subtle_border = true
+
+[node name="Amount" type="LineEdit" parent="."]
+offset_left = 45.0
+offset_right = 113.0
+offset_bottom = 44.0
+alignment = 1
+max_length = 6
+caret_blink = true
+virtual_keyboard_type = 2
+select_all_on_focus = true
+tooltip_text = "Raise amount"
+
+[node name="Increase" parent="." instance=ExtResource("2")]
+offset_left = 114.0
+offset_right = 158.0
+offset_bottom = 44.0
+text = "+"
+tooltip_text = "Increase amount"
+subtle_border = true

@@ -1,6 +1,16 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=4 format=3]
 
 [ext_resource type="Script" path="res://table.gd" id="1"]
+[ext_resource type="PackedScene" path="res://ui/action_dock.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://ui/pot.tscn" id="3"]
 
 [node name="LookingGlassClub" type="Node2D"]
 script = ExtResource("1")
+
+[node name="Seats" type="Node2D" parent="."]
+
+[node name="Pot" parent="." instance=ExtResource("3")]
+
+[node name="Cards" type="Node2D" parent="."]
+
+[node name="Dock" parent="." instance=ExtResource("2")]

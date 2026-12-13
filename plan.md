@@ -520,6 +520,15 @@ Section 19 supplies the detailed M0/M1 implementation plan. Review it before exe
 
 ## 18. Checkpoint and resumption notes
 
+### G2 reusable Godot UI — 2026-12-13
+
+Branch `codex/g2-godot-ui` extracts the Looking Glass Club palette and eight
+[reusable scenes](prototype/godot/README.md#reusable-ui). The scripted table
+and a local component gallery exercise the shared controls. Godot 4.5.1
+desktop and portrait checks and local Wrangler Chromium checks passed.
+The hosted Worker remains on G1. Login, lobby and server integration are
+outside this phase. The next proposed phase is the Godot login and lobby.
+
 ### G1 standalone Godot web validation — 2026-12-13
 
 The selected client direction is standalone Godot with the existing NestJS
