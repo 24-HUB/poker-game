@@ -7,12 +7,43 @@ Open project.godot in Godot 4.5.1 and press F5. Resize the window to switch
 between desktop and portrait compositions. The six generated portraits follow
 the [approved concept](../../docs/design/approved-theme-v4.png).
 
-After the deal, fold, call or use the minus and plus buttons to adjust the
-raise in steps of 20. The local 30-second demo timer folds on expiry. A call
-or raise deals the river with one assumed caller. Choose Replay hand to reset.
+After the deal, fold, call or type a raise amount. The minus and plus buttons
+adjust the raise in steps of 20. The local 30-second demo timer folds on expiry.
+A call or raise deals the river with one assumed caller. The demo returns
+unmatched chips when a raise exceeds the caller's stack. Choose Replay hand
+or press Enter with Replay focused to reset.
 This scripted visual study uses mock balances and actions. It has no server
 connection, hand evaluation or persistent state. See the
 [standalone Web export](../web/README.md) for browser testing.
+
+## Reusable UI
+
+Open [gallery.tscn](gallery.tscn) and press F6 to try the components outside
+the hand. The gallery is excluded from the Web preset. F5 runs the table.
+
+![Looking Glass Club controls](../looking-glass-ui.png)
+
+Instantiate scenes from [ui](ui/) and add them to the scene tree before calling
+their methods. The controls use their top-left corner as the origin. Cards,
+portraits, pots and seats use a center point. Colors and panel styles live
+in [palette.gd](ui/palette.gd).
+
+| Scene | Use |
+| --- | --- |
+| Club button | Set `primary` before adding. Call `present(caption, locked, pending)` and connect `pressed`. |
+| Field | Set caption, hint, placeholder and optional secret mode. Listen for `edited` and `submitted`. Call `set_feedback(error, read_only)` to show validation. |
+| Amount stepper | Call `configure(low, high, increment, initial)`. Listen for `changed`. Enter or blur commits typed integers within bounds. |
+| Action dock | Set `layout(compact)` and call `begin(cost, low, high, increment, initial)`. Listen for `selected(action, total)` and `replay_requested`. Only a raise supplies a total. Use `set_locked(true, true)` for pending requests. |
+| Portrait | Select a tile from the 3 × 2 atlas and set radius and highlight. |
+| Player seat | Use `configure` for identity and layout, then `update_state` for stack, status and optional seconds left. |
+| Playing card | Use `set_face` with a rank, suit and optional winning flag. `show_back()` clears face data. `deal` takes progress from the caller. |
+| Pot | Set amount and compact mode. Call `queue_redraw()` after runtime property changes. |
+
+The table supplies mock data, timing and action handling. Future screens
+should supply their own data and connect the signals they need. These scenes
+do not authorize actions or manage accounts.
+
+## Checks
 
 Run from this folder with Godot on PATH. The capture commands replace the previews.
 
@@ -22,4 +53,5 @@ godot --resolution 1280x720 --script smoke.gd
 godot --resolution 360x640 --script smoke.gd
 godot --resolution 1280x720 -- --capture
 godot --resolution 360x640 -- --capture
+godot --resolution 1280x720 res://gallery.tscn -- --gallery
 ```
