@@ -31,23 +31,37 @@ try {
     const shot = async name => page.screenshot({
       path: fileURLToPath(new URL("./dist/" + viewport.width + "-" + name + ".png", import.meta.url))
     });
-    // Sample the cobalt raise button from the composed image, including WebGL.
-    const raiseVisible = async () => {
+    // Sample cobalt actions from the composed image, including WebGL.
+    const blueAt = (desktop, portrait) => async () => {
       const screenshot = await page.screenshot();
-      return page.evaluate(async ({ data, mobile }) => {
+      return page.evaluate(async ({ data, point }) => {
         const image = new Image();
         image.src = "data:image/png;base64," + data;
         await image.decode();
         const ctx = document.createElement("canvas").getContext("2d");
-        ctx.drawImage(image, mobile ? 255 : 820, mobile ? 590 : 655, 1, 1, 0, 0, 1, 1);
+        ctx.drawImage(image, ...point, 1, 1, 0, 0, 1, 1);
         const [r,g,b] = ctx.getImageData(0,0,1,1).data;
         return b > 145 && r < 65 && g > 48;
-      }, { data: screenshot.toString("base64"), mobile });
+      }, { data: screenshot.toString("base64"), point: mobile ? portrait : desktop });
     };
+    const loginVisible = blueAt([692,550], [57,490]);
+    const lobbyVisible = blueAt([312,345], [50,290]);
+    const raiseVisible = blueAt([820,655], [255,590]);
+    const apiRequests = [];
+    page.on("request", req => {
+      if (new URL(req.url()).pathname.startsWith("/api/")) apiRequests.push(req.method());
+    });
     const start = Date.now();
     await page.goto(url.href);
-    await expect.poll(raiseVisible, { timeout: 20000 }).toBe(true);
+    await expect.poll(loginVisible, { timeout: 20000 }).toBe(true);
     console.log(viewport.width, "first observed controls (ms)", Date.now() - start);
+    await shot("login");
+    await input(...(mobile ? [180,500] : [840,560]));
+    await expect.poll(lobbyVisible).toBe(true);
+    await page.waitForTimeout(700);
+    await shot("lobby");
+    await input(...(mobile ? [180,477] : [510,557]));
+    await expect.poll(raiseVisible).toBe(true);
     await page.waitForTimeout(1550);
     await shot("turn");
     await input(...(mobile ? [323,542] : [1207,671]));
@@ -57,8 +71,13 @@ try {
     await shot("river");
     await input(...(mobile ? [180,605] : [640,670]));
     await expect.poll(raiseVisible).toBe(true);
+    await input(...(mobile ? [50,29] : [640,37]));
+    await expect.poll(lobbyVisible).toBe(true);
+    await input(...(mobile ? [290,35] : [1180,44]));
+    await expect.poll(loginVisible).toBe(true);
+    assert.deepEqual(apiRequests, []);
     assert.deepEqual(errors, []);
-    console.log("Raise and replay passed", viewport);
+    console.log("Demo login, practice, raise, replay, return and sign-out passed", viewport);
     await page.close();
   }
 } finally {

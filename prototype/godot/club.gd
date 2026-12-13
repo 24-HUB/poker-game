@@ -1,0 +1,330 @@
+extends Node2D
+
+const Art = preload("res://club_art.gd")
+const Palette = preload("res://ui/palette.gd")
+const Field = preload("res://ui/field.tscn")
+const ClubButton = preload("res://ui/club_button.tscn")
+const Portrait = preload("res://ui/portrait.tscn")
+const Card = preload("res://ui/playing_card.tscn")
+const Table = preload("res://table.tscn")
+const DEMO_ROOM = "CLUB08"
+
+@onready var session = $Session
+@onready var canvas = $Canvas
+var compact := false
+var screen := ""
+var busy := false
+var motion: Tween
+var content: Node2D
+var email
+var password
+var room
+var submit
+var feedback: Label
+var table
+var room_title := "Tea Party"
+var fan: Array[Node2D] = []
+
+
+func _ready():
+	get_viewport().size_changed.connect(layout)
+	layout()
+	if session.connected:
+		restore()
+	else:
+		page("login")
+
+
+func layout():
+	var viewport := get_viewport_rect().size
+	var small := viewport.x < viewport.y
+	var design := Vector2(360,640) if small else Vector2(1280,720)
+	canvas.scale = Vector2.ONE * minf(viewport.x / design.x, viewport.y / design.y)
+	canvas.position = (viewport - design * canvas.scale) / 2
+	if compact != small:
+		compact = small
+		if screen != "" and not table:
+			page(screen, false)
+
+
+func page(next: String, animate := true):
+	var values := {}
+	if screen == next:
+		for child in content.get_children():
+			if child.has_node("Input"):
+				values[child.caption] = child.get_node("Input").text
+	if motion:
+		motion.kill()
+	for child in canvas.get_children():
+		# Finish dispatching the current touch before freeing its target.
+		child.hide()
+		child.queue_free()
+	screen = next
+	fan.clear()
+	var art := Art.new()
+	art.compact = compact
+	art.login = screen in ["login", "restore"]
+	art.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS
+	canvas.add_child(art)
+	content = Node2D.new()
+	canvas.add_child(content)
+	if art.login:
+		login()
+	else:
+		lobby()
+	for child in content.get_children():
+		if child.has_node("Input") and values.has(child.caption):
+			child.get_node("Input").text = values[child.caption]
+	if animate and not session.reduced_motion:
+		content.modulate.a = 0
+		content.position.y = 15
+		art.reveal = 0
+		motion = create_tween().set_parallel().set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		motion.tween_property(content, "modulate:a", 1.0, 0.18)
+		motion.tween_property(content, "position:y", 0.0, 0.24)
+		motion.tween_property(art, "reveal", 1.0, 0.65)
+		for card in fan:
+			var target := card.position
+			var angle := card.rotation
+			card.position = Vector2(518, 557)
+			card.rotation = 0
+			motion.tween_property(card, "position", target, 0.38).set_delay(0.12)
+			motion.tween_property(card, "rotation", angle, 0.38).set_delay(0.12)
+
+
+func place(node: Control, desktop: Rect2, mobile: Rect2):
+	var rect := mobile if compact else desktop
+	node.position = rect.position
+	node.size = rect.size
+	content.add_child(node)
+
+
+func text_line(value: String, y: int, sy: int, points := 19, small := 15, color := Palette.INK) -> Label:
+	var item := Label.new()
+	item.text = value
+	item.add_theme_font_size_override("font_size", small if compact else points)
+	item.add_theme_color_override("font_color", color)
+	item.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	item.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	item.clip_text = true
+	item.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var auth := screen in ["login", "restore"]
+	place(item, Rect2(630 if auth else 253,y,430 if auth else 530,points+14), Rect2(18,sy,324,small+12))
+	return item
+
+
+func button(title: String, desktop: Rect2, mobile: Rect2, callback: Callable, primary := false, points := 18, small := 16):
+	var item = ClubButton.instantiate()
+	item.primary = primary
+	item.text = title
+	item.pressed.connect(callback)
+	place(item, desktop, mobile)
+	item.add_theme_font_size_override("font_size", small if compact else points)
+	item.disabled = busy
+	return item
+
+
+func field(title: String, placeholder: String, secret: bool, y: int, sy: int):
+	var item = Field.instantiate()
+	item.caption = title
+	item.secret = secret
+	item.placeholder = placeholder
+	var x := 660 if screen == "login" else 304
+	place(item, Rect2(x,y,370 if screen == "login" else 428,108), Rect2(34,sy,292,108))
+	item.set_feedback("", busy)
+	item.edited.connect(func(_value): item.set_feedback())
+	return item
+
+
+func login():
+	if screen == "restore":
+		text_line("Checking session" if busy else "Session unavailable", 281,218,30,23)
+		feedback = text_line("",337,275,17,14,Palette.DANGER)
+		if not busy:
+			button("Retry", Rect2(660,405,370,56), Rect2(34,340,292,54), restore, true)
+		return
+	text_line("Sign in", 181,140,38,30)
+	text_line("Enter your account details" if session.connected else "Local demo   /   Use the sample account", 239,185,17,14,Palette.MUTED)
+	email = field("Email", "name@example.com", false, 286,230)
+	password = field("Password", "Your password", true, 398,338)
+	email.get_node("Input").virtual_keyboard_type = LineEdit.KEYBOARD_TYPE_EMAIL_ADDRESS
+	email.submitted.connect(func(_value): password.get_node("Input").grab_focus())
+	password.submitted.connect(func(_value): sign_in())
+	submit = button("Sign in", Rect2(660,532,370,58), Rect2(34,473,292,54), sign_in, true,22,19)
+	submit.present("Sign in", busy, busy)
+	feedback = text_line("",496,439,16,14,Palette.DANGER)
+	if not session.connected:
+		email.get_node("Input").text = session.DEMO_EMAIL
+		password.get_node("Input").text = session.DEMO_PASSWORD
+		text_line("alice@example.test   /   teatime", 607,541,16,15,Palette.MUTED)
+
+
+func restore():
+	busy = true
+	page("restore")
+	var error = await session.restore()
+	busy = false
+	if error:
+		page("restore", false)
+		feedback.text = error
+	else:
+		page("login" if session.display_name.is_empty() else "lobby")
+
+
+func sign_in():
+	if busy:
+		return
+	var address: String = email.get_node("Input").text.strip_edges()
+	var secret: String = password.get_node("Input").text
+	var parts := address.split("@")
+	var valid := parts.size() == 2 and not parts[0].is_empty() and not address.contains(" ")
+	if valid:
+		valid = parts[1].contains(".") and not parts[1].begins_with(".") and not parts[1].ends_with(".")
+	email.set_feedback("" if valid else "Enter a valid email address.")
+	password.set_feedback("Enter your password." if secret.is_empty() else "")
+	feedback.text = ""
+	if not valid or secret.is_empty():
+		return
+	busy = true
+	email.set_feedback("", true)
+	password.set_feedback("", true)
+	password.get_node("Input").clear()
+	submit.present("Sign in", true, true)
+	var error = await session.sign_in(address, secret)
+	busy = false
+	if error:
+		feedback.text = error
+		email.set_feedback()
+		password.set_feedback()
+		submit.present("Sign in")
+	else:
+		page("lobby")
+
+
+func sign_out():
+	if busy:
+		return
+	busy = true
+	page(screen, false)
+	feedback.text = "Signing out…"
+	var error = await session.sign_out()
+	busy = false
+	page(screen if error else "login")
+	feedback.text = error
+
+
+func lobby():
+	button("Sign out", Rect2(1117,21,132,48), Rect2(246,14,104,44), sign_out, false,17,14)
+	var tickets = button("Tickets   25", Rect2(930,21,150,48), Rect2(221,94,119,44), page.bind("tickets"), false,17,14)
+	quiet_button(tickets)
+	var links := ["lobby", "collection", "pulls"]
+	for i in 3:
+		var link = button(["Lobby","Collection","Cosmetic pulls"][i], Rect2(20,158+i*73,170,56),
+			Rect2(6+i*114,578,112,48), page.bind(links[i]), screen == links[i],17,13)
+		if screen != links[i]:
+			quiet_button(link)
+	var portrait = Portrait.instantiate()
+	portrait.index = 5
+	portrait.radius = 23
+	portrait.position = Vector2(46,116) if compact else Vector2(879,45)
+	content.add_child(portrait)
+	var greeting := text_line("Welcome, " + session.display_name, 147,103,19,14,Palette.MUTED)
+	if compact:
+		greeting.position.x = 82
+		greeting.size.x = 134
+		greeting.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+	feedback = text_line("",636,516,16,14,Palette.DANGER)
+	match screen:
+		"lobby":
+			text_line("Play with friends", 192,165,49,30)
+			text_line("Private table   /   Local preview", 262,213,18,15,Palette.MUTED)
+			button("+   Create Room", Rect2(288,320,460,70), Rect2(24,269,312,64), page.bind("create"), true,25,21)
+			button("Join Room", Rect2(288,406,460,66), Rect2(24,349,312,62), page.bind("join"), false,24,20)
+			if not compact:
+				for side in [-1, 1]:
+					var card = Card.instantiate()
+					card.position = Vector2(518 + side * 162, 557)
+					card.scale = Vector2.ONE * 0.56
+					card.rotation = side * 0.27
+					card.set_face("A", 2 if side < 0 else 0)
+					fan.append(card)
+					content.add_child(card)
+			button("Practice hand", Rect2(400,531,236,56), Rect2(64,451,232,50), play, false,19,16)
+		"create", "join":
+			var creating := screen == "create"
+			text_line("Create Room" if creating else "Join Room",196,169,38,29)
+			text_line("Local preview   /   No multiplayer",260,222,17,15,Palette.MUTED)
+			room = field("Room name" if creating else "Demo room code", "Tea Party" if creating else DEMO_ROOM, false, 315,266)
+			room.get_node("Input").max_length = 24
+			if creating:
+				room.get_node("Input").text = "Tea Party"
+			room.submitted.connect(func(_value): enter_room())
+			button("Create demo room" if creating else "Join demo room", Rect2(304,439,428,62), Rect2(34,390,292,53), enter_room,true,22,17)
+			back()
+		"room":
+			text_line(room_title,201,170,36,24)
+			text_line("Demo room   /   " + DEMO_ROOM,266,225,18,16,Palette.MUTED)
+			text_line("You and five simulated players",330,280,22,17)
+			text_line("Blinds 10 / 20    ·    No ticket rewards",374,325,17,15,Palette.MUTED)
+			button("Start hand", Rect2(304,439,428,62), Rect2(34,390,292,53), play,true,22,18)
+			back()
+		"collection":
+			text_line("Collection",196,167,38,28)
+			var alice = Portrait.instantiate()
+			alice.index = 5
+			alice.radius = 64
+			alice.position = Vector2(180,307) if compact else Vector2(518,360)
+			content.add_child(alice)
+			text_line("Alice   /   Default portrait",453,402,19,16)
+			back()
+		"pulls", "tickets":
+			text_line("Cosmetic pulls" if screen == "pulls" else "Tickets",196,170,38,28)
+			text_line("25 sample tickets",290,244,24,20,Palette.BLUE)
+			text_line("Earn tickets by completing hands with friends.",356,305,18,14)
+			text_line("Demo hands do not earn or spend tickets.",398,350,17,14,Palette.MUTED)
+			back()
+
+
+func quiet_button(item: Button):
+	item.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
+	item.add_theme_color_override("font_color", Palette.BLUE)
+
+
+func back():
+	button("Back to lobby", Rect2(390,533,256,54), Rect2(64,457,232,50), page.bind("lobby"))
+
+
+func enter_room():
+	var value: String = room.get_node("Input").text.strip_edges()
+	if screen == "create" and value.is_empty():
+		room.set_feedback("Enter a room name.")
+		return
+	if screen == "join" and value.to_upper() != DEMO_ROOM:
+		room.set_feedback("Use demo code " + DEMO_ROOM + ".")
+		return
+	room_title = value if screen == "create" else "Tea Party"
+	page("room")
+
+
+func play():
+	canvas.hide()
+	table = Table.instantiate()
+	table.show_lobby_link = true
+	add_child(table)
+	var exit_button = ClubButton.instantiate()
+	exit_button.text = "Lobby"
+	table.add_child(exit_button)
+	var position_exit := func():
+		exit_button.size = Vector2(84, 44) if table.phone else Vector2(112, 46)
+		exit_button.position = Vector2(10, 8) if table.phone else Vector2(584, 16)
+		exit_button.add_theme_font_size_override("font_size", 15)
+	position_exit.call()
+	get_viewport().size_changed.connect(position_exit)
+	exit_button.pressed.connect(func():
+		get_viewport().size_changed.disconnect(position_exit)
+		table.queue_free()
+		table = null
+		canvas.show()
+		layout()
+		page("lobby")
+	)
