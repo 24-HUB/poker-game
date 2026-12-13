@@ -11,7 +11,8 @@ After the deal, fold, call or use the minus and plus buttons to adjust the
 raise in steps of 20. The local 30-second demo timer folds on expiry. A call
 or raise deals the river with one assumed caller. Choose Replay hand to reset.
 This scripted visual study uses mock balances and actions. It has no server
-connection, hand evaluation, persistent state or web export.
+connection, hand evaluation or persistent state. See the
+[standalone Web export](../web/README.md) for browser testing.
 
 Run from this folder with Godot on PATH. The capture commands replace the previews.
 

@@ -520,6 +520,17 @@ Section 19 supplies the detailed M0/M1 implementation plan. Review it before exe
 
 ## 18. Checkpoint and resumption notes
 
+### G1 standalone Godot web validation — 2026-12-13
+
+The selected client direction is standalone Godot with the existing NestJS
+backend and MongoDB. The current Next.js app stays in place during validation.
+Branch `codex/g1-godot-web` includes the prototype from PR #39 and adds a
+[separate Cloudflare preview](prototype/web/README.md). Godot 4.5.1 Web export,
+local Wrangler, Chromium desktop and emulated touch, release file integrity
+and Wrangler dry run passed. The 38,034,280-byte engine fits as a 9,331,566-byte
+gzip asset. Live Free-tier verification awaits Wrangler sign-in. No backend
+connection, database change, production cutover or physical device test.
+
 ### Godot visual experiment — 2026-12-13
 
 Branch `codex/godot-table` adds a standalone [six-seat table](prototype/godot/README.md)
