@@ -520,6 +520,15 @@ Section 19 supplies the detailed M0/M1 implementation plan. Review it before exe
 
 ## 18. Checkpoint and resumption notes
 
+### G3 Godot login and animated lobby — 2026-12-13
+
+Branch `codex/g3-godot-lobby` adds a [Godot sign-in and lobby](prototype/godot/README.md)
+using the G2 fields, buttons, portraits and cards. The default standalone
+build uses a sample identity and simulated rooms. The optional same-origin
+session client was tested with Playwright fixtures. Desktop and portrait
+Godot and local Chromium flows passed. No live deployment, account changes
+or backend changes. Real room transport and reconnect remain G4 work.
+
 ### G2 reusable Godot UI — 2026-12-13
 
 Branch `codex/g2-godot-ui` extracts the Looking Glass Club palette and eight

@@ -1,9 +1,27 @@
 # Looking Glass Club
 
+![Sign in](../looking-glass-login.png)
+![Lobby](../looking-glass-lobby.png)
+
+Open project.godot in Godot 4.5.1 and press F5. The standalone demo fills
+in `alice@example.test` and `teatime` for you. Use only this sample account.
+Choose **Sign in**, then **Practice hand**, **Create Room** or **Join Room**
+with demo code `CLUB08`. Use **Lobby** at the table to return and sign out.
+Rooms, portraits, tickets and cosmetic previews are local examples.
+
+The [mobile sign-in](../looking-glass-login-mobile.png) and
+[mobile lobby](../looking-glass-lobby-mobile.png) use compact navigation.
+Browser reduced-motion preferences disable the lobby entrance, watch swing
+and card fan. Alice is copied from `prototype/assets/hostess.png` so the
+project can import it directly. This is provisional artwork subject to the
+[original usage note](../../apps/web/public/art/README.md#historical-prototype).
+
+## Practice table
+
 ![Desktop table](../looking-glass-table.png)
 ![Portrait table](../looking-glass-portrait.png)
 
-Open project.godot in Godot 4.5.1 and press F5. Resize the window to switch
+Open table.tscn and press F6 to run it alone. Resize the window to switch
 between desktop and portrait compositions. The six generated portraits follow
 the [approved concept](../../docs/design/approved-theme-v4.png).
 
@@ -19,7 +37,7 @@ connection, hand evaluation or persistent state. See the
 ## Reusable UI
 
 Open [gallery.tscn](gallery.tscn) and press F6 to try the components outside
-the hand. The gallery is excluded from the Web preset. F5 runs the table.
+the hand. The gallery is excluded from the Web preset. F5 runs the sign-in flow.
 
 ![Looking Glass Club controls](../looking-glass-ui.png)
 
@@ -51,7 +69,9 @@ Run from this folder with Godot on PATH. The capture commands replace the previe
 godot --headless --import
 godot --resolution 1280x720 --script smoke.gd
 godot --resolution 360x640 --script smoke.gd
-godot --resolution 1280x720 -- --capture
-godot --resolution 360x640 -- --capture
+godot --resolution 1280x720 --script club_smoke.gd -- --capture
+godot --resolution 360x640 --script club_smoke.gd -- --capture
+godot --resolution 1280x720 res://table.tscn -- --capture
+godot --resolution 360x640 res://table.tscn -- --capture
 godot --resolution 1280x720 res://gallery.tscn -- --gallery
 ```

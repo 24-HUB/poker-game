@@ -18,6 +18,7 @@ var elapsed := 0.0
 var action := -1
 var amount := 240
 var phone := false
+var show_lobby_link := false
 var center := Vector2.ZERO
 
 @onready var dock = $Dock
@@ -161,7 +162,8 @@ func backdrop():
 	draw_set_transform(header, 0, Vector2.ONE * (0.56 if phone else 0.82))
 	pip(Vector2.ZERO, 1, BLUE)
 	draw_set_transform(Vector2.ZERO)
-	label(header + Vector2(98 if phone else 164,0), "Looking Glass Club", 17 if phone else 29, INK)
+	if not (phone and show_lobby_link):
+		label(header + Vector2(98 if phone else 164,0), "Looking Glass Club", 17 if phone else 29, INK)
 	label(Vector2(285,29) if phone else Vector2(1094,40), "08   /   10 · 20" if phone else "HAND  08     /     BLINDS  10 · 20", 14 if phone else 19, INK)
 	var radii := Vector2(163,223) if phone else Vector2(524,258)
 	for i in 4:

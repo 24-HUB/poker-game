@@ -1,6 +1,6 @@
-# G1 · Looking Glass Club web preview
+# Looking Glass Club web preview
 
-This isolated Worker serves the scripted Godot table. It has no custom routes,
+This isolated Worker serves the Godot sign-in demo, lobby and scripted table. It has no custom routes,
 API bindings, account data or connection to the live application. The web
 client uses the single-threaded Compatibility renderer and needs WebGL 2.
 
@@ -23,15 +23,28 @@ Stop if any build step fails. In another terminal at the repository root run
 
 ```powershell
 node prototype/web/smoke.mjs
+node prototype/web/auth-smoke.mjs
 pnpm --dir apps/web exec wrangler deploy --dry-run --config ../../prototype/web/wrangler.jsonc
 ```
 
 The smoke test compares the decoded WASM and game pack against the local
-build. It checks the raise button, steps the bet, raises and replays using
-mouse and emulated touch. Inspect the turn and river screenshots in
+build. It signs in with the sample account, enters practice, steps the bet,
+raises, replays and signs out using mouse and emulated touch. Inspect screenshots in
 `prototype/web/dist`. The control timing includes browser polling and the
 initial deal takes another 1.3 seconds. Local timing cannot predict network
 performance or physical phone compatibility.
+
+## Session integration
+
+By default the demo uses local sample values and sends no API requests.
+Only a host serving the existing authenticated API on the same origin should
+set `data-club-auth="same-origin"` on the exported HTML root. This switches
+the client to `GET /api/me`, `POST /api/auth/sign-in/email` and
+`POST /api/auth/sign-out`. The browser manages the HttpOnly cookie.
+The isolated Worker has no API proxy. The auth smoke test sets the attribute
+in Playwright and intercepts all API requests with local fixtures to verify
+rejection, sign-in, cookie restoration after reload and sign-out.
+Room actions and ticket counts remain illustrative in both modes.
 
 ## Free-tier packaging
 

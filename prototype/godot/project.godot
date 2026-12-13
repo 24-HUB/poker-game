@@ -2,7 +2,7 @@ config_version=5
 
 [application]
 config/name="Looking Glass Club"
-run/main_scene="res://table.tscn"
+run/main_scene="res://club.tscn"
 
 [display]
 window/size/viewport_width=1280
