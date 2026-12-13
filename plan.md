@@ -520,6 +520,27 @@ Section 19 supplies the detailed M0/M1 implementation plan. Review it before exe
 
 ## 18. Checkpoint and resumption notes
 
+### G1 standalone Godot web validation — 2026-12-13
+
+The selected client direction is standalone Godot with the existing NestJS
+backend and MongoDB. The current Next.js app stays in place during validation.
+Branch `codex/g1-godot-web` includes the prototype from PR #39 and adds a
+[separate Cloudflare preview](prototype/web/README.md). Godot 4.5.1 Web export,
+local Wrangler, Chromium desktop and emulated touch, release file integrity
+and Wrangler dry run passed. The 38,034,280-byte engine fits as a 9,331,566-byte
+gzip asset. The [live preview](https://looking-glass-g1-preview.nearyou1474.workers.dev/)
+on PR #40 passed file integrity checks and Chromium raise/replay tests on desktop
+and emulated mobile. WebKit with iPhone 13 emulation rendered Call and Replay
+but logged WebGL framebuffer errors. Physical device testing remains pending.
+No backend connection, database change or production cutover.
+
+### Godot visual experiment — 2026-12-13
+
+Branch `codex/godot-table` adds a standalone [six-seat table](prototype/godot/README.md)
+using the approved Looking Glass Club direction. Godot 4.5.1 desktop and
+portrait window captures and scripted action tests passed on PR #39. Browser and device testing remain pending.
+No change to the accepted web stack, live game or M5 deployment status.
+
 ### Hosted M5 preflight in progress — 2026-10-23
 
 - User requested executing the post-merge release plan. Task 1 read-only preflight
