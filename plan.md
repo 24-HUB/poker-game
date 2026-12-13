@@ -523,8 +523,8 @@ Section 19 supplies the detailed M0/M1 implementation plan. Review it before exe
 ### Godot visual experiment — 2026-12-13
 
 Branch `codex/godot-table` adds a standalone [six-seat table](prototype/godot/README.md)
-with a scripted turn decision. Godot 4.5.1 desktop rendering and the action
-smoke test passed. Review the visual direction before considering integration.
+using the approved Looking Glass Club direction. Godot 4.5.1 desktop and
+portrait window captures and scripted action tests passed on PR #39. Browser and device testing remain pending.
 No change to the accepted web stack, live game or M5 deployment status.
 
 ### Hosted M5 preflight in progress — 2026-10-23

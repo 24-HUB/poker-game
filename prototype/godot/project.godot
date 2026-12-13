@@ -1,15 +1,15 @@
 config_version=5
 
 [application]
-config/name="Moonlit Hold'em"
+config/name="Looking Glass Club"
 run/main_scene="res://table.tscn"
 
 [display]
-window/size/viewport_width=1600
-window/size/viewport_height=900
+window/size/viewport_width=1280
+window/size/viewport_height=720
 window/size/window_width_override=1280
 window/size/window_height_override=720
-window/stretch/mode="canvas_items"
+window/stretch/mode="disabled"
 window/stretch/aspect="keep"
 
 [rendering]

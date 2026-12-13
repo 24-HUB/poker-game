@@ -1,22 +1,24 @@
-# Moonlit Hold’em
+# Looking Glass Club
 
-![Desktop capture](../moonlit-table.png)
+![Desktop table](../looking-glass-table.png)
+![Portrait table](../looking-glass-portrait.png)
 
-Import `project.godot` in Godot 4.5.1 and press F5. The landscape scene scales
-from a 1600 × 900 canvas. After the deal, fold or choose a fixed call or raise
-to see the river. The raise assumes one opponent calls. Click Replay hand or
-press Enter to restart. All amounts and outcomes are illustrative.
+Open project.godot in Godot 4.5.1 and press F5. Resize the window to switch
+between desktop and portrait compositions. The six generated portraits follow
+the [approved concept](../../docs/design/approved-theme-v4.png).
 
-The generated lounge and six-portrait atlas are local assets. The table script
-draws the controls, cards and chips. There is no server connection, hand
-evaluation, persistent state or web export.
+After the deal, fold, call or use the minus and plus buttons to adjust the
+raise in steps of 20. The local 30-second demo timer folds on expiry. A call
+or raise deals the river with one assumed caller. Choose Replay hand to reset.
+This scripted visual study uses mock balances and actions. It has no server
+connection, hand evaluation, persistent state or web export.
 
-With Godot on PATH, run from this folder
+Run from this folder with Godot on PATH. The capture commands replace the previews.
 
 ```sh
 godot --headless --import
-godot --headless --script smoke.gd
+godot --resolution 1280x720 --script smoke.gd
+godot --resolution 360x640 --script smoke.gd
 godot --resolution 1280x720 -- --capture
+godot --resolution 360x640 -- --capture
 ```
-
-The last command replaces the desktop preview in the parent directory.
