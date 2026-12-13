@@ -520,6 +520,13 @@ Section 19 supplies the detailed M0/M1 implementation plan. Review it before exe
 
 ## 18. Checkpoint and resumption notes
 
+### Godot visual experiment — 2026-12-13
+
+Branch `codex/godot-table` adds a standalone [six-seat table](prototype/godot/README.md)
+with a scripted turn decision. Godot 4.5.1 desktop rendering and the action
+smoke test passed. Review the visual direction before considering integration.
+No change to the accepted web stack, live game or M5 deployment status.
+
 ### Hosted M5 preflight in progress — 2026-10-23
 
 - User requested executing the post-merge release plan. Task 1 read-only preflight
