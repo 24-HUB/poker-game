@@ -46,6 +46,13 @@ Keep the raw export, screenshots and generated site out of Git.
 
 ## Hosted verification
 
+The [G1 preview](https://looking-glass-g1-preview.nearyou1474.workers.dev/)
+was deployed on 2026-12-13. Chromium passed at 1280 × 720 and 360 × 640
+with the same WASM and pack bytes as the release. Playwright WebKit with
+iPhone 13 emulation displayed the river after Call and returned to the turn
+after Replay, but reported repeated WebGL `glBlitFramebuffer` errors.
+Verify on physical devices before treating mobile support as complete.
+
 Use a Free account and the dedicated preview configuration below. Confirm
 the target name is available for this prototype. A deployment publishes
 the mock table publicly on workers.dev. Do not deploy the main app config.

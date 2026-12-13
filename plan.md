@@ -528,8 +528,11 @@ Branch `codex/g1-godot-web` includes the prototype from PR #39 and adds a
 [separate Cloudflare preview](prototype/web/README.md). Godot 4.5.1 Web export,
 local Wrangler, Chromium desktop and emulated touch, release file integrity
 and Wrangler dry run passed. The 38,034,280-byte engine fits as a 9,331,566-byte
-gzip asset. Live Free-tier verification awaits Wrangler sign-in. No backend
-connection, database change, production cutover or physical device test.
+gzip asset. The [live preview](https://looking-glass-g1-preview.nearyou1474.workers.dev/)
+on PR #40 passed file integrity checks and Chromium raise/replay tests on desktop
+and emulated mobile. WebKit with iPhone 13 emulation rendered Call and Replay
+but logged WebGL framebuffer errors. Physical device testing remains pending.
+No backend connection, database change or production cutover.
 
 ### Godot visual experiment — 2026-12-13
 
