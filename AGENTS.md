@@ -40,6 +40,40 @@ These instructions apply throughout this repository. Read any more specific
 - **The user merges manually.** Do not merge into `dev`, merge a PR, enable
   auto-merge, or automatically delete the task branch after completion.
 
+## Required pull request format
+
+Use this format whenever creating or updating a PR, including drafts.
+
+- Start the title with a lowercase type prefix followed by a space and a
+  concise, imperative summary. Choose the type that best describes the change,
+  such as `feat:`, `fix:`, `refactor:`, `docs:`, `test:`, `ci:`, or `chore:`.
+- Example title: `feat: add Looking Glass Club sign-in and an animated Godot lobby`
+- Put milestone identifiers such as G3 in **Scope** rather than using them as
+  the title prefix.
+- Use all six Markdown headings below in this order. Replace the guidance
+  with specific details and keep it current as the PR changes.
+
+```markdown
+## What is this change?
+Summarize what changed and why.
+
+## What improves?
+Describe the benefit for players, developers, or operators.
+
+## Scope
+Identify the affected areas, relevant milestone, and any work left out.
+
+## Impact
+Explain behavior changes, compatibility, risks, and migration needs.
+
+## Verification
+List checks actually run and their results. Note failures and skipped or
+blocked checks with reasons.
+
+## Related work
+Link relevant issues, PRs, or design references. Write "None" if there are none.
+```
+
 ## Project context
 
 Poker Anime Gacha is a private two-to-six-player Texas Hold'em game with a
