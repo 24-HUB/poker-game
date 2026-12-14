@@ -520,6 +520,17 @@ Section 19 supplies the detailed M0/M1 implementation plan. Review it before exe
 
 ## 18. Checkpoint and resumption notes
 
+### G5 Godot live poker — 2026-12-14
+
+Branch `codex/g5-live-poker` connects the [Godot Web table](prototype/web/README.md#live-poker)
+to the existing authoritative session and game contracts. Hosts can start a
+session and request its end. Players see their projected hand, legal actions,
+timer, public results and subsequent deals. Reconnects synchronize the active
+session. Two local Chromium accounts played through showdown and reached
+hand two against NestJS and a disposable replica set. No deployment or
+backend change. Standalone play stays scripted. Hosted playtesting, bot
+management and the collection UI remain separate work.
+
 ### G4 Godot private rooms and reconnect — 2026-12-14
 
 Branch `codex/g4-room-transport` adds an opt-in [same-origin room client](prototype/web/README.md#private-rooms)

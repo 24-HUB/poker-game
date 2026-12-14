@@ -62,8 +62,7 @@ Create a room and copy its private invite code to share with a friend.
 Choose **New invite** to replace an old code, including after a reload.
 Join with the code, pick an open seat or choose **Use this tab** to take
 control. **Leave room** ends membership. Sign-out closes the connection.
-The connected lobby stops at room management. Live hands, bot management
-and account rewards are outside this preview.
+Bot management and account rewards are outside this preview.
 
 The browser verifies the account on connection and restores membership
 from the server. An interrupted command stays in memory for retry with
@@ -74,12 +73,29 @@ HTTP responses and a real Socket.IO server. It checks command schemas,
 lost acknowledgements, reconnect, snapshot ordering and room controls in
 desktop and mobile Chromium. It does not contact a hosted service.
 
+## Live poker
+
+With at least two occupied seats, the host can select **Start game**.
+The table opens for each participant. On your turn, use the available
+Fold, Check, Call or Bet/Raise controls. The amount is the total for
+the street. The server supplies legal limits, the action deadline, pot
+amounts, stacks and your private cards. The clock never folds locally.
+At showdown the table shows only the cards the server reveals publicly.
+The server advances hands and settles the session.
+
+Choose **Room** to manage control, leave, or request **End after this hand**
+as host. **Back to table** resumes play. Reconnecting restores the room
+and synchronizes its active game before enabling actions. An uncertain
+action keeps the original hand, version and command ID for reconciliation.
+The room smoke test also exercises game commands, disconnects after a bet,
+stale and unrelated game snapshots, and input gating outside the turn.
+
 ## Free-tier packaging
 
 The [Workers static asset limit](https://developers.cloudflare.com/workers/platform/limits/)
 is 25 MiB per file. The raw WASM is 38,034,280 bytes. Preparation writes only
 the eleven expected files into `dist/site`, including the workspace Socket.IO
-browser client, room bridge, a 9,331,566-byte gzip module and a 4,305,744-byte
+browser client, room bridge, a 9,331,566-byte gzip module and a 4,315,324-byte
 game pack in the tested build. It rejects oversized
 assets. The Worker streams the precompressed module at /index.wasm with
 the WebAssembly MIME type and gzip encoding. This request invokes the Worker

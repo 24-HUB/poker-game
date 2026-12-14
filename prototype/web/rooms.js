@@ -3,46 +3,91 @@ window.openClubRooms = function (accountId) {
   const socket = io({ autoConnect: false, transports: ["websocket"], withCredentials: true });
   let generation = 0, boot, room, pending, invitation, deadline;
   let update = "", ready = false;
+  let game, expires, syncing = false;
+  let rendered, completedSession;
 
   function show(status, message = "") {
     clearTimeout(deadline);
     ready = status === "ready";
-    update = JSON.stringify({ status, message, room: room ?? null, invite: !!invitation });
+    update = JSON.stringify({ status, message, room: room ?? null, invite: !!invitation,
+      game: game ?? null, seconds: expires == null ? -1 : Math.max(0, (expires - performance.now()) / 1000) });
   }
 
   function unavailable() {
     generation++;
     boot = null;
-    room = invitation = null;
+    room = invitation = game = rendered = completedSession = null;
+    syncing = false;
     show("retry", "Connection lost. Check your room again.");
   }
 
   function apply(view) {
     if (!view?.members?.some(member => member.accountId === accountId)) return false;
     if (room?.roomId !== view.roomId || view.revision > room.revision) room = view;
+    if (game && (game.roomId !== room.roomId || game.sessionId !== room.sessionId)) {
+      completedSession = room.sessionId ? null : game.sessionId;
+      game = null;
+    }
     if (!room.control.isController || room.hostAccountId !== accountId) invitation = null;
     return true;
   }
 
+  function applyGame(view) {
+    if (!view || !room?.sessionId || view.roomId !== room.roomId || view.sessionId !== room.sessionId ||
+        view.authorityBootId !== boot || (game && view.snapshotRevision <= game.snapshotRevision)) return false;
+    game = view;
+    expires = view.deadline ? performance.now() + Date.parse(view.deadline) - Date.parse(view.serverTime) : null;
+    return true;
+  }
+
+  function present(message = "") {
+    if (pending || syncing) return;
+    if (!room?.sessionId || game) return show("ready", message);
+    const current = generation;
+    const { roomId, sessionId } = room;
+    syncing = true;
+    show("waiting", "Restoring the table…");
+    socket.timeout(8000).emit("game:sync", { type: "game:sync", roomId }, (error, reply) => {
+      if (current !== generation) return;
+      syncing = false;
+      if (sessionId !== room?.sessionId) return present();
+      if (!error) applyGame(reply?.data?.game);
+      if (!game) return unavailable();
+      show("ready", message);
+    });
+  }
+
   function send(command, replay = false) {
     const current = generation;
-    show("waiting", "Waiting for the room…");
+    if (command.type === "room:sync") syncing = true;
+    show("waiting", game ? "Confirming…" : "Waiting for the room…");
     socket.timeout(8000).emit(command.type, command, (error, reply) => {
       if (current !== generation) return;
       if (error || !reply) return unavailable();
+      if (command.type === "room:sync") syncing = false;
       pending = null;
+      if (!command.type.startsWith("room:")) {
+        // A game acknowledgement may precede publication of the new room session.
+        if (replay || (command.type === "session:start" && !reply.error) ||
+            ["STALE_STATE", "SESSION_NOT_ACTIVE", "NOT_CONTROLLER"].includes(reply.error?.code)) {
+          game = null;
+          return send({ type: "room:sync", roomId: command.roomId });
+        }
+        applyGame(reply.data?.game);
+        return present(reply.error?.code.replaceAll("_", " ").toLowerCase());
+      }
       if (reply.error) {
         if (command.type === "room:sync" || replay || reply.error.code === "ALREADY_IN_ROOM") {
           return unavailable();
         }
-        return show("ready", reply.error.code.replaceAll("_", " ").toLowerCase());
+        return present(reply.error.code.replaceAll("_", " ").toLowerCase());
       }
-      if (command.type === "room:leave") room = invitation = null;
+      if (command.type === "room:leave") room = invitation = game = null;
       else {
         if (reply.data?.invitation) invitation = reply.data.invitation.token;
         if (!apply(reply.data?.room)) return unavailable();
       }
-      show("ready");
+      present();
     });
   }
 
@@ -87,12 +132,22 @@ window.openClubRooms = function (accountId) {
   socket.on("room:snapshot", view => {
     if (!boot || !room || view.roomId !== room.roomId || view.revision <= room.revision) return;
     if (!apply(view)) return unavailable();
-    if (!pending) show("ready");
+    present();
+  });
+  socket.on("game:snapshot", view => {
+    if (room && !room.sessionId && completedSession && view.sessionId === completedSession &&
+        view.authorityBootId === boot && view.roomId === room.roomId && view.sessionResult) {
+      completedSession = null;
+      const leaders = view.participants.filter(p => view.sessionResult.leaderAccountIds.includes(p.accountId));
+      return present("Session complete · " + leaders.map(p => p.displayName).join(", "));
+    }
+    if (applyGame(view)) present();
   });
   socket.on("room:closed", event => {
     if (!room || event.roomId !== room.roomId) return;
     generation++;
-    room = invitation = pending = null;
+    room = invitation = pending = game = completedSession = null;
+    syncing = false;
     show("ready", event.reason === "LEFT" ? "" : "Room closed.");
   });
   connect();
@@ -100,10 +155,31 @@ window.openClubRooms = function (accountId) {
   return {
     read() {
       const value = update;
+      if (value) rendered = game;
       update = "";
       return value;
     },
     connect,
+    play(type, action, amount) {
+      if (!ready || !boot || !socket.connected || !room?.control.isController || pending) return;
+      const command = { type, authorityBootId: boot, commandId: crypto.randomUUID(),
+        issuedAt: new Date().toISOString(), roomId: room.roomId, controlEpoch: room.control.epoch };
+      if (type === "session:start") {
+        if (room.sessionId || room.hostAccountId !== accountId) return;
+      } else {
+        // Never retarget a click to a newer hand or turn queued for the next frame.
+        if (!game || game !== rendered || !game.control.isController || game.control.epoch !== room.control.epoch) return;
+        command.sessionId = game.sessionId;
+        if (type === "game:action") {
+          if (game.actorAccountId !== accountId || !game.handId || game.presencePaused) return;
+          command.handId = game.handId;
+          command.expectedGameVersion = game.gameVersion;
+          command.action = action === "raise" ? { type: action, raiseTo: amount } : { type: action };
+        } else if (type !== "session:end" || room.hostAccountId !== accountId) return;
+      }
+      pending = command;
+      send(command);
+    },
     close() {
       socket.removeAllListeners();
       socket.disconnect();

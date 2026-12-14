@@ -1,0 +1,182 @@
+extends "res://table.gd"
+
+signal room_requested
+signal action_requested(kind: String, total: int)
+
+const RANKS := "23456789TJQKA"
+const Face = preload("res://ui/playing_card.gd")
+const SUITS_BY_ID := [Face.Suit.CLUBS, Face.Suit.DIAMONDS, Face.Suit.HEARTS, Face.Suit.SPADES]
+# Place the recipient at the bottom, then distribute opponents clockwise.
+const POSITIONS := {2:[5,1], 3:[5,1,2], 4:[5,0,1,3], 5:[5,0,1,2,3], 6:[5,0,1,2,3,4]}
+var game := {}
+var recipient := ""
+var message := ""
+var deadline_ms := -1
+var actor
+var controlled := false
+var pending := false
+
+
+func _ready():
+	show_lobby_link = true
+	for i in 6:
+		$Seats.add_child(Seat.instantiate())
+	for i in 7:
+		$Cards.add_child(Card.instantiate())
+	$Room.pressed.connect(room_requested.emit)
+	dock.selected.connect(choose)
+	get_viewport().size_changed.connect(layout)
+	layout()
+
+
+func layout():
+	layout_canvas()
+	$Room.position = Vector2(10,8) if phone else Vector2(584,16)
+	$Room.size = Vector2(84,44) if phone else Vector2(112,46)
+	if game:
+		refresh_table()
+
+
+func present(state: Dictionary, account_id: String):
+	recipient = account_id
+	var same_turn: bool = not game.is_empty() and game.handId == state.game.handId and game.gameVersion == state.game.gameVersion
+	game = state.game
+	pending = state.status != "ready"
+	controlled = state.room.control.isController and game.control.isController and state.room.control.epoch == game.control.epoch
+	message = state.message
+	deadline_ms = -1 if state.seconds < 0 else Time.get_ticks_msec() + int(state.seconds * 1000)
+	$Room.disabled = pending
+	refresh_table()
+	var legal: Dictionary = game.legalActions
+	var limits = legal.raise
+	var high := int(limits.maxRaiseTo) if limits else 0
+	var low := int(limits.minRaiseTo) if limits and not limits.shortAllInOnly else high
+	var step := int(limits.amountStep) if limits else 1
+	var initial := int(dock.get_node("Stepper").value) if same_turn else low
+	dock.visible = (controlled and game.actorAccountId == recipient and game.handId != null
+		and game.sessionPhase in ["playing","ending"] and not game.get("presencePaused", false)
+		and game.handPhase in ["preflop","flop","turn","river"])
+	dock.begin(int(legal.callAmount), low, high, step, initial, legal.canFold, legal.canCheck or legal.callAmount > 0)
+	dock.set_locked(pending, pending)
+	_process(0)
+
+
+func _process(_delta):
+	if not actor or deadline_ms < 0:
+		return
+	# Only the server expires turns. The local clock is a display and input guard.
+	actor.seconds_left = maxf(0, (deadline_ms - Time.get_ticks_msec()) / 1000.0)
+	actor.queue_redraw()
+	if actor.seconds_left == 0 and not dock.locked:
+		dock.set_locked(true)
+
+
+func choose(index: int, total: int):
+	if not dock.visible or dock.locked or not dock.available[index]:
+		return
+	var legal: Dictionary = game.legalActions
+	if index == 2 and (total - int(legal.raise.minRaiseTo)) % int(legal.raise.amountStep) != 0:
+		message = "Raise in steps of %d" % legal.raise.amountStep
+		queue_redraw()
+		return
+	action_requested.emit(["fold", "check" if legal.canCheck else "call", "raise"][index], total)
+
+
+func refresh_table():
+	actor = null
+	for seat in $Seats.get_children():
+		seat.hide()
+	var players: Array = game.participants.duplicate()
+	players.sort_custom(func(a,b): return a.seat < b.seat)
+	var first := 0
+	for i in players.size():
+		if players[i].accountId == recipient:
+			first = i
+	for i in players.size():
+		var player = players[(first+i) % players.size()]
+		var slot: int = POSITIONS[players.size()][i]
+		var seat = $Seats.get_child(slot)
+		var badge := ""
+		if player.seat == game.smallBlindSeat:
+			badge = "SB"
+		if player.seat == game.bigBlindSeat:
+			badge = "BB"
+		if player.seat == game.buttonSeat:
+			badge = "D"
+		seat.show()
+		seat.configure(int(player.seat), player.displayName, player.accountId == recipient, badge, phone, 1 if seat.position.x < center.x else -1)
+		var status := "Bet %d" % player.streetContribution if player.streetContribution else "In hand"
+		if not player.connected:
+			status = "Away"
+		if player.allIn:
+			status = "All-in"
+		if player.folded:
+			status = "Fold"
+		if player.accountId == game.actorAccountId:
+			actor = seat
+			status = "Acting"
+		for reveal in game.revealedCards:
+			if reveal.accountId == player.accountId:
+				status = card_label(reveal.cards[0]) + "  " + card_label(reveal.cards[1])
+		seat.update_state(int(player.stack), status)
+	$Pot.amount = 0
+	for pot in game.pots:
+		$Pot.amount += int(pot.amount)
+	$Pot.queue_redraw()
+	update_cards()
+	queue_redraw()
+
+
+func card_label(code: int) -> String:
+	return RANKS[code % 13] + "cdhs"[floori(code / 13.0)]
+
+
+func update_cards():
+	for i in 7:
+		var card = $Cards.get_child(i)
+		var board := i < 5
+		if (board and i >= game.board.size()) or (not board and not game.holeCards):
+			card.show_back()
+			card.hide()
+			continue
+		var code := int(game.board[i] if board else game.holeCards[i-5])
+		card.set_face(RANKS[code % 13], SUITS_BY_ID[floori(code / 13.0)])
+		if board:
+			var x: float = (i - (game.board.size()-1) * 0.5) * (52 if phone else 98)
+			card.deal(center, center + Vector2(x,-20), 0, 1, 0.48 if phone else 0.9)
+		else:
+			var hand := Vector2(213,470) if phone else Vector2(640,527)
+			var side := -1 if i == 5 else 1
+			card.deal(center, hand + Vector2(side * (28 if phone else 46),0), side * 0.07, 1, 0.59 if phone else 0.94)
+
+
+func _draw():
+	if not game:
+		return
+	backdrop("#%d    /    %d · %d" % [game.handNumber, game.smallBlind, game.bigBlind])
+	var street := str(game.handPhase).to_upper() if game.handPhase else "WAITING"
+	if game.get("presencePaused", false):
+		street = "PAUSED"
+	if game.sessionPhase == "ending":
+		street += "   /   LAST HAND"
+	label(Vector2(180,224) if phone else Vector2(640,232), street, 13 if phone else 17, IVORY)
+	var note := message
+	if note.is_empty() and game.handPhase in ["result","paused"] and game.handResult and game.handResult.handId == game.handId:
+		var names := PackedStringArray()
+		for player in game.participants:
+			if player.accountId in game.handResult.winners:
+				names.append(player.displayName)
+		note = "Won by " + ", ".join(names)
+		var detail = game.handResult.get("presentation")
+		if detail and names.size() == 1:
+			for ranking in detail.rankings:
+				if ranking.accountId in game.handResult.winners:
+					note += " · " + ranking.handName
+	if note.is_empty() and not controlled:
+		note = "Watching · Use Room to take control"
+	if note.is_empty() and not dock.visible:
+		note = "Waiting for the next action"
+	if note and dock.visible:
+		label(Vector2(180,389) if phone else Vector2(640,617), note.left(20), 13 if phone else 18, IVORY if phone else INK)
+	elif note:
+		label(Vector2(180,602) if phone else Vector2(640,670), note.left(38 if phone else 70), 14 if phone else 20, INK)
