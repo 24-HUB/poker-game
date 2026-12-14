@@ -8,6 +8,8 @@ in `alice@example.test` and `teatime` for you. Use only this sample account.
 Choose **Sign in**, then **Practice hand**, **Create Room** or **Join Room**
 with demo code `CLUB08`. Use **Lobby** at the table to return and sign out.
 Rooms, portraits, tickets and cosmetic previews are local examples.
+The [prepared Web export](../web/README.md#private-rooms) also supports
+authenticated private rooms and reconnects when enabled by a same-origin host.
 
 The [mobile sign-in](../looking-glass-login-mobile.png) and
 [mobile lobby](../looking-glass-lobby-mobile.png) use compact navigation.

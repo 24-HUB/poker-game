@@ -520,6 +520,16 @@ Section 19 supplies the detailed M0/M1 implementation plan. Review it before exe
 
 ## 18. Checkpoint and resumption notes
 
+### G4 Godot private rooms and reconnect — 2026-12-14
+
+Branch `codex/g4-room-transport` adds an opt-in [same-origin room client](prototype/web/README.md#private-rooms)
+to the Godot Web export. It uses existing membership, invitation, seat,
+controller and leave contracts. The local Chromium tests use Socket.IO
+with a fixture server and cover desktop and portrait reconnects, duplicate
+command protection and stale snapshots. The standalone demo stays offline.
+No backend changes or deployment. Live poker actions and real-host testing
+remain follow-up work.
+
 ### G3 Godot login and animated lobby — 2026-12-13
 
 Branch `codex/g3-godot-lobby` adds a [Godot sign-in and lobby](prototype/godot/README.md)

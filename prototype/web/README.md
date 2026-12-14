@@ -24,6 +24,8 @@ Stop if any build step fails. In another terminal at the repository root run
 ```powershell
 node prototype/web/smoke.mjs
 node prototype/web/auth-smoke.mjs
+pnpm --filter @poker/contracts build
+node prototype/web/rooms-smoke.mjs
 pnpm --dir apps/web exec wrangler deploy --dry-run --config ../../prototype/web/wrangler.jsonc
 ```
 
@@ -44,14 +46,41 @@ the client to `GET /api/me`, `POST /api/auth/sign-in/email` and
 The isolated Worker has no API proxy. The auth smoke test sets the attribute
 in Playwright and intercepts all API requests with local fixtures to verify
 rejection, sign-in, cookie restoration after reload and sign-out.
-Room actions and ticket counts remain illustrative in both modes.
+With only this attribute, rooms and ticket counts remain illustrative.
+
+## Private rooms
+
+On a secure host with the session API, `GET /api/rooms/current` and WebSocket
+upgrades at `/socket.io/` on the same origin, enable both attributes on the
+prepared page.
+
+```html
+<html lang="en" data-club-auth="same-origin" data-club-rooms="same-origin">
+```
+
+Create a room and copy its private invite code to share with a friend.
+Choose **New invite** to replace an old code, including after a reload.
+Join with the code, pick an open seat or choose **Use this tab** to take
+control. **Leave room** ends membership. Sign-out closes the connection.
+The connected lobby stops at room management. Live hands, bot management
+and account rewards are outside this preview.
+
+The browser verifies the account on connection and restores membership
+from the server. An interrupted command stays in memory for retry with
+the same ID on the same authority. A reload or server restart instead
+checks current membership. The invite is never written to browser storage.
+The room smoke test serves the prepared build on loopback with fixture
+HTTP responses and a real Socket.IO server. It checks command schemas,
+lost acknowledgements, reconnect, snapshot ordering and room controls in
+desktop and mobile Chromium. It does not contact a hosted service.
 
 ## Free-tier packaging
 
 The [Workers static asset limit](https://developers.cloudflare.com/workers/platform/limits/)
 is 25 MiB per file. The raw WASM is 38,034,280 bytes. Preparation writes only
-the nine expected files into `dist/site`, including a 9,331,566-byte gzip
-module and 2,174,708-byte game pack in the tested build. It rejects oversized
+the eleven expected files into `dist/site`, including the workspace Socket.IO
+browser client, room bridge, a 9,331,566-byte gzip module and a 4,305,744-byte
+game pack in the tested build. It rejects oversized
 assets. The Worker streams the precompressed module at /index.wasm with
 the WebAssembly MIME type and gzip encoding. This request invokes the Worker
 and counts against its request quota. All other game files are static.
