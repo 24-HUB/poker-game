@@ -9,7 +9,8 @@ Choose **Sign in**, then **Practice hand**, **Create Room** or **Join Room**
 with demo code `CLUB08`. Use **Lobby** at the table to return and sign out.
 Rooms, portraits, tickets and cosmetic previews are local examples.
 The [prepared Web export](../web/README.md#private-rooms) also supports
-authenticated private rooms and reconnects when enabled by a same-origin host.
+authenticated private rooms, [live poker](../web/README.md#live-poker)
+and reconnects when enabled by a same-origin host.
 
 The [mobile sign-in](../looking-glass-login-mobile.png) and
 [mobile lobby](../looking-glass-lobby-mobile.png) use compact navigation.
@@ -59,9 +60,10 @@ in [palette.gd](ui/palette.gd).
 | Playing card | Use `set_face` with a rank, suit and optional winning flag. `show_back()` clears face data. `deal` takes progress from the caller. |
 | Pot | Set amount and compact mode. Call `queue_redraw()` after runtime property changes. |
 
-The table supplies mock data, timing and action handling. Future screens
-should supply their own data and connect the signals they need. These scenes
-do not authorize actions or manage accounts.
+The practice table supplies mock data, timing and action handling.
+[LiveTable](live_table.gd) shares its layout, cards, seats and dock but
+renders server projections and emits action requests to the club. These
+scenes do not authorize actions or manage accounts.
 
 ## Checks
 

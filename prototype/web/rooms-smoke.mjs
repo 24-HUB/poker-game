@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { roomCommandSchema } from "../../packages/contracts/dist/index.js";
+import { gameCommandSchema, gameViewSchema, roomCommandSchema } from "../../packages/contracts/dist/index.js";
 
 const { chromium, expect } = createRequire(new URL("../../apps/web/package.json", import.meta.url))("@playwright/test");
 const { Server } = createRequire(new URL("../../apps/server/package.json", import.meta.url))("socket.io");
@@ -17,6 +17,25 @@ async function check(mobile) {
     control: { epoch: 1, isController: true }, phase: "waiting", members: [member], sessionId: null };
   let active = false, client;
   const commands = [], errors = [];
+  const poker = [];
+  let game;
+  function start() {
+    Object.assign(room, { sessionId: "session", phase: "playing", revision: 8 });
+    game = gameViewSchema.parse({
+      roomId: room.roomId, authorityBootId: "boot", sessionId: room.sessionId,
+      handId: "first", handNumber: 1, gameVersion: 3, snapshotRevision: 8,
+      sessionPhase: "playing", handPhase: "flop", smallBlind: 10, bigBlind: 20,
+      smallBlindSeat: 1, bigBlindSeat: 2, buttonSeat: 1, currentBet: 20,
+      participants: room.members.map(player => ({ ...player, stack: 980, streetContribution: 0,
+        totalContribution: 20, folded: false, allIn: false })),
+      board: [0, 18, 36], pots: [{ amount: 40, eligibleAccountIds: [accountId, "other"] }],
+      actorAccountId: accountId, serverTime: new Date().toISOString(),
+      deadline: new Date(Date.now()+30000).toISOString(), holeCards: [51, 38], revealedCards: [],
+      legalActions: { canFold: true, canCheck: false, callAmount: 20,
+        raise: { minRaiseTo: 40, maxRaiseTo: 980, amountStep: 10, shortAllInOnly: false } },
+      control: room.control, handResult: null, sessionResult: null,
+    });
+  }
   const http = createServer(async (req, res) => {
     const send = data => {
       res.setHeader("Content-Type", "application/json");
@@ -39,6 +58,23 @@ async function check(mobile) {
     client = socket;
     socket.emit("connection:ready", { authorityBootId: "boot" });
     socket.onAny((type, command, ack) => {
+      if (!type.startsWith("room:")) {
+        assert.equal(gameCommandSchema.safeParse(command).success, true);
+        assert.equal(type, command.type);
+        poker.push(command);
+        if (type === "session:start") start();
+        if (type === "session:end") {
+          game.sessionPhase = "ending";
+          game.snapshotRevision++;
+        }
+        if (type === "game:action" && game.gameVersion === 3) {
+          game.snapshotRevision++;
+          game.gameVersion++;
+          game.actorAccountId = "other";
+          return socket.conn.close();
+        }
+        return ack({ data: { game, outcome: null }, error: null });
+      }
       assert.equal(roomCommandSchema.safeParse(command).success, true);
       assert.equal(type, command.type);
       commands.push(command);
@@ -101,15 +137,66 @@ async function check(mobile) {
     await wait();
     await tap(510,490,180,410);
     await received(4, mobile ? "claimControl" : "rotateInvite");
-    if (!mobile) assert.equal(commands[4].controlEpoch, 4);
+    if (!mobile) {
+      assert.equal(commands[4].controlEpoch, 4);
+      room.control.epoch = 4;
+    }
     await page.screenshot({ path: fileURLToPath(new URL("./dist/" + viewport.width + "-room.png", import.meta.url)) });
-    await tap(510,570,180,480);
-    await received(5, "leave");
-    assert.equal(commands[5].controlEpoch, mobile ? 5 : 4);
+    room.members.push({ accountId: "other", displayName: "Miu", seat: 2, connected: true });
+    room.revision = 7;
+    if (mobile) start();
+    client.emit("room:snapshot", room);
+    await wait();
+    if (!mobile) await tap(630,570);
+    const moves = () => poker.filter(c => c.type === "game:action");
+    const synced = () => poker.filter(c => c.type === "game:sync").length;
+    await expect.poll(synced).toBe(1);
+    await wait();
+    if (!mobile) assert.equal(poker[0].type, "session:start");
+    await page.screenshot({ path: fileURLToPath(new URL("./dist/" + viewport.width + "-live.png", import.meta.url)) });
+    client.emit("game:snapshot", { ...game, gameVersion: 99, snapshotRevision: 7 });
+    client.emit("game:snapshot", { ...game, gameVersion: 99, snapshotRevision: 10, sessionId: "old" });
+    client.emit("game:snapshot", { ...game, gameVersion: 99, snapshotRevision: 11, authorityBootId: "old" });
+    await wait();
+    if (!mobile) await tap(1207,671);
+    await tap(914,670,180,600);
+    await expect.poll(synced, { timeout: 12000 }).toBe(2);
+    assert.equal(moves().length, 2);
+    assert.deepEqual(moves()[0], moves()[1]);
+    assert.equal(moves()[0].expectedGameVersion, 3);
+    assert.equal(moves()[0].handId, "first");
+    assert.deepEqual(moves()[0].action, mobile ? { type: "call" } : { type: "raise", raiseTo: 50 });
+    await wait();
+    await tap(360,670,55,600);
+    await wait();
+    assert.equal(moves().length, 2);
+    game.actorAccountId = accountId;
+    game.legalActions = { canFold: true, canCheck: true, callAmount: 0, raise: null };
+    game.snapshotRevision++;
+    client.emit("game:snapshot", game);
+    await wait();
+    await tap(640,670,55,600);
+    await expect.poll(() => moves().length).toBe(3);
+    assert.equal(moves()[2].action.type, mobile ? "fold" : "check");
+    await wait();
+    await tap(640,35,50,30);
+    await wait();
+    if (!mobile) {
+      await tap(510,490);
+      await expect.poll(() => poker.at(-1).type).toBe("session:end");
+      await wait();
+    }
+    Object.assign(room, { phase: "waiting", sessionId: null, revision: 9 });
+    client.emit("room:snapshot", room);
+    await wait();
+    const leave = commands.length;
+    await tap(400,570,90,480);
+    await received(leave, "leave");
+    assert.equal(commands[leave].controlEpoch, mobile ? 5 : 4);
     await tap(1180,45,290,35);
     await expect.poll(() => client.connected).toBe(false);
     assert.deepEqual(errors, []);
-    console.log(viewport.width, "room entry, seat retry, reconnect, revision ordering, leave and sign-out passed");
+    console.log(viewport.width, "room entry, seat and poker retries, legal actions, reconnect, leave and sign-out passed");
   } finally {
     if (errors.length) console.error(errors);
     await page.close();

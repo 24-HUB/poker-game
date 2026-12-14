@@ -48,6 +48,15 @@ func _ready():
 
 
 func layout():
+	layout_canvas()
+	for i in NAMES.size():
+		var seat = $Seats.get_child(i)
+		seat.configure(i, NAMES[i], i == 5, ["", "D", "SB", "BB", "", ""][i], phone,
+			1 if seat.position.x < center.x else -1)
+	refresh_table()
+
+
+func layout_canvas():
 	var viewport := get_viewport_rect().size
 	phone = viewport.x < viewport.y
 	var canvas := Vector2(360,640) if phone else Vector2(1280,720)
@@ -59,11 +68,8 @@ func layout():
 	for i in NAMES.size():
 		var seat = $Seats.get_child(i)
 		seat.position = MOBILE[i] if phone else DESKTOP[i]
-		seat.configure(i, NAMES[i], i == 5, ["", "D", "SB", "BB", "", ""][i], phone,
-			1 if seat.position.x < center.x else -1)
 	$Pot.position = center + Vector2(0, 48 if phone else 75)
 	$Pot.compact = phone
-	refresh_table()
 
 
 func _process(delta):
@@ -149,7 +155,7 @@ func compass(p: Vector2, r: float):
 		draw_polyline([p, tip, p - edge], tint, 1, true)
 
 
-func backdrop():
+func backdrop(hand_info := ""):
 	draw_rect(Rect2(-2000,-2000,6000,6000), Palette.CANVAS)
 	var width := 360 if phone else 1280
 	var unit := 16 if phone else 32
@@ -164,7 +170,10 @@ func backdrop():
 	draw_set_transform(Vector2.ZERO)
 	if not (phone and show_lobby_link):
 		label(header + Vector2(98 if phone else 164,0), "Looking Glass Club", 17 if phone else 29, INK)
-	label(Vector2(285,29) if phone else Vector2(1094,40), "08   /   10 · 20" if phone else "HAND  08     /     BLINDS  10 · 20", 14 if phone else 19, INK)
+	var demo := hand_info.is_empty()
+	if demo:
+		hand_info = "08   /   10 · 20" if phone else "HAND  08     /     BLINDS  10 · 20"
+	label(Vector2(285 if demo else 270,29) if phone else Vector2(1094,40), hand_info, 14 if phone else 19, INK)
 	var radii := Vector2(163,223) if phone else Vector2(524,258)
 	for i in 4:
 		draw_set_transform(center,0,(radii - Vector2.ONE * [0,3,6,8][i]) / 200)

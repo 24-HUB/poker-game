@@ -7,6 +7,7 @@ const ClubButton = preload("res://ui/club_button.tscn")
 const Portrait = preload("res://ui/portrait.tscn")
 const Card = preload("res://ui/playing_card.tscn")
 const Table = preload("res://table.tscn")
+const LiveTable = preload("res://live_table.tscn")
 const DEMO_ROOM = "CLUB08"
 
 @onready var session = $Session
@@ -26,6 +27,7 @@ var room_title := "Tea Party"
 var fan: Array[Node2D] = []
 var transport
 var live := {}
+var managing := false
 
 
 func _ready():
@@ -225,10 +227,37 @@ func _process(_delta):
 	if update.is_empty():
 		return
 	live = JSON.parse_string(update)
+	if live.game and not managing:
+		open_table()
+		return
+	if not live.game:
+		managing = false
+		if table:
+			table.hide()
+			table.queue_free()
+			table = null
+			canvas.show()
 	if screen in ["create", "join"] and live.status == "ready" and not live.room:
 		feedback.text = live.message
 		return
 	page("live", false)
+
+
+func open_table():
+	managing = false
+	canvas.hide()
+	if not table:
+		table = LiveTable.instantiate()
+		add_child(table)
+		table.room_requested.connect(func():
+			managing = true
+			table.hide()
+			canvas.show()
+			page("live", false)
+		)
+		table.action_requested.connect(func(kind, total): transport.play("game:action", kind, total))
+	table.show()
+	table.present(live, session.account_id)
 
 
 func sign_out():
@@ -243,6 +272,10 @@ func sign_out():
 		transport.close()
 		transport = null
 		live.clear()
+		managing = false
+		if table:
+			table.queue_free()
+			table = null
 	page(screen if error else "login")
 	feedback.text = error
 
@@ -376,8 +409,19 @@ func live_room(view: Dictionary):
 			button("New invite", Rect2(526,468,218,52), Rect2(186,387,152,47), send_room.bind("rotateInvite"))
 		else:
 			button("New invite", center, small, send_room.bind("rotateInvite"), true)
+	elif view.hostAccountId == session.account_id and live.game:
+		var ending: bool = live.game.sessionPhase == "ending"
+		var finish = button("Ending after hand" if ending else "End after this hand", center, small,
+			func(): transport.play("session:end", "", 0))
+		finish.disabled = busy or ending
 	if controller:
-		button("Leave room", Rect2(390,545,256,52), Rect2(64,455,232,48), send_room.bind("leave"))
+		button("Leave room", Rect2(292,545,218,52), Rect2(22,455,152,48), send_room.bind("leave"))
+	if live.game:
+		button("Back to table", Rect2(526,545,218,52), Rect2(186,455,152,48), open_table, true)
+	elif waiting and controller and view.hostAccountId == session.account_id:
+		var start = button("Start game", Rect2(526,545,218,52), Rect2(186,455,152,48),
+			func(): transport.play("session:start", "", 0), true)
+		start.disabled = busy or seats.size() < 2
 
 
 func send_room(action: String, value := ""):
