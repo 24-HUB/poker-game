@@ -6,6 +6,8 @@ const DEMO_EMAIL := "alice@example.test"
 const DEMO_PASSWORD := "teatime"
 const UNAVAILABLE := "Server unavailable. Please retry."
 var connected := false
+var live_rooms := false
+var account_id := ""
 var origin := ""
 var display_name := ""
 var reduced_motion := false
@@ -19,6 +21,7 @@ func _ready():
 	connected = window.document.documentElement.getAttribute("data-club-auth") == "same-origin"
 	if connected:
 		origin = window.location.origin
+		live_rooms = window.document.documentElement.getAttribute("data-club-rooms") == "same-origin"
 
 
 func request(path: String, body := "") -> Dictionary:
@@ -48,11 +51,13 @@ func request(path: String, body := "") -> Dictionary:
 func restore() -> String:
 	var result := await request("/api/me")
 	if result.status == 401:
+		account_id = ""
 		display_name = ""
 		return ""
 	if result.status == 200:
 		var identity = result.body.get("data")
 		if identity is Dictionary and result.body.get("error", true) == null and identity.get("accountId") is String and identity.get("displayName") is String:
+			account_id = identity.accountId
 			display_name = identity.displayName
 			if not display_name.is_empty():
 				return ""
@@ -84,5 +89,6 @@ func sign_out() -> String:
 		var result := await request("/api/auth/sign-out", "{}")
 		if result.status < 200 or result.status >= 300:
 			return "Sign-out failed. Please retry."
+	account_id = ""
 	display_name = ""
 	return ""

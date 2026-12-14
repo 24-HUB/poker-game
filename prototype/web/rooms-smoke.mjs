@@ -1,0 +1,125 @@
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { createRequire } from "node:module";
+import { readFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import { roomCommandSchema } from "../../packages/contracts/dist/index.js";
+
+const { chromium, expect } = createRequire(new URL("../../apps/web/package.json", import.meta.url))("@playwright/test");
+const { Server } = createRequire(new URL("../../apps/server/package.json", import.meta.url))("socket.io");
+const site = new URL("./dist/site/", import.meta.url);
+const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
+
+async function check(mobile) {
+  const accountId = "sample";
+  const member = { accountId, displayName: "Sora", seat: 0, connected: true };
+  const room = { roomId: "test", title: "Tea", hostAccountId: mobile ? "host" : accountId, revision: 1,
+    control: { epoch: 1, isController: true }, phase: "waiting", members: [member], sessionId: null };
+  let active = false, client;
+  const commands = [], errors = [];
+  const http = createServer(async (req, res) => {
+    const send = data => {
+      res.setHeader("Content-Type", "application/json");
+      res.end(JSON.stringify({ data, error: null }));
+    };
+    if (req.url === "/api/me") return send({ accountId, displayName: member.displayName });
+    if (req.url === "/api/rooms/current") return send(active ? { roomId: room.roomId, title: room.title, phase: room.phase } : null);
+    if (req.url === "/api/auth/sign-out") return send(null);
+    const name = req.url === "/" ? "index.html" : req.url.slice(1);
+    if (!/^index[.\w]+$|^(socket\.io\.min|rooms)\.js$/.test(name)) return res.writeHead(404).end();
+    const type = { html: "text/html", js: "text/javascript", wasm: "application/wasm", png: "image/png" };
+    res.setHeader("Content-Type", type[name.split(".").pop()] ?? "application/octet-stream");
+    if (name === "index.wasm") res.setHeader("Content-Encoding", "gzip");
+    let body = await readFile(new URL(name === "index.wasm" ? name + ".gz" : name, site));
+    if (name === "index.html") body = body.toString().replace("<html", '<html data-club-auth="same-origin" data-club-rooms="same-origin"');
+    res.end(body);
+  });
+  const io = new Server(http, { serveClient: false });
+  io.on("connection", socket => {
+    client = socket;
+    socket.emit("connection:ready", { authorityBootId: "boot" });
+    socket.onAny((type, command, ack) => {
+      assert.equal(roomCommandSchema.safeParse(command).success, true);
+      assert.equal(type, command.type);
+      commands.push(command);
+      if (type === "room:leave") {
+        active = false;
+        socket.emit("room:closed", { roomId: room.roomId, reason: "LEFT" });
+        return ack({ data: { room: null }, error: null });
+      }
+      active = true;
+      if (type === "room:takeSeat") {
+        member.seat = command.seat;
+        room.revision++;
+        if (commands.length === 2) return socket.conn.close(); // Drop the first acknowledgement.
+      }
+      if (type === "room:claimControl") {
+        room.revision = 6;
+        room.control.epoch = 5;
+      }
+      const data = { room };
+      if (type === "room:create" || type === "room:rotateInvite") {
+        data.invitation = { token: "fixture", expiresAt: new Date(Date.now()+60000).toISOString() };
+      }
+      ack({ data, error: null });
+    });
+  });
+  await new Promise(resolve => http.listen(0, "127.0.0.1", resolve));
+  const viewport = mobile ? { width: 360, height: 640 } : { width: 1280, height: 720 };
+  const page = await browser.newPage({ viewport, reducedMotion: "reduce", isMobile: mobile, hasTouch: mobile });
+  page.on("pageerror", e => errors.push(e.message));
+  page.on("console", m => {
+    if (/SCRIPT ERROR|^ERROR:/.test(m.text())) errors.push(m.text());
+  });
+  const tap = (x,y,mx,my) => mobile ? page.touchscreen.tap(mx,my) : page.mouse.click(x,y);
+  const wait = () => page.waitForTimeout(650);
+  const received = async (index, type) => {
+    await expect.poll(() => commands[index]?.type, { timeout: 12000 }).toBe("room:" + type);
+    await wait();
+  };
+  try {
+    await page.goto("http://127.0.0.1:" + http.address().port);
+    await expect.poll(() => Boolean(client), { timeout: 20000 }).toBe(true);
+    await wait();
+    await tap(500,350,180,378);
+    await wait();
+    await tap(500,342,180,286);
+    await page.keyboard.type(mobile ? "fixture" : "Tea");
+    await tap(500,450,180,380);
+    await received(0, mobile ? "join" : "create");
+    assert.equal(commands[0].authorityBootId, "boot");
+    assert.equal(mobile ? commands[0].token : commands[0].title, mobile ? "fixture" : "Tea");
+    await tap(630,270,250,216);
+    await received(2, "takeSeat");
+    assert.deepEqual(commands[1], commands[2]);
+    assert.equal(commands[1].seat, 1);
+    client.conn.close();
+    await received(3, "sync");
+    assert.equal(commands[3].roomId, room.roomId);
+    client.emit("room:snapshot", { ...room, revision: 5, control: { epoch: 4, isController: !mobile } });
+    client.emit("room:snapshot", room);
+    await wait();
+    await tap(510,490,180,410);
+    await received(4, mobile ? "claimControl" : "rotateInvite");
+    if (!mobile) assert.equal(commands[4].controlEpoch, 4);
+    await page.screenshot({ path: fileURLToPath(new URL("./dist/" + viewport.width + "-room.png", import.meta.url)) });
+    await tap(510,570,180,480);
+    await received(5, "leave");
+    assert.equal(commands[5].controlEpoch, mobile ? 5 : 4);
+    await tap(1180,45,290,35);
+    await expect.poll(() => client.connected).toBe(false);
+    assert.deepEqual(errors, []);
+    console.log(viewport.width, "room entry, seat retry, reconnect, revision ordering, leave and sign-out passed");
+  } finally {
+    if (errors.length) console.error(errors);
+    await page.close();
+    io.close();
+  }
+}
+
+try {
+  await check(false);
+  await check(true);
+} finally {
+  await browser.close();
+}

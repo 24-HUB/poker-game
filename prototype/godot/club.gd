@@ -24,6 +24,8 @@ var feedback: Label
 var table
 var room_title := "Tea Party"
 var fan: Array[Node2D] = []
+var transport
+var live := {}
 
 
 func _ready():
@@ -168,7 +170,7 @@ func restore():
 		page("restore", false)
 		feedback.text = error
 	else:
-		page("login" if session.display_name.is_empty() else "lobby")
+		open_lobby()
 
 
 func sign_in():
@@ -198,7 +200,35 @@ func sign_in():
 		password.set_feedback()
 		submit.present("Sign in")
 	else:
+		open_lobby()
+
+
+func open_lobby():
+	if session.display_name.is_empty():
+		page("login")
+	elif session.live_rooms:
+		live = {"status": "waiting", "message": "Connecting…", "room": null}
+		page("live")
+		var window = JavaScriptBridge.get_interface("window")
+		if JavaScriptBridge.get_interface("openClubRooms"):
+			transport = window.openClubRooms(session.account_id)
+		else:
+			feedback.text = "Room client missing. Reload the page."
+	else:
 		page("lobby")
+
+
+func _process(_delta):
+	if not transport or busy:
+		return
+	var update: String = transport.read()
+	if update.is_empty():
+		return
+	live = JSON.parse_string(update)
+	if screen in ["create", "join"] and live.status == "ready" and not live.room:
+		feedback.text = live.message
+		return
+	page("live", false)
 
 
 func sign_out():
@@ -209,12 +239,19 @@ func sign_out():
 	feedback.text = "Signing out…"
 	var error = await session.sign_out()
 	busy = false
+	if not error and transport:
+		transport.close()
+		transport = null
+		live.clear()
 	page(screen if error else "login")
 	feedback.text = error
 
 
 func lobby():
 	button("Sign out", Rect2(1117,21,132,48), Rect2(246,14,104,44), sign_out, false,17,14)
+	if session.live_rooms:
+		live_lobby()
+		return
 	var tickets = button("Tickets   25", Rect2(930,21,150,48), Rect2(221,94,119,44), page.bind("tickets"), false,17,14)
 	quiet_button(tickets)
 	var links := ["lobby", "collection", "pulls"]
@@ -285,6 +322,69 @@ func lobby():
 			back()
 
 
+func live_lobby():
+	feedback = text_line(live.message,621,531,17,14,Palette.BLUE)
+	if live.status != "ready":
+		text_line("Private rooms",216,163,38,29)
+		if live.status == "retry":
+			button("Reconnect", Rect2(304,344,428,62), Rect2(34,307,292,53), func(): transport.connect(), true)
+		return
+	if live.room:
+		live_room(live.room)
+		return
+	text_line("Welcome, " + session.display_name,147,103,19,14,Palette.MUTED)
+	if screen == "live":
+		text_line("Play with friends",202,165,44,30)
+		text_line("Private rooms   /   Online",265,217,18,15,Palette.BLUE)
+		button("+   Create Room", Rect2(288,320,460,70), Rect2(24,269,312,64), page.bind("create"), true,25,21)
+		button("Join Room", Rect2(288,406,460,66), Rect2(24,349,312,62), page.bind("join"), false,24,20)
+		return
+	var creating := screen == "create"
+	var title := "Create Room" if creating else "Join Room"
+	text_line(title,196,169,38,29)
+	room = field("Room name" if creating else "Invite code", "Tea Party" if creating else "Paste your private code", false, 290,232)
+	room.get_node("Input").max_length = 24 if creating else 512
+	room.submitted.connect(func(_value): enter_room())
+	button(title, Rect2(304,416,428,62), Rect2(34,352,292,53), enter_room,true,22,17)
+	button("Back to lobby", Rect2(390,507,256,54), Rect2(64,432,232,50), page.bind("live"))
+
+
+func live_room(view: Dictionary):
+	text_line(view.title,143,105,31,23)
+	var waiting: bool = view.phase == "waiting"
+	var controller: bool = view.control.isController
+	var subtitle := "Choose an open seat" if waiting else "Game in progress"
+	text_line(subtitle if controller else "Watching from this tab",197,150,18,15,Palette.MUTED)
+	var seats := {}
+	for player in view.members + view.get("bots", []):
+		if player.seat != null:
+			seats[int(player.seat)] = player.displayName + ("" if player.get("connected", true) else " (away)")
+	for i in 6:
+		var col := i % 2
+		var row := floori(i / 2.0)
+		var seat = button(seats.get(i, "Seat " + str(i + 1)), Rect2(292+col*234,245+row*68,218,54),
+			Rect2(22+col*164,194+row*59,152,47), send_room.bind("takeSeat", str(i)), false,18,14)
+		seat.clip_text = true
+		seat.disabled = busy or seats.has(i) or not controller or not waiting
+	var center := Rect2(390,468,256,52)
+	var small := Rect2(64,387,232,47)
+	if not controller:
+		button("Use this tab", center, small, send_room.bind("claimControl"), true)
+	elif view.hostAccountId == session.account_id and waiting:
+		if live.invite:
+			button("Copy invite", Rect2(292,468,218,52), Rect2(22,387,152,47), func(): transport.copy(), true)
+			button("New invite", Rect2(526,468,218,52), Rect2(186,387,152,47), send_room.bind("rotateInvite"))
+		else:
+			button("New invite", center, small, send_room.bind("rotateInvite"), true)
+	if controller:
+		button("Leave room", Rect2(390,545,256,52), Rect2(64,455,232,48), send_room.bind("leave"))
+
+
+func send_room(action: String, value := ""):
+	if not busy and live.status == "ready":
+		transport.command(action, value)
+
+
 func quiet_button(item: Button):
 	item.add_theme_stylebox_override("normal", StyleBoxEmpty.new())
 	item.add_theme_color_override("font_color", Palette.BLUE)
@@ -296,6 +396,12 @@ func back():
 
 func enter_room():
 	var value: String = room.get_node("Input").text.strip_edges()
+	if session.live_rooms:
+		if value.is_empty():
+			room.set_feedback("Enter a room name." if screen == "create" else "Enter an invite code.")
+		else:
+			send_room(screen, value)
+		return
 	if screen == "create" and value.is_empty():
 		room.set_feedback("Enter a room name.")
 		return
