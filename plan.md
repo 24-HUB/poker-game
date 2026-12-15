@@ -520,6 +520,41 @@ Section 19 supplies the detailed M0/M1 implementation plan. Review it before exe
 
 ## 18. Checkpoint and resumption notes
 
+### G6.1 Godot Collection — 2026-12-15
+
+Branch `codex/g61-godot-collection` from `origin/dev` at `f6e9c0c9`,
+[draft PR #46](https://github.com/24-HUB/poker-game/pull/46) targeting `dev`.
+Implementation `455e8f46` and browser verification update `e9988524` are
+pushed. No pending implementation edits. Codex usage windows and
+reset times were unavailable at 07:19 UTC.
+
+The signed-in lobby reads the wallet and paginated inventory, resolves
+both equipped slots and rechecks identity. A wallet GET can initialize a
+zero wallet. Demo values remain offline. No new API, ownership changes,
+equipment writes or deployment. See the [Collection guide](prototype/web/README.md#collection).
+
+- Godot 4.5.1 import, UI and lobby smokes at both sizes, Web release,
+  preparation and Wrangler dry run passed. Chromium passed auth on desktop
+  and practice, Collection, room and poker smokes at 1280×720 and 360×640
+  after timing retries. Two disposable NestJS accounts showed empty defaults
+  through the live lobby. Populated results used contract fixtures. The
+  native lobby smoke checked late responses across accounts.
+- Frozen install, replica initialization, typecheck, deployment tests,
+  economy, operator, applicable provisioning, contract, engine and web tests,
+  production builds, OpenNext Worker and encrypted backup rehearsal passed.
+  Linux skipped Windows PowerShell 5 rejection and safe wrapper error checks.
+  No lint script. The separate Next.js Chromium suite was not run.
+- The initial server run had failures in gateway, proxy, database, bootstrap,
+  catalogue and poker-recovery around a disposable replica crash. All six
+  passed after restart. The rerun passed 281/282 with an onlyOneOwnerCommits
+  timeout. The isolated authority rerun passed 8/8.
+- `pnpm check` stopped in `test:restore-accounts` on Docker Corepack fetch.
+  The Cloud proxy helper reached a Playwright CDN 403. A disposable Debian
+  Chromium fallback passed 7/9. The age pipeline failed ISOLATION_FAILED
+  and network-none containment reported SOURCE_CONFIG. No isolation checks
+  were disabled. Next run `pnpm check` on a clean isolated runner with
+  Docker build access and review PR CI before manual merge.
+
 ### G5 Godot live poker — 2026-12-14
 
 Branch `codex/g5-live-poker` connects the [Godot Web table](prototype/web/README.md#live-poker)
