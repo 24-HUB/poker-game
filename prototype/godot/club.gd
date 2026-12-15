@@ -1,5 +1,6 @@
 extends Node2D
 
+const Collection = preload("res://collection.gd")
 const Art = preload("res://club_art.gd")
 const Palette = preload("res://ui/palette.gd")
 const Field = preload("res://ui/field.tscn")
@@ -28,6 +29,7 @@ var fan: Array[Node2D] = []
 var transport
 var live := {}
 var managing := false
+var collection
 
 
 func _ready():
@@ -63,6 +65,8 @@ func page(next: String, animate := true):
 		# Finish dispatching the current touch before freeing its target.
 		child.hide()
 		child.queue_free()
+	if next != "collection":
+		collection = null
 	screen = next
 	fan.clear()
 	var art := Art.new()
@@ -237,6 +241,8 @@ func _process(_delta):
 			table.queue_free()
 			table = null
 			canvas.show()
+	if screen == "collection" and live.status == "ready" and not live.room:
+		return
 	if screen in ["create", "join"] and live.status == "ready" and not live.room:
 		feedback.text = live.message
 		return
@@ -280,19 +286,81 @@ func sign_out():
 	feedback.text = error
 
 
+func open_collection():
+	var visit = Collection.new()
+	var owner: String = session.account_id
+	collection = visit
+	page("collection")
+	await visit.load_account(collection_request.bind(visit, owner), owner)
+	if collection == visit and session.account_id == owner and not busy:
+		page("collection", false)
+
+
+func collection_request(path: String, visit, owner: String) -> Dictionary:
+	if collection != visit or session.account_id != owner or busy:
+		return {}
+	return await session.request(path)
+
+
+func turn_page(direction: int):
+	collection.offset += direction * Collection.PAGE_SIZE
+	page("collection", false)
+
+
+func show_collection():
+	feedback = text_line("",623,520,16,14,Palette.DANGER)
+	var home := "live" if session.live_rooms else "lobby"
+	button("Back to lobby", Rect2(390,538,256,54), Rect2(64,578,232,48), page.bind(home))
+	text_line("Collection",118,86,34,27)
+	if collection.loading:
+		text_line("Loading tickets and cosmetics…",280,260,21,16,Palette.MUTED)
+		return
+	if collection.failed:
+		text_line("Collection unavailable",243,213,25,19,Palette.DANGER)
+		text_line("Retry or sign in again.",286,252,18,15,Palette.MUTED)
+		button("Retry", Rect2(390,354,256,54), Rect2(64,320,232,48), open_collection, true)
+		return
+	text_line("%d tickets" % collection.balance,165,130,22,19,Palette.BLUE)
+	text_line("Equipped avatar   ·   " + collection.equipped.avatar,211,180,18,15)
+	text_line("Equipped card back   ·   " + collection.equipped.cardBack.trim_suffix(" Card Back"),242,211,18,15)
+	var count: int = collection.items.size()
+	if count == 0:
+		text_line("No cosmetics owned yet.",345,334,20,16,Palette.MUTED)
+		return
+	var first: int = collection.offset
+	var end := mini(first + Collection.PAGE_SIZE, count)
+	text_line("Owned   ·   %d–%d of %d" % [first + 1, end, count],283,260,17,15,Palette.BLUE)
+	var items: Array = collection.items.values()
+	for i in range(first, end):
+		var item = items[i]
+		var slot := "Avatar" if item.slot == "avatar" else "Card back"
+		text_line("%s   ·   %s   ·   %s" % [slot, item.rarity, item.name.trim_suffix(" Card Back")],318+30*(i-first),299+35*(i-first),18,15)
+	if first > 0:
+		button("Previous", Rect2(280,442,164,44), Rect2(24,462,146,46), turn_page.bind(-1))
+	if end < count:
+		button("Next", Rect2(592,442,164,44), Rect2(190,462,146,46), turn_page.bind(1))
+
+
 func lobby():
 	button("Sign out", Rect2(1117,21,132,48), Rect2(246,14,104,44), sign_out, false,17,14)
-	if session.live_rooms:
-		live_lobby()
-		return
-	var tickets = button("Tickets   25", Rect2(930,21,150,48), Rect2(221,94,119,44), page.bind("tickets"), false,17,14)
-	quiet_button(tickets)
-	var links := ["lobby", "collection", "pulls"]
-	for i in 3:
-		var link = button(["Lobby","Collection","Cosmetic pulls"][i], Rect2(20,158+i*73,170,56),
-			Rect2(6+i*114,578,112,48), page.bind(links[i]), screen == links[i],17,13)
-		if screen != links[i]:
-			quiet_button(link)
+	if session.connected:
+		if screen == "collection":
+			show_collection()
+			return
+		if screen in ["lobby", "live"] and (not session.live_rooms or (live.status == "ready" and not live.room)):
+			button("Collection", Rect2(20,231,170,56), Rect2(64,578,232,48), open_collection)
+		if session.live_rooms:
+			live_lobby()
+			return
+	else:
+		var tickets = button("Sample: 25", Rect2(930,21,150,48), Rect2(221,94,119,44), page.bind("tickets"), false,17,14)
+		quiet_button(tickets)
+		var links := ["lobby", "collection", "pulls"]
+		for i in 3:
+			var link = button(["Lobby","Collection","Cosmetic pulls"][i], Rect2(20,158+i*73,170,56),
+				Rect2(6+i*114,578,112,48), page.bind(links[i]), screen == links[i],17,13)
+			if screen != links[i]:
+				quiet_button(link)
 	var portrait = Portrait.instantiate()
 	portrait.index = 5
 	portrait.radius = 23
@@ -339,7 +407,7 @@ func lobby():
 			button("Start hand", Rect2(304,439,428,62), Rect2(34,390,292,53), play,true,22,18)
 			back()
 		"collection":
-			text_line("Collection",196,167,38,28)
+			text_line("Sample collection",196,167,38,28)
 			var alice = Portrait.instantiate()
 			alice.index = 5
 			alice.radius = 64
