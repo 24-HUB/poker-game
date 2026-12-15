@@ -139,10 +139,12 @@ async function check(mobile) {
     await tap(105,259,180,602);
     await expect.poll(() => reads.length).toBe(1);
     await wait();
+    const verified = page.waitForResponse(r => new URL(r.url()).pathname === "/api/me" && r.ok());
     await tap(518,380,180,344);
     await expect.poll(() => reads.length).toBe(4);
     assert.deepEqual(reads, ["GET /api/wallet", "GET /api/wallet", "GET /api/collection", "GET /api/collection?after=mage"]);
-    await wait();
+    await verified;
+    await page.waitForTimeout(1200);
     await page.screenshot({ path: fileURLToPath(new URL("./dist/" + viewport.width + "-collection.png", import.meta.url)) });
     await tap(518,563,180,602);
     await wait();
