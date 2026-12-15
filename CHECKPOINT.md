@@ -1,5 +1,37 @@
 # Checkpoint — Remaining phases through production
 
+## G6.2 Godot equipment — 2026-12-15
+
+Review [#46](https://github.com/24-HUB/poker-game/pull/46) first. The
+user requested [draft #47](https://github.com/24-HUB/poker-game/pull/47)
+on `codex/g62-godot-equipment` stacked against `codex/g61-godot-collection`
+at `c9bf694d`. Implementation `78d0cfd5` is pushed. No pending code edits.
+Codex usage windows and reset times were unavailable at 07:34 UTC.
+
+The [Collection controls](prototype/web/README.md#collection) equip owned
+items and restore either default through the existing versioned PUT.
+A conflict refreshes the view without resubmitting. No backend changes,
+purchases, ticket spending, game changes or deployment.
+
+- Godot 4.5.1 import, headless UI and lobby tests, Web export, preparation
+  and Wrangler dry run passed. Chromium passed auth on desktop and practice
+  and room smokes at 1280×720 and 360×640. Two disposable accounts on a
+  local replica set verified ownership rejection, both equips, a real 409,
+  manual retry and both defaults. Native tests covered duplicate clicks,
+  delayed responses, account switches and sign-out during identity checks.
+- Frozen install, typecheck, production build and all six server equipment
+  tests passed. The first `pnpm check` failed at the loopback deployment
+  smoke. Database initialization, deployment, economy, provisioning and
+  operator tests passed on rerun. Windows PowerShell 5 rejection and safe
+  wrapper error tests skipped on Linux. No lint script.
+- Docker Corepack could not fetch pnpm 10.33.0 from registry.npmjs.org in
+  `test:restore-accounts`, including a direct retry. Restore and the full
+  recursive package suite remain unverified for this stack. Separate backup,
+  Next.js Chromium and OpenNext Worker checks were not rerun.
+- Next run `pnpm check` on an isolated runner with Docker registry access.
+  After #46 merges, retarget #47 to `dev` if needed and review the diff
+  and CI before manual merge.
+
 ## G6.1 Godot Collection — 2026-12-15
 
 Branch `codex/g61-godot-collection` from `origin/dev` at `f6e9c0c9`,
