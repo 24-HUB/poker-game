@@ -36,9 +36,15 @@ class FixtureSession extends "res://session.gd":
 	signal released
 	var hold := ""
 	var paths := []
+	var writes := []
+	var conflict := false
 	var replies := {}
 
-	func request(path: String, body := "") -> Dictionary:
+	func request(path: String, body := "", method := HTTPClient.METHOD_GET) -> Dictionary:
+		if method == HTTPClient.METHOD_PUT:
+			writes.append([path, JSON.parse_string(body)])
+			if conflict:
+				return {"status": 409, "body": {"error": {"code": "REVISION_CONFLICT"}}}
 		paths.append([path, body])
 		var data = replies.get(path)
 		if hold == path:
@@ -55,6 +61,75 @@ func shows(fragment: String) -> bool:
 	return false
 
 
+func check_equipment(fixture: FixtureSession, slots: Dictionary):
+	var avatar := "/api/equipment/avatar"
+	var back := "/api/equipment/cardBack"
+	var visit = club.collection
+	check(not visit.apply_equipment({"avatar": {"itemId": null}, "cardBack": slots.cardBack}), "Missing revision fails closed")
+	club.equip(visit, "avatar", "sky")
+	club.equip(visit, "avatar", "unowned")
+	club.equip(visit, "avatar", "nova")
+	check(fixture.writes.is_empty(), "Reject wrong slot, unowned and current items")
+
+	fixture.hold = avatar
+	fixture.replies[avatar] = {"avatar": {"itemId": "sun", "revision": 4}, "cardBack": slots.cardBack}
+	press("Equip")
+	club.equip(visit, "avatar", "sun")
+	check(shows("Saving") and fixture.writes == [[avatar, {"itemId": "sun", "expectedRevision": 3.0}]], "One pending PUT")
+	fixture.hold = ""
+	fixture.released.emit()
+	check(shows("Avatar   ·   sun") and shows("Saved"), "Show confirmed selection")
+
+	fixture.replies[avatar] = {"avatar": {"itemId": null, "revision": 5}, "cardBack": slots.cardBack}
+	press("Default")
+	check(fixture.writes.back() == [avatar, {"itemId": null, "expectedRevision": 4.0}] and shows("Alice"), "Restore avatar")
+	slots.avatar = fixture.replies[avatar].avatar
+	slots.cardBack = {"itemId": null, "revision": 8}
+	fixture.conflict = true
+	press("Default")
+	check(fixture.writes.size() == 3 and fixture.writes.back()[1].expectedRevision == 7, "Independent slot revision")
+	check(shows("Equipment changed") and shows("Club default") and not shows("Saved"), "Refresh conflict without replay")
+	fixture.conflict = false
+	press("Next")
+	press("Equip")
+	check(shows("unconfirmed") and not shows("Saved") and fixture.writes.size() == 4, "No false success on 503")
+	press("Next")
+	fixture.replies[back] = {"avatar": slots.avatar, "cardBack": {"itemId": "sky", "revision": 9}}
+	press("Equip")
+	check(shows("Saved") and shows("Sky") and fixture.writes.back() == [back, {"itemId": "sky", "expectedRevision": 8.0}], "Manual retry uses fresh revision")
+
+	fixture.replies["/api/me"] = {"accountId": "B"}
+	press("Default")
+	check(shows("unavailable") and fixture.writes.size() == 5, "Changed cookie prevents write")
+	fixture.replies["/api/me"] = {"accountId": "A"}
+	press("Retry")
+	fixture.hold = avatar
+	fixture.replies[avatar] = {"avatar": {"itemId": "nova", "revision": 6}, "cardBack": slots.cardBack}
+	press("Equip")
+	check(shows("Saving"), "Pending save before sign-out")
+	fixture.replies["/api/auth/sign-out"] = {}
+	press("Sign out")
+	fixture.account_id = "B"
+	fixture.display_name = "B"
+	fixture.replies["/api/me"] = {"accountId": "B"}
+	fixture.hold = ""
+	club.open_lobby()
+	press("Collection")
+	fixture.released.emit()
+	check(shows("Avatar   ·   Alice") and not shows("Saved"), "Late A save cannot update B")
+	fixture.hold = "/api/me"
+	var before := fixture.writes.size()
+	press("Equip")
+	press("Sign out")
+	fixture.hold = ""
+	fixture.released.emit()
+	check(fixture.writes.size() == before and club.screen == "login", "Sign-out cancels preflight")
+	fixture.account_id = "A"
+	fixture.display_name = "A"
+	fixture.replies["/api/me"] = {"accountId": "A"}
+	club.open_lobby()
+
+
 func check_collection():
 	var fixture := FixtureSession.new()
 	club.add_child(fixture)
@@ -68,7 +143,7 @@ func check_collection():
 	fixture.replies["/api/wallet"] = {"balance": 33}
 	press("Retry")
 	check(shows("unavailable") and not shows("Alice"), "Inventory failure is not a default")
-	var slots := {"avatar": {"itemId": "nova"}, "cardBack": {"itemId": "sky"}}
+	var slots := {"avatar": {"itemId": "nova", "revision": 3}, "cardBack": {"itemId": "sky", "revision": 7}}
 	var entries := []
 	for id in ["nova", "sun", "moon", "star"]:
 		entries.append({"item": {"id": id, "slot": "avatar", "name": id, "rarity": "R"}})
@@ -79,12 +154,12 @@ func check_collection():
 	], "nextCursor": null}
 	fixture.replies["/api/me"] = {"accountId": "A"}
 	press("Retry")
-	check(shows("33 tickets") and shows("Equipped avatar   ·   nova") and shows("Equipped card back   ·   Sky"), "Resolve equipped IDs across pages")
+	check(shows("33 tickets") and shows("Avatar   ·   nova") and shows("Card back   ·   Sky"), "Resolve equipped IDs across pages")
 	check(shows("Avatar   ·   R   ·   nova"), "Owned avatar")
 	press("Next")
 	check(shows("Card back   ·   SR   ·   Sky"), "Owned card back")
 	press("Previous")
-	press("Back to lobby")
+	check_equipment(fixture, slots)
 	fixture.hold = after
 	press("Collection")
 	check(shows("Loading"), "Loading later page")
@@ -95,7 +170,7 @@ func check_collection():
 	fixture.display_name = "B"
 	fixture.replies["/api/wallet"] = {"balance": 0}
 	fixture.replies["/api/collection"] = {"items": [], "nextCursor": null,
-		"equipment": {"avatar": {"itemId": null}, "cardBack": {"itemId": null}}}
+		"equipment": {"avatar": {"itemId": null, "revision": 0}, "cardBack": {"itemId": null, "revision": 0}}}
 	club.open_lobby()
 	press("Collection")
 	check(shows("unavailable"), "Mismatched cookie")
@@ -140,6 +215,7 @@ func run():
 	club.table.get_node("ClubButton").pressed.emit()
 	check(club.screen == "lobby" and club.table == null, "Leave table")
 	press("Collection")
+	check(club.collection == null and shows("Sample collection"), "Offline demo has no editable visit")
 	press("Cosmetic pulls")
 	press("Sample: 25")
 	press("Sign out")

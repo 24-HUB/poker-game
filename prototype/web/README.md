@@ -60,12 +60,21 @@ A null avatar uses Alice and a null card back uses Club default.
 
 An incomplete read offers **Retry**. Returning to the lobby or signing
 out discards the visit. The client rechecks `/api/me` before displaying
-the results. Reopen Collection to refresh. There are no purchases or
-equipment changes. The standalone demo stays offline with sample labels.
+the results. Reopen Collection to refresh. The standalone demo stays
+offline with sample labels and has no equipment controls.
+
+Choose **Equip** next to an owned item or **Default** beside the current
+avatar or card back. Changes apply next hand. The game checks the account,
+then sends the item ID (null for a default) and the displayed slot’s
+revision to `PUT /api/equipment/:slot`. Other equipment buttons are locked
+while saving. A conflict or interrupted reply refreshes the collection.
+Review the current selection before choosing again. The game never retries
+a write automatically. No tickets are spent.
 
 The Godot lobby smoke covers account changes with a pending page, defaults,
 errors and list navigation. The room smoke exercises a failed wallet read,
-retry, two contract-checked inventory pages and return to multiplayer with
+retry, two contract-checked inventory pages, a revision conflict, manual
+retry, a default reset and return to multiplayer with
 mouse and emulated touch.
 
 ## Private rooms
@@ -115,7 +124,7 @@ stale and unrelated game snapshots, and input gating outside the turn.
 The [Workers static asset limit](https://developers.cloudflare.com/workers/platform/limits/)
 is 25 MiB per file. The raw WASM is 38,034,280 bytes. Preparation writes only
 the eleven expected files into `dist/site`, including the workspace Socket.IO
-browser client, room bridge, a 9,331,566-byte gzip module and a 4,320,448-byte
+browser client, room bridge, a 9,331,566-byte gzip module and a 4,323,760-byte
 game pack in the tested build. It rejects oversized
 assets. The Worker streams the precompressed module at /index.wasm with
 the WebAssembly MIME type and gzip encoding. This request invokes the Worker

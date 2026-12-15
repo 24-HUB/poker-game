@@ -10,6 +10,11 @@ var balance: int
 var items := {}
 var equipped := {}
 var offset := 0
+var owner := ""
+var selections := {}
+var saving := false
+var notice := ""
+var warning := false
 
 
 func read_data(get_request: Callable, path: String) -> Dictionary:
@@ -20,12 +25,13 @@ func read_data(get_request: Callable, path: String) -> Dictionary:
 	return {}
 
 
-func load_account(get_request: Callable, owner: String):
-	failed = not await read_account(get_request, owner)
+func load_account(get_request: Callable, account_id: String):
+	owner = account_id
+	failed = not await read_account(get_request)
 	loading = false
 
 
-func read_account(get_request: Callable, owner: String) -> bool:
+func read_account(get_request: Callable) -> bool:
 	var wallet := await read_data(get_request, "/api/wallet")
 	var amount = wallet.get("balance")
 	if not (amount is float or amount is int) or amount < 0 or amount > 9007199254740991 or amount != floor(amount):
@@ -57,21 +63,39 @@ func read_account(get_request: Callable, owner: String) -> bool:
 			return false
 		cursors[cursor] = true
 		path = "/api/collection?after=" + cursor.uri_encode()
-	for slot in DEFAULTS:
-		var selection = equipment.get(slot)
-		if not selection is Dictionary or not selection.has("itemId"):
-			return false
-		var id = selection.itemId
-		if id == null:
-			equipped[slot] = DEFAULTS[slot]
-		elif id is String and items.has(id) and items[id].slot == slot:
-			equipped[slot] = items[id].name
-		else:
-			return false
+	if not apply_equipment(equipment):
+		return false
 	# Neither payload carries an account ID. Check the browser cookie again
 	# before publishing in case another tab changed the session.
 	var identity := await read_data(get_request, "/api/me")
 	return identity.get("accountId") == owner
+
+
+func can_equip(slot: String, id) -> bool:
+	if loading or failed or saving or not selections.has(slot) or selections[slot].itemId == id:
+		return false
+	return id == null or (items.has(id) and items[id].slot == slot)
+
+
+func apply_equipment(equipment: Dictionary) -> bool:
+	var names := {}
+	for slot in DEFAULTS:
+		var selection = equipment.get(slot)
+		if not selection is Dictionary or not selection.has("itemId"):
+			return false
+		var revision = selection.get("revision")
+		if not (revision is int or revision is float) or revision < 0 or revision > 9007199254740991 or revision != floor(revision):
+			return false
+		var id = selection.itemId
+		if id == null:
+			names[slot] = DEFAULTS[slot]
+		elif id is String and items.has(id) and items[id].slot == slot:
+			names[slot] = items[id].name
+		else:
+			return false
+	selections = equipment
+	equipped = names
+	return true
 
 
 func valid_id(value) -> bool:

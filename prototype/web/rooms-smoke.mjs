@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { collectionViewSchema, walletViewSchema, gameCommandSchema, gameViewSchema, roomCommandSchema } from "../../packages/contracts/dist/index.js";
+import { collectionViewSchema, equipmentUpdateSchema, equipmentViewSchema, walletViewSchema, gameCommandSchema, gameViewSchema, roomCommandSchema } from "../../packages/contracts/dist/index.js";
 
 const { chromium, expect } = createRequire(new URL("../../apps/web/package.json", import.meta.url))("@playwright/test");
 const { Server } = createRequire(new URL("../../apps/server/package.json", import.meta.url))("socket.io");
@@ -36,7 +36,7 @@ async function check(mobile) {
       control: room.control, handResult: null, sessionResult: null,
     });
   }
-  const reads = [];
+  const reads = [], writes = [];
   const equipment = { avatar: { itemId: null, revision: 0 }, cardBack: { itemId: "oracle", revision: 1 } };
   const owned = (id, name, slot) => ({
     item: { id, name, slot, rarity: "SR", assetUrl: "/art/cosmetics/" + id + ".svg" },
@@ -59,6 +59,24 @@ async function check(mobile) {
       if (req.url === "/api/collection?after=mage") return send(collectionViewSchema.parse({
         items: [owned("oracle", "Eclipse Oracle Card Back", "cardBack")], equipment, nextCursor: null,
       }));
+    }
+    if (req.url.startsWith("/api/equipment/")) {
+      assert.equal(req.method, "PUT");
+      const slot = req.url.split("/").pop();
+      let body = "";
+      for await (const chunk of req) body += chunk;
+      const update = equipmentUpdateSchema.parse(JSON.parse(body));
+      writes.push({ slot, ...update });
+      if (writes.length === 1) {
+        // Another tab updated the slot. The client must read it before retrying.
+        equipment.avatar.revision = 2;
+        return res.writeHead(409, { "Content-Type": "application/json" }).end(JSON.stringify({
+          data: null, error: { code: "REVISION_CONFLICT", message: "Refresh equipment." },
+        }));
+      }
+      assert.equal(update.expectedRevision, equipment[slot].revision);
+      equipment[slot] = { itemId: update.itemId, revision: update.expectedRevision + 1 };
+      return send(equipmentViewSchema.parse(equipment));
     }
     if (req.url === "/api/me") return send({ accountId, displayName: member.displayName });
     if (req.url === "/api/rooms/current") return send(active ? { roomId: room.roomId, title: room.title, phase: room.phase } : null);
@@ -145,6 +163,18 @@ async function check(mobile) {
     assert.deepEqual(reads, ["GET /api/wallet", "GET /api/wallet", "GET /api/collection", "GET /api/collection?after=mage"]);
     await verified;
     await page.waitForTimeout(1200);
+    await tap(690,324,290,298);
+    await expect.poll(() => reads.length, { timeout: 12000 }).toBe(7);
+    await page.waitForTimeout(1200);
+    assert.deepEqual(writes, [{ slot: "avatar", itemId: "mage", expectedRevision: 0 }]);
+    await tap(690,324,290,298);
+    await expect.poll(() => writes.length).toBe(2);
+    await page.waitForTimeout(1200);
+    assert.deepEqual(writes[1], { slot: "avatar", itemId: "mage", expectedRevision: 2 });
+    await tap(690,249,290,214);
+    await expect.poll(() => writes.length).toBe(3);
+    await page.waitForTimeout(1200);
+    assert.deepEqual(writes[2], { slot: "cardBack", itemId: null, expectedRevision: 1 });
     await page.screenshot({ path: fileURLToPath(new URL("./dist/" + viewport.width + "-collection.png", import.meta.url)) });
     await tap(518,563,180,602);
     await wait();
@@ -226,6 +256,7 @@ async function check(mobile) {
     assert.equal(commands[leave].controlEpoch, mobile ? 5 : 4);
     await tap(1180,45,290,35);
     await expect.poll(() => client.connected).toBe(false);
+    assert.equal(writes.length, 3);
     assert.deepEqual(errors, []);
     console.log(viewport.width, "room entry, seat and poker retries, legal actions, reconnect, leave and sign-out passed");
   } finally {
