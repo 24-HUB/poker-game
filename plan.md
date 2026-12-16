@@ -524,8 +524,9 @@ Section 19 supplies the detailed M0/M1 implementation plan. Review it before exe
 
 Branch `codex/g66-ticket-rewards` from `ba4beb9a`, implementation
 `9df5830c`, [draft PR #53](https://github.com/24-HUB/poker-game/pull/53)
-targeting `dev`. No pending code edits. At 04:54 UTC the five-hour
-window had 11% remaining (reset Dec 16 08:00 UTC) and the weekly window
+targeting `dev`. Verification notes pushed in `753181a8`. No pending
+code edits. At 04:55 UTC the five-hour window had 9% remaining
+(reset Dec 16 08:00 UTC) and the weekly window
 86% (reset Dec 23 03:00 UTC).
 
 [Tickets](prototype/web/README.md#tickets) shows verified wallet data,
