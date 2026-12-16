@@ -91,6 +91,25 @@ Closing the tab or clearing storage can lose the recovery ID.
 Unavailable or invalid storage blocks new purchases. The offline demo
 has no purchase controls.
 
+### Local purchase integration test
+
+With the prepared Web build above and the repository's disposable test
+replica set running on loopback port 27018, run these from the root.
+
+```powershell
+pnpm build:server
+node prototype/web/pulls-integration.mjs
+```
+
+The test creates a random test database, publishes the catalogue there
+and seeds a new player's wallet for one single and one ten-pull. Chromium
+loses the first committed response, reloads the game and recovers the
+receipt. The test checks the POST count, receipts, wallet, ledger, owned
+items and an equipment selection after reload. It drops the test database
+on exit. Ticket earning and hosted services are outside this check.
+
+### Fixture coverage
+
 The Godot lobby smoke covers account changes with a pending page, defaults,
 errors and list navigation. The room smoke exercises a failed wallet read,
 retry, two contract-checked inventory pages, a revision conflict, manual
