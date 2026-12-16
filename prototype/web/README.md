@@ -13,6 +13,7 @@ From the repository root in PowerShell, with Godot on PATH, run
 pnpm install --frozen-lockfile
 pnpm --dir apps/web exec playwright install chromium
 New-Item -ItemType Directory -Force prototype/web/dist
+node prototype/web/stage-cosmetics.mjs
 godot --headless --path prototype/godot --import
 godot --headless --path prototype/godot --export-release Web
 node prototype/web/prepare.mjs
@@ -55,7 +56,7 @@ Choose **Collection** in the signed-in lobby, including the online lobby
 before joining a room. Each visit reads `GET /api/wallet` and follows
 `GET /api/collection?after=…` from the first page (no cursor) to the last.
 The wallet read can initialize a new zero balance. The list shows owned
-names, types and rarities, four at a time. Equipped names come from the
+artwork, names, types and rarities, four at a time. Equipped names come from the
 inventory and the two selections included in the collection response.
 A null avatar uses Alice and a null card back uses Club default.
 
@@ -76,9 +77,19 @@ a write automatically. No tickets are spent.
 
 Choose **Cosmetic pulls** from the signed-in lobby before joining a room.
 Review the current banner, prices, odds and guarantees. Opening 1 or 10
-spends earned tickets immediately. The receipt shows each result in order.
+spends earned tickets immediately. Once the server confirms the receipt,
+the first item appears with its name, rarity and new or duplicate status.
+For ten pulls, select any thumbnail to inspect it in the original order.
+Reviewing a result never submits another purchase. Reduced motion skips
+the entrance animation. If artwork is missing, the receipt remains readable
+and the affected thumbnail shows its draw number.
 Duplicates grant no extra item or refund. **Continue** acknowledges the
 receipt and refreshes the balance. Visit Collection to equip new items.
+
+Before importing the Godot project, run the staging step in the build
+instructions to copy the existing catalogue SVGs and generate the local
+texture lookup. The game resolves artwork by item ID and slot. Receipt
+and inventory URLs never trigger network requests.
 
 The Web export reads `/api/banner` and `/api/wallet` and checks `/api/me`.
 It saves the request ID, banner version and count in account-specific

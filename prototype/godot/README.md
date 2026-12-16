@@ -67,9 +67,13 @@ scenes do not authorize actions or manage accounts.
 
 ## Checks
 
-Run from this folder with Godot on PATH. The capture commands replace the previews.
+Run from this folder with Godot on PATH. The first command stages the
+existing web catalogue for the live table tests and Web export. Repeat
+it after catalogue changes. The offline demo also works without staged
+art. The capture commands replace the previews.
 
 ```sh
+node ../web/stage-cosmetics.mjs
 godot --headless --import
 godot --resolution 1280x720 --script smoke.gd
 godot --resolution 360x640 --script smoke.gd
