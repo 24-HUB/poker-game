@@ -42,15 +42,12 @@ async function check(mobile) {
     id: "stars", version: "stars-v1", name: "Celestial Companions",
     prices: { single: 5, ten: 50 }, weights: { R: 70, SR: 25, SSR: 5 },
     guarantees: { sr: 10, ssr: 90 },
-    items: ["avatar", "cardBack"].flatMap(slot =>
-      ["R", "R", "R", "SR", "SR", "SSR"].map((rarity, i) => ({
-        id: slot + i, name: "Comet Mage", slot, rarity, assetUrl: "/art/cosmetics/mage.svg",
-      }))),
+    items: JSON.parse(await readFile(new URL("../../apps/web/public/art/cosmetics/manifest.json", import.meta.url), "utf8")).items,
   });
   let receipt, posts = 0, lookups = 0;
-  const equipment = { avatar: { itemId: null, revision: 0 }, cardBack: { itemId: "oracle", revision: 1 } };
-  const owned = (id, name, slot) => ({
-    item: { id, name, slot, rarity: "SR", assetUrl: "/art/cosmetics/" + id + ".svg" },
+  const equipment = { avatar: { itemId: null, revision: 0 }, cardBack: { itemId: "eclipse-oracle-cardBack", revision: 1 } };
+  const owned = id => ({
+    item: banner.items.find(entry => entry.id === id),
     acquiredAt: "2026-01-01T00:00:00Z",
   });
   const http = createServer(async (req, res) => {
@@ -67,12 +64,13 @@ async function check(mobile) {
       assert.equal(input.count, mobile ? 10 : 1);
       assert.equal(input.bannerVersion, banner.version);
       const progress = { sinceSr: 0, sinceSsr: 0 };
-      const item = banner.items[5];
+      const draws = [10, 1, 2, 3, 4, 5, 6, 7, 8, 1];
       receipt = pullReceiptSchema.parse({ ...input, cost: mobile ? 50 : 5, walletRevision: 6,
         committedAt: new Date().toISOString(), progress,
-        results: Array.from({ length: input.count }, (_, i) => ({
-          item, itemId: item.id, rarity: item.rarity, duplicate: i > 0, progress,
-        })),
+        results: draws.slice(0, input.count).map((index, i) => {
+          const item = banner.items[index];
+          return { item, itemId: item.id, rarity: item.rarity, duplicate: i === 9, progress };
+        }),
       });
       posts++;
       return res.writeHead(502).end();
@@ -89,10 +87,10 @@ async function check(mobile) {
         utcDate: "2026-01-01", earnedToday: 1, dailyCap: 20, remainingToday: 19,
       }));
       if (req.url === "/api/collection") return send(collectionViewSchema.parse({
-        items: [owned("mage", "Comet Mage", "avatar")], equipment, nextCursor: "mage",
+        items: [owned("comet-mage-avatar")], equipment, nextCursor: "mage",
       }));
       if (req.url === "/api/collection?after=mage") return send(collectionViewSchema.parse({
-        items: [owned("oracle", "Eclipse Oracle Card Back", "cardBack")], equipment, nextCursor: null,
+        items: [owned("eclipse-oracle-cardBack")], equipment, nextCursor: null,
       }));
     }
     if (req.url.startsWith("/api/equipment/")) {
@@ -174,7 +172,7 @@ async function check(mobile) {
   });
   await new Promise(resolve => http.listen(0, "127.0.0.1", resolve));
   const viewport = mobile ? { width: 360, height: 640 } : { width: 1280, height: 720 };
-  const page = await browser.newPage({ viewport, reducedMotion: "reduce", isMobile: mobile, hasTouch: mobile });
+  const page = await browser.newPage({ viewport, reducedMotion: mobile ? "reduce" : "no-preference", isMobile: mobile, hasTouch: mobile });
   page.on("pageerror", e => errors.push(e.message));
   page.on("console", m => {
     if (/SCRIPT ERROR|^ERROR:/.test(m.text())) errors.push(m.text());
@@ -201,11 +199,11 @@ async function check(mobile) {
     await tap(690,324,290,298);
     await expect.poll(() => reads.length, { timeout: 12000 }).toBe(7);
     await page.waitForTimeout(1200);
-    assert.deepEqual(writes, [{ slot: "avatar", itemId: "mage", expectedRevision: 0 }]);
+    assert.deepEqual(writes, [{ slot: "avatar", itemId: "comet-mage-avatar", expectedRevision: 0 }]);
     await tap(690,324,290,298);
     await expect.poll(() => writes.length).toBe(2);
     await page.waitForTimeout(1200);
-    assert.deepEqual(writes[1], { slot: "avatar", itemId: "mage", expectedRevision: 2 });
+    assert.deepEqual(writes[1], { slot: "avatar", itemId: "comet-mage-avatar", expectedRevision: 2 });
     await tap(690,249,290,214);
     await expect.poll(() => writes.length).toBe(3);
     await page.waitForTimeout(1200);
@@ -229,6 +227,21 @@ async function check(mobile) {
     await expect.poll(() => lookups).toBe(1);
     await wait();
     await capture("receipt");
+    if (mobile) {
+      const art = () => page.screenshot({ clip: { x: 140, y: 166, width: 80, height: 80 } });
+      const first = await art();
+      let previous = first;
+      for (let i = 1; i < 10; i++) {
+        await page.touchscreen.tap(62 + (i % 5) * 59, 349 + Math.floor(i / 5) * 57);
+        await expect.poll(async () => (await art()).equals(previous)).toBe(false);
+        previous = await art();
+      }
+      await capture("duplicate");
+      await page.touchscreen.tap(62, 349);
+      await expect.poll(async () => (await art()).equals(first)).toBe(true);
+      assert.equal(lookups, 1);
+      assert.equal(posts, 1);
+    }
     await tap(518,485,180,475);
     await expect.poll(() => reads.length).toBe(9);
     assert.equal(posts, 1);

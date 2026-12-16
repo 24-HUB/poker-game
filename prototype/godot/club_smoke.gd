@@ -180,8 +180,28 @@ func check_collection():
 	fixture.released.emit()
 	await process_frame
 	check(fixture.paths.size() == before and shows("0 tickets") and shows("No cosmetics") and shows("Alice") and shows("Club default") and not shows("Sky"), "Late A response cannot replace B")
+	check_receipt()
 	press("Sign out")
 
+
+func check_receipt():
+	check(club.cosmetics.size() == 12, "Stage the cosmetic catalogue before running the lobby smoke")
+	var results := []
+	for i in 10:
+		var item := {"id": "star-scout-avatar", "slot": "avatar", "name": "Star Scout"}
+		if i == 9:
+			item = {"id": "unknown-cardBack", "slot": "cardBack", "name": "Unknown Card Back"}
+		results.append({"item": item, "rarity": "R", "duplicate": i > 0})
+	club.pulls = {"status": "receipt", "cost": 50, "results": results}
+	club.page("pulls", false)
+	check(shows("1 of 10") and shows("New") and not shows("Art unavailable"), "First committed draw")
+	club.content.get_node("Result9").pressed.emit()
+	check(shows("10 of 10") and shows("Duplicate") and shows("Unknown Card Back") and shows("Art unavailable"),
+		"Unknown art preserves receipt details")
+	club.page("pulls", false)
+	check(shows("10 of 10"), "Rebuilding the layout keeps the selected draw")
+	club.content.get_node("Result0").pressed.emit()
+	check(shows("Star Scout") and shows("New") and shows("50 tickets spent"), "Review earlier draw without spending")
 
 
 func run():
