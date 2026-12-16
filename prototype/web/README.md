@@ -46,7 +46,27 @@ the client to `GET /api/me`, `POST /api/auth/sign-in/email` and
 The isolated Worker has no API proxy. The auth smoke test sets the attribute
 in Playwright and intercepts all API requests with local fixtures to verify
 rejection, sign-in, cookie restoration after reload and sign-out.
-With only this attribute, rooms and ticket counts remain illustrative.
+With only this attribute, rooms still use the local practice flow.
+
+## Collection
+
+Choose **Collection** in the signed-in lobby, including the online lobby
+before joining a room. Each visit reads `GET /api/wallet` and follows
+`GET /api/collection?after=…` from the first page (no cursor) to the last.
+The wallet read can initialize a new zero balance. The list shows owned
+names, types and rarities, four at a time. Equipped names come from the
+inventory and the two selections included in the collection response.
+A null avatar uses Alice and a null card back uses Club default.
+
+An incomplete read offers **Retry**. Returning to the lobby or signing
+out discards the visit. The client rechecks `/api/me` before displaying
+the results. Reopen Collection to refresh. There are no purchases or
+equipment changes. The standalone demo stays offline with sample labels.
+
+The Godot lobby smoke covers account changes with a pending page, defaults,
+errors and list navigation. The room smoke exercises a failed wallet read,
+retry, two contract-checked inventory pages and return to multiplayer with
+mouse and emulated touch.
 
 ## Private rooms
 
@@ -95,7 +115,7 @@ stale and unrelated game snapshots, and input gating outside the turn.
 The [Workers static asset limit](https://developers.cloudflare.com/workers/platform/limits/)
 is 25 MiB per file. The raw WASM is 38,034,280 bytes. Preparation writes only
 the eleven expected files into `dist/site`, including the workspace Socket.IO
-browser client, room bridge, a 9,331,566-byte gzip module and a 4,315,324-byte
+browser client, room bridge, a 9,331,566-byte gzip module and a 4,320,448-byte
 game pack in the tested build. It rejects oversized
 assets. The Worker streams the precompressed module at /index.wasm with
 the WebAssembly MIME type and gzip encoding. This request invokes the Worker

@@ -3,7 +3,7 @@ import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import { gameCommandSchema, gameViewSchema, roomCommandSchema } from "../../packages/contracts/dist/index.js";
+import { collectionViewSchema, walletViewSchema, gameCommandSchema, gameViewSchema, roomCommandSchema } from "../../packages/contracts/dist/index.js";
 
 const { chromium, expect } = createRequire(new URL("../../apps/web/package.json", import.meta.url))("@playwright/test");
 const { Server } = createRequire(new URL("../../apps/server/package.json", import.meta.url))("socket.io");
@@ -36,11 +36,30 @@ async function check(mobile) {
       control: room.control, handResult: null, sessionResult: null,
     });
   }
+  const reads = [];
+  const equipment = { avatar: { itemId: null, revision: 0 }, cardBack: { itemId: "oracle", revision: 1 } };
+  const owned = (id, name, slot) => ({
+    item: { id, name, slot, rarity: "SR", assetUrl: "/art/cosmetics/" + id + ".svg" },
+    acquiredAt: "2026-01-01T00:00:00Z",
+  });
   const http = createServer(async (req, res) => {
     const send = data => {
       res.setHeader("Content-Type", "application/json");
       res.end(JSON.stringify({ data, error: null }));
     };
+    if (req.url === "/api/wallet" || req.url.startsWith("/api/collection")) {
+      reads.push(req.method + " " + req.url);
+      if (reads.length === 1) return res.writeHead(503).end();
+      if (req.url === "/api/wallet") return send(walletViewSchema.parse({
+        balance: 37, revision: 5, utcDate: "2026-01-01", earnedToday: 1, dailyCap: 20, remainingToday: 19,
+      }));
+      if (req.url === "/api/collection") return send(collectionViewSchema.parse({
+        items: [owned("mage", "Comet Mage", "avatar")], equipment, nextCursor: "mage",
+      }));
+      if (req.url === "/api/collection?after=mage") return send(collectionViewSchema.parse({
+        items: [owned("oracle", "Eclipse Oracle Card Back", "cardBack")], equipment, nextCursor: null,
+      }));
+    }
     if (req.url === "/api/me") return send({ accountId, displayName: member.displayName });
     if (req.url === "/api/rooms/current") return send(active ? { roomId: room.roomId, title: room.title, phase: room.phase } : null);
     if (req.url === "/api/auth/sign-out") return send(null);
@@ -116,6 +135,18 @@ async function check(mobile) {
   try {
     await page.goto("http://127.0.0.1:" + http.address().port);
     await expect.poll(() => Boolean(client), { timeout: 20000 }).toBe(true);
+    await wait();
+    await tap(105,259,180,602);
+    await expect.poll(() => reads.length).toBe(1);
+    await wait();
+    const verified = page.waitForResponse(r => new URL(r.url()).pathname === "/api/me" && r.ok());
+    await tap(518,380,180,344);
+    await expect.poll(() => reads.length).toBe(4);
+    assert.deepEqual(reads, ["GET /api/wallet", "GET /api/wallet", "GET /api/collection", "GET /api/collection?after=mage"]);
+    await verified;
+    await page.waitForTimeout(1200);
+    await page.screenshot({ path: fileURLToPath(new URL("./dist/" + viewport.width + "-collection.png", import.meta.url)) });
+    await tap(518,563,180,602);
     await wait();
     await tap(500,350,180,378);
     await wait();
