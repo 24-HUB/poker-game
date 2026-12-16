@@ -9,6 +9,8 @@ import { collectionViewSchema, equipmentUpdateSchema, equipmentViewSchema, walle
 const { chromium, expect } = createRequire(new URL("../../apps/web/package.json", import.meta.url))("@playwright/test");
 const { Server } = createRequire(new URL("../../apps/server/package.json", import.meta.url))("socket.io");
 const site = new URL("./dist/site/", import.meta.url);
+const catalogue = JSON.parse(await readFile(new URL("../../apps/web/public/art/cosmetics/manifest.json", import.meta.url), "utf8"));
+const item = id => catalogue.items.find(entry => entry.id === id);
 const browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
 
 async function check(mobile) {
@@ -28,6 +30,9 @@ async function check(mobile) {
       sessionPhase: "playing", handPhase: "flop", smallBlind: 10, bigBlind: 20,
       smallBlindSeat: 1, bigBlindSeat: 2, buttonSeat: 1, currentBet: 20,
       participants: room.members.map(player => ({ ...player, stack: 980, streetContribution: 0,
+        equipment: player.accountId === accountId
+          ? { avatar: item("astral-empress-avatar"), cardBack: null }
+          : { avatar: item("star-scout-avatar"), cardBack: item("comet-mage-cardBack") },
         totalContribution: 20, folded: false, allIn: false })),
       board: [0, 18, 36], pots: [{ amount: 40, eligibleAccountIds: [accountId, "other"] }],
       actorAccountId: accountId, serverTime: new Date().toISOString(),
@@ -273,6 +278,12 @@ async function check(mobile) {
     await wait();
     if (!mobile) assert.equal(poker[0].type, "session:start");
     await page.screenshot({ path: fileURLToPath(new URL("./dist/" + viewport.width + "-live.png", import.meta.url)) });
+    // Sample only the opponent's portrait and card interiors, away from the clock and chips.
+    const patch = (x, y) => page.screenshot({ clip: { x: x - 8, y: y - 8, width: 16, height: 16 } });
+    const portrait = () => mobile ? patch(180, 95) : patch(432, 122);
+    const backs = () => mobile ? patch(124, 86) : patch(520, 98);
+    const equippedPortrait = await portrait();
+    const equippedBacks = await backs();
     client.emit("game:snapshot", { ...game, gameVersion: 99, snapshotRevision: 7 });
     client.emit("game:snapshot", { ...game, gameVersion: 99, snapshotRevision: 10, sessionId: "old" });
     client.emit("game:snapshot", { ...game, gameVersion: 99, snapshotRevision: 11, authorityBootId: "old" });
@@ -286,6 +297,8 @@ async function check(mobile) {
     assert.equal(moves()[0].handId, "first");
     assert.deepEqual(moves()[0].action, mobile ? { type: "call" } : { type: "raise", raiseTo: 50 });
     await wait();
+    assert.ok((await portrait()).equals(equippedPortrait), "Reconnect must preserve the hand avatar");
+    assert.ok((await backs()).equals(equippedBacks), "Reconnect must preserve the hand back");
     await tap(360,670,55,600);
     await wait();
     assert.equal(moves().length, 2);
@@ -298,6 +311,13 @@ async function check(mobile) {
     await expect.poll(() => moves().length).toBe(3);
     assert.equal(moves()[2].action.type, mobile ? "fold" : "check");
     await wait();
+    game = gameViewSchema.parse({ ...game, handId: "second", handNumber: 2,
+      snapshotRevision: game.snapshotRevision + 1, gameVersion: game.gameVersion + 1,
+      participants: game.participants.map(player => ({ ...player, equipment: { avatar: null, cardBack: null } })),
+    });
+    client.emit("game:snapshot", game);
+    await expect.poll(async () => (await portrait()).equals(equippedPortrait)).toBe(false);
+    assert.ok(!(await backs()).equals(equippedBacks), "Next hand must restore the default back");
     await tap(640,35,50,30);
     await wait();
     if (!mobile) {

@@ -13,6 +13,7 @@ From the repository root in PowerShell, with Godot on PATH, run
 pnpm install --frozen-lockfile
 pnpm --dir apps/web exec playwright install chromium
 New-Item -ItemType Directory -Force prototype/web/dist
+node prototype/web/stage-cosmetics.mjs
 godot --headless --path prototype/godot --import
 godot --headless --path prototype/godot --export-release Web
 node prototype/web/prepare.mjs
@@ -132,6 +133,14 @@ amounts, stacks and your private cards. The clock never folds locally.
 At showdown the table shows only the cards the server reveals publicly.
 The server advances hands and settles the session.
 
+Each seat uses the avatar in the server's hand snapshot. Opponents still
+in the hand show two card backs until their cards are revealed. Equipment
+changes take effect on the next hand. Reconnecting restores the same hand
+appearance. Missing or unknown items use the seat portrait and club back.
+The staging script copies the twelve catalogue SVGs and generates a local
+texture lookup under `prototype/godot/cosmetics/` before Godot imports them.
+The client never fetches an image URL supplied by a player or snapshot.
+
 Choose **Room** to manage control, leave, or request **End after this hand**
 as host. **Back to table** resumes play. Reconnecting restores the room
 and synchronizes its active game before enabling actions. An uncertain
@@ -143,9 +152,9 @@ stale and unrelated game snapshots, and input gating outside the turn.
 
 The [Workers static asset limit](https://developers.cloudflare.com/workers/platform/limits/)
 is 25 MiB per file. The raw WASM is 38,034,280 bytes. Preparation writes only
-the eleven expected files into `dist/site`, including the workspace Socket.IO
-browser client, room bridge, a 9,331,566-byte gzip module and a 4,323,760-byte
-game pack in the tested build. It rejects oversized
+the twelve expected files into `dist/site`, including the workspace Socket.IO
+browser client, room and purchase bridges, a 9,331,566-byte gzip module and
+a game pack containing the catalogue textures. It rejects oversized
 assets. The Worker streams the precompressed module at /index.wasm with
 the WebAssembly MIME type and gzip encoding. This request invokes the Worker
 and counts against its request quota. All other game files are static.

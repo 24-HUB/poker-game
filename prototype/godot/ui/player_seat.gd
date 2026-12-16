@@ -9,6 +9,31 @@ extends "res://ui/club_canvas.gd"
 @export_range(-1, 1) var chip_side := 0
 var seconds_left := -1.0
 var duration := 30.0
+var hidden_cards := false
+var card_back: Texture2D
+
+
+func set_cosmetics(avatar: Texture2D, back: Texture2D, concealed: bool):
+	$Portrait.avatar = avatar
+	$Portrait.queue_redraw()
+	hidden_cards = concealed
+	card_back = back if concealed else null
+	queue_redraw()
+
+
+func draw_hidden_cards():
+	var size := Vector2(21, 30) if compact else Vector2(36, 50)
+	var center := Vector2(chip_side * (56 if compact else 88), -9 if compact else -24)
+	for side in [-1, 1]:
+		draw_set_transform(center + Vector2(side * size.x * 0.32, 0), side * 0.13)
+		var bounds := Rect2(-size / 2, size)
+		panel(bounds, Palette.FELT, IVORY, 4)
+		if card_back:
+			draw_texture_rect(card_back, bounds.grow(-2), false)
+		else:
+			draw_rect(bounds.grow(-4), GOLD, false, 1)
+			draw_circle(Vector2.ZERO, size.x * 0.13, GOLD)
+	draw_set_transform(Vector2.ZERO)
 
 
 func configure(index: int, display_name: String, is_local: bool, badge: String, small: bool, side: int):
@@ -53,7 +78,11 @@ func _draw():
 		var pile := Vector2(chip_side * 68, 22)
 		chips(pile, 4, BLUE)
 		chips(pile + Vector2(chip_side * 16, 4), 3, Color("ce3451"))
+	if hidden_cards:
+		draw_hidden_cards()
 	if marker:
 		var badge := Vector2(-28 if compact else -50, -9)
+		if hidden_cards and chip_side < 0:
+			badge.x *= -1
 		draw_circle(badge, 11 if compact else 16, IVORY, true, -1, true)
 		label(badge, marker, 11 if compact else 14, INK)
