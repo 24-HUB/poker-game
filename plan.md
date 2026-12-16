@@ -524,9 +524,10 @@ Section 19 supplies the detailed M0/M1 implementation plan. Review it before exe
 
 G6.2 merged in #47. Branch `codex/g63-godot-pulls` from `279232d6`,
 [draft PR #49](https://github.com/24-HUB/poker-game/pull/49) targeting
-`dev`. Implementation `1f44fa8a` pushed. No pending code edits.
-At 03:06 UTC the five-hour window had 91% remaining (reset Dec 16
-08:00 UTC) and the weekly window 99% (reset Dec 23 03:00 UTC).
+`dev`. Implementation `1f44fa8a` and integration test `ce668606`.
+No pending code edits. At 03:26 UTC the five-hour window had 80%
+remaining (reset Dec 16 08:00 UTC) and the weekly window 97%
+(reset Dec 23 03:00 UTC).
 
 [Cosmetic pulls](prototype/web/README.md#cosmetic-pulls) use the existing
 banner and wallet. Recovery checks for a receipt before resubmitting the
@@ -538,10 +539,18 @@ saved request. No backend change, migration or deployment.
 - Chromium room smoke passed twice at 1280×720 and 360×640, including
   single and ten pulls with contract fixtures, lost replies and one POST
   per purchase. Separate auth, practice, Next.js and backup checks not rerun.
-- `pnpm check` stopped at `test:db:init` because the Docker Desktop Linux
-  engine pipe was missing. Next run `pnpm check` with Docker available,
-  verify purchases against a disposable replica set and review CI before
-  manual merge. No real database purchase was tested.
+- After starting Docker, the [local integration test](prototype/web/README.md#local-purchase-integration-test)
+  passed against NestJS and a disposable replica set. A seeded wallet
+  funded a single pull recovered after response loss and reload, then a
+  ten-pull. Receipts, debits, inventory and equipment after reload matched.
+  The disposable services were removed.
+- `pnpm check` passed typecheck, database initialization, deployment,
+  economy, provisioning and operator checks, then stopped in restore
+  because age was missing from PATH. With age 1.4.0 and a clean commit,
+  `pnpm test:restore-accounts` passed 9/9. Separate recursive package
+  tests passed 499/499 and `pnpm build` passed. The aggregate command was
+  not repeated end to end. CI passed on `cca3cc27`. Next review the
+  latest PR #49 checks before manual merge.
 
 ### G6.2 Godot equipment — 2026-12-15
 
