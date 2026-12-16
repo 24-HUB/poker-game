@@ -1,4 +1,29 @@
 # Checkpoint — Remaining phases through production
+
+## G6.6 Godot ticket wallet and hand rewards — 2026-12-16
+
+Branch `codex/g66-ticket-rewards` from `ba4beb9a`, implementation
+`9df5830c`, [draft PR #53](https://github.com/24-HUB/poker-game/pull/53)
+targeting `dev`. Verification notes pushed in `753181a8`. No pending
+code edits. At 04:55 UTC the five-hour window had 9% remaining
+(reset Dec 16 08:00 UTC) and the weekly window
+86% (reset Dec 23 03:00 UTC).
+
+[Tickets](prototype/web/README.md#tickets) shows verified wallet data,
+UTC earning progress and the player's committed hand receipt. No economy
+change or deployment.
+
+- Frozen install and `pnpm check` passed, including 499 package tests,
+  nine restore checks, typecheck and production builds. No lint script.
+- Godot import, headless UI and lobby at both sizes, Web export and
+  preparation passed. Chromium passed desktop auth and both sizes for
+  practice, wallet, room and reward flows.
+- After a second-browser startup timeout, the isolated two-player retry
+  passed with a longer startup window. Both private receipts matched the
+  balances and allowances on a disposable replica set. Services removed.
+  Separate Next.js browser and backup checks were not rerun.
+- Next review the latest PR #53 CI checks before manual merge.
+
 ## G6.5 Illustrated Godot rewards — 2026-12-16
 
 Branch `codex/g65-cosmetic-reveals` from `798209fe`, implementation
