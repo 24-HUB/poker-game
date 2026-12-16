@@ -282,24 +282,80 @@ func sign_out():
 		if table:
 			table.queue_free()
 			table = null
+	if error and collection and collection.saving:
+		open_collection("Sign-out failed. Check your equipment.")
+		return
 	page(screen if error else "login")
 	feedback.text = error
 
 
-func open_collection():
+func open_collection(notice := ""):
 	var visit = Collection.new()
+	visit.notice = notice
+	visit.warning = not notice.is_empty()
 	var owner: String = session.account_id
 	collection = visit
 	page("collection")
-	await visit.load_account(collection_request.bind(visit, owner), owner)
-	if collection == visit and session.account_id == owner and not busy:
+	await visit.load_account(collection_request.bind(visit), owner)
+	if active_visit(visit):
 		page("collection", false)
 
 
-func collection_request(path: String, visit, owner: String) -> Dictionary:
-	if collection != visit or session.account_id != owner or busy:
+func collection_request(path: String, visit) -> Dictionary:
+	if not active_visit(visit):
 		return {}
 	return await session.request(path)
+
+
+func active_visit(visit) -> bool:
+	return session.connected and collection == visit and session.account_id == visit.owner and not busy
+
+
+func verify_owner(visit) -> bool:
+	var identity = await visit.read_data(collection_request.bind(visit), "/api/me")
+	if not active_visit(visit):
+		return false
+	if identity.get("accountId") != visit.owner:
+		visit.saving = false
+		visit.failed = true
+		page("collection", false)
+		return false
+	return true
+
+
+func equip(visit, slot: String, id):
+	if not active_visit(visit) or not visit.can_equip(slot, id):
+		return
+	var revision := int(visit.selections[slot].revision)
+	visit.saving = true
+	visit.notice = "Saving…"
+	visit.warning = false
+	page("collection", false)
+	# The browser cookie may have changed since opening the collection.
+	if not await verify_owner(visit):
+		return
+	var result = await session.request("/api/equipment/" + slot,
+		JSON.stringify({"itemId": id, "expectedRevision": revision}), HTTPClient.METHOD_PUT)
+	if not active_visit(visit):
+		return
+	var body = result.get("body", {})
+	var data = body.get("data")
+	if result.get("status") == 200 and body.get("error", true) == null and data is Dictionary:
+		if not await verify_owner(visit):
+			return
+		if visit.apply_equipment(data) and data[slot].itemId == id and data[slot].revision == revision + 1:
+			visit.saving = false
+			visit.notice = "Saved. Applies next hand."
+			page("collection", false)
+			return
+	# A lost reply may have committed. Only refresh reads, never replay a PUT.
+	var error = body.get("error")
+	if result.get("status") == 409 or (error is Dictionary and error.get("code") == "REVISION_CONFLICT"):
+		open_collection("Equipment changed. Review and retry.")
+	elif result.get("status") == 403:
+		open_collection("Change denied. Check your collection.")
+	else:
+		open_collection("Save unconfirmed. Check before retrying.")
 
 
 func turn_page(direction: int):
@@ -308,10 +364,11 @@ func turn_page(direction: int):
 
 
 func show_collection():
-	feedback = text_line("",623,520,16,14,Palette.DANGER)
+	feedback = text_line("",617,528,16,14,Palette.DANGER)
 	var home := "live" if session.live_rooms else "lobby"
-	button("Back to lobby", Rect2(390,538,256,54), Rect2(64,578,232,48), page.bind(home))
-	text_line("Collection",118,86,34,27)
+	var back_button = button("Back to lobby", Rect2(390,538,256,54), Rect2(64,578,232,48), page.bind(home))
+	back_button.disabled = busy or collection.saving
+	text_line("Collection",97,76,30,24)
 	if collection.loading:
 		text_line("Loading tickets and cosmetics…",280,260,21,16,Palette.MUTED)
 		return
@@ -320,25 +377,44 @@ func show_collection():
 		text_line("Retry or sign in again.",286,252,18,15,Palette.MUTED)
 		button("Retry", Rect2(390,354,256,54), Rect2(64,320,232,48), open_collection, true)
 		return
-	text_line("%d tickets" % collection.balance,165,130,22,19,Palette.BLUE)
-	text_line("Equipped avatar   ·   " + collection.equipped.avatar,211,180,18,15)
-	text_line("Equipped card back   ·   " + collection.equipped.cardBack.trim_suffix(" Card Back"),242,211,18,15)
+	text_line("%d tickets" % collection.balance,148,115,20,17,Palette.BLUE)
+	for index in 2:
+		var slot := "avatar" if index == 0 else "cardBack"
+		var title := "Avatar" if index == 0 else "Card back"
+		var name_text: String = collection.equipped[slot].trim_suffix(" Card Back")
+		var label := text_line(title + "   ·   " + name_text,183+50*index,150+50*index,18,14)
+		label.size.x = 222 if compact else 358
+		var reset = button("Default", Rect2(626,177+50*index,128,44), Rect2(246,142+50*index,96,44),
+			equip.bind(collection, slot, null), false,17,14)
+		reset.tooltip_text = "Restore " + Collection.DEFAULTS[slot]
+		reset.disabled = busy or not collection.can_equip(slot, null)
 	var count: int = collection.items.size()
-	if count == 0:
-		text_line("No cosmetics owned yet.",345,334,20,16,Palette.MUTED)
-		return
 	var first: int = collection.offset
 	var end := mini(first + Collection.PAGE_SIZE, count)
-	text_line("Owned   ·   %d–%d of %d" % [first + 1, end, count],283,260,17,15,Palette.BLUE)
+	if count == 0:
+		text_line("No cosmetics owned yet.",345,334,20,16,Palette.MUTED)
+	else:
+		text_line("Owned   ·   %d–%d of %d" % [first + 1, end, count],274,241,17,15,Palette.BLUE)
 	var items: Array = collection.items.values()
 	for i in range(first, end):
 		var item = items[i]
 		var slot := "Avatar" if item.slot == "avatar" else "Card back"
-		text_line("%s   ·   %s   ·   %s" % [slot, item.rarity, item.name.trim_suffix(" Card Back")],318+30*(i-first),299+35*(i-first),18,15)
+		var row := i - first
+		var label := text_line("%s   ·   %s   ·   %s" % [slot, item.rarity, item.name.trim_suffix(" Card Back")],
+			309+46*row,285+50*row,17,13)
+		label.size.x = 222 if compact else 358
+		var selected: bool = collection.selections[item.slot].itemId == item.id
+		var action = button("Equipped" if selected else "Equip", Rect2(626,302+46*row,128,44),
+			Rect2(246,276+50*row,96,44), equip.bind(collection, item.slot, item.id), not selected,17,14)
+		action.tooltip_text = item.name
+		action.disabled = busy or selected or collection.saving
 	if first > 0:
-		button("Previous", Rect2(280,442,164,44), Rect2(24,462,146,46), turn_page.bind(-1))
+		button("Previous", Rect2(239,538,136,54), Rect2(24,479,146,44), turn_page.bind(-1))
 	if end < count:
-		button("Next", Rect2(592,442,164,44), Rect2(190,462,146,46), turn_page.bind(1))
+		button("Next", Rect2(661,538,136,54), Rect2(190,479,146,44), turn_page.bind(1))
+	feedback.text = collection.notice
+	if not collection.warning:
+		feedback.add_theme_color_override("font_color", Palette.BLUE)
 
 
 func lobby():

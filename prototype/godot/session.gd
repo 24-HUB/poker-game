@@ -24,16 +24,14 @@ func _ready():
 		live_rooms = window.document.documentElement.getAttribute("data-club-rooms") == "same-origin"
 
 
-func request(path: String, body := "") -> Dictionary:
+func request(path: String, body := "", method := HTTPClient.METHOD_GET) -> Dictionary:
 	var http := HTTPRequest.new()
 	add_child(http)
 	http.timeout = 20
 	http.max_redirects = 0
 	var headers := PackedStringArray(["Accept: application/json", "Cache-Control: no-store"])
-	var method := HTTPClient.METHOD_GET
 	if not body.is_empty():
 		headers.append("Content-Type: application/json")
-		method = HTTPClient.METHOD_POST
 	if http.request(origin + path, headers, method, body) != OK:
 		http.queue_free()
 		return {"status": 0}
@@ -70,7 +68,7 @@ func sign_in(email: String, password: String) -> String:
 			return "Use the sample account below."
 		display_name = "Alice"
 		return ""
-	var result := await request("/api/auth/sign-in/email", JSON.stringify({"email": email, "password": password}))
+	var result := await request("/api/auth/sign-in/email", JSON.stringify({"email": email, "password": password}), HTTPClient.METHOD_POST)
 	match result.status:
 		401: return "Email or password did not match."
 		403:
@@ -86,7 +84,7 @@ func sign_in(email: String, password: String) -> String:
 
 func sign_out() -> String:
 	if connected:
-		var result := await request("/api/auth/sign-out", "{}")
+		var result := await request("/api/auth/sign-out", "{}", HTTPClient.METHOD_POST)
 		if result.status < 200 or result.status >= 300:
 			return "Sign-out failed. Please retry."
 	account_id = ""
