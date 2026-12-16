@@ -519,6 +519,31 @@ Implementation prerequisites are concrete: prove the Cloudflare frontend/runtime
 Section 19 supplies the detailed M0/M1 implementation plan. Review it before execution. Build subsequent milestones sequentially, each with a usable frontend slice and its acceptance evidence. Keep all future implementation on a separate development branch so this planning branch retains its single-file purpose. This design task creates no application code, provider accounts, deployed resources, or paid subscriptions.
 
 ## 18. Checkpoint and resumption notes
+### G6.5 Illustrated Godot rewards — 2026-12-16
+
+Branch `codex/g65-cosmetic-reveals` from `798209fe`, implementation
+`0c806b20`, [draft PR #52](https://github.com/24-HUB/poker-game/pull/52)
+targeting `dev`. No pending code edits. At 04:30 UTC the five-hour
+window had 37% remaining (reset Dec 16 08:00 UTC) and the weekly window
+90% (reset Dec 23 03:00 UTC).
+
+[Cosmetic pulls](prototype/web/README.md#cosmetic-pulls) show committed
+artwork and selectable results. Collection previews use the same textures.
+Run `node prototype/web/stage-cosmetics.mjs` before import. This branch
+shares the staging script with #51 and builds independently. No server,
+economy or deployment changes.
+
+- Frozen install and `pnpm check` passed with 499 workspace tests, nine
+  restore checks, typecheck and production builds. No lint script.
+- Godot 4.5.1 import, headless UI and lobby at both sizes, Web release,
+  preparation, four bridge tests and Wrangler dry run passed. Chromium
+  passed desktop auth and both sizes for practice, rooms and poker. The
+  mobile test visited all ten results and returned to the first with one
+  POST and one receipt lookup after simulated response loss.
+- Local NestJS and a disposable replica set passed Chromium reload recovery,
+  both purchase sizes, ledger, balance, ownership and equip. Test services
+  were removed. Physical devices, separate Next.js browser tests and backup
+  rehearsals were not run. Next review #52 CI and #51 before manual merge.
 
 ### G6.3 Godot cosmetic pulls — 2026-12-16
 
