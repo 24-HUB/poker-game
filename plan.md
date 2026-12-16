@@ -522,9 +522,10 @@ Section 19 supplies the detailed M0/M1 implementation plan. Review it before exe
 
 ### G6.3 Godot cosmetic pulls — 2026-12-16
 
-G6.2 merged in #47. Branch `codex/g63-godot-pulls` from `279232d6`,
-[draft PR #49](https://github.com/24-HUB/poker-game/pull/49) targeting
-`dev`. Implementation `1f44fa8a` and integration test `ce668606`.
+Implementation `1f44fa8a` merged in [#49](https://github.com/24-HUB/poker-game/pull/49)
+while verification was underway. [Draft PR #50](https://github.com/24-HUB/poker-game/pull/50)
+from `codex/g63-godot-pulls` to `dev` adds integration test `ce668606`
+and verification notes `aae3132c`. The branch lacks merge commit `012e749e`.
 No pending code edits. At 03:26 UTC the five-hour window had 80%
 remaining (reset Dec 16 08:00 UTC) and the weekly window 97%
 (reset Dec 23 03:00 UTC).
@@ -550,7 +551,7 @@ saved request. No backend change, migration or deployment.
   `pnpm test:restore-accounts` passed 9/9. Separate recursive package
   tests passed 499/499 and `pnpm build` passed. The aggregate command was
   not repeated end to end. CI passed on `cca3cc27`. Next review the
-  latest PR #49 checks before manual merge.
+  latest PR #50 checks before manual merge.
 
 ### G6.2 Godot equipment — 2026-12-15
 
