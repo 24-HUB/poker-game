@@ -130,6 +130,37 @@ func check_equipment(fixture: FixtureSession, slots: Dictionary):
 	club.open_lobby()
 
 
+func check_wallet(fixture: FixtureSession):
+	press("Tickets")
+	check(shows("Wallet unavailable"), "Failed wallet reads do not show zero")
+	var data := {"balance": 37, "revision": 1, "dailyCap": 20, "earnedToday": 6,
+		"remainingToday": 14, "utcDate": "2026-12-16"}
+	fixture.replies["/api/wallet"] = data
+	fixture.replies["/api/me"] = {"accountId": "B"}
+	press("Retry")
+	check(shows("Wallet unavailable") and not shows("37 tickets"), "Reject changed identity")
+	fixture.replies["/api/me"] = {"accountId": "A"}
+	press("Retry")
+	check(shows("37 tickets") and shows("14 more") and shows("2026-12-16 UTC"), "Display verified wallet")
+	data.remainingToday = 0
+	press("Refresh")
+	check(shows("Wallet unavailable"), "Inconsistent allowance fails closed")
+	data.earnedToday = 20
+	data.balance = 0
+	press("Retry")
+	check(shows("0 tickets") and shows("Daily limit reached"), "Spending does not restore the cap")
+	fixture.hold = "/api/me"
+	press("Refresh")
+	press("Back to lobby")
+	fixture.hold = ""
+	fixture.replies["/api/wallet"] = {}
+	press("Tickets")
+	fixture.released.emit()
+	check(shows("Wallet unavailable") and not shows("Daily limit reached"), "Discard late wallet reads")
+	press("Back to lobby")
+	fixture.replies.clear()
+
+
 func check_collection():
 	var fixture := FixtureSession.new()
 	club.add_child(fixture)
@@ -138,6 +169,7 @@ func check_collection():
 	fixture.account_id = "A"
 	fixture.display_name = "A"
 	club.open_lobby()
+	check_wallet(fixture)
 	press("Collection")
 	check(shows("unavailable") and not shows("tickets"), "No fabricated balance")
 	fixture.replies["/api/wallet"] = {"balance": 33}

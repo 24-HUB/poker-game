@@ -50,6 +50,26 @@ in Playwright and intercepts all API requests with local fixtures to verify
 rejection, sign-in, cookie restoration after reload and sign-out.
 With only this attribute, rooms still use the local practice flow.
 
+## Tickets
+
+Choose **Tickets** in the signed-in lobby before joining a room. The
+wallet shows the spendable balance, tickets earned on the displayed UTC
+date, the daily limit and the remaining allowance. **Refresh** reads
+`GET /api/wallet` again and checks `/api/me` before displaying the result.
+Opening the wallet can initialize a new zero balance. If a read fails
+or the account changes, the wallet offers **Retry**.
+
+In a completed standard hand, take at least one manual action to earn
+one ticket. Folding counts. Finishing with a net chip gain earns one
+extra ticket. Participation takes priority when only one ticket remains
+under the daily limit. Spending tickets never resets the allowance.
+Practice hands earn no tickets.
+
+The live table shows the signed-in player's grant from the current
+hand receipt. A missing receipt leaves the reward unconfirmed. The
+client never calculates a grant from the winner or updates the wallet
+from a socket message. Reopen Tickets for the latest balance.
+
 ## Collection
 
 Choose **Collection** in the signed-in lobby, including the online lobby

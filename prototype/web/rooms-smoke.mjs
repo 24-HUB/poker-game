@@ -84,7 +84,7 @@ async function check(mobile) {
       if (reads.length === 1) return res.writeHead(503).end();
       if (req.url === "/api/wallet") return send(walletViewSchema.parse({
         balance: (mobile ? 50 : 37) - (receipt?.cost ?? 0), revision: receipt ? 6 : 5,
-        utcDate: "2026-01-01", earnedToday: 1, dailyCap: 20, remainingToday: 19,
+        utcDate: "2026-01-01", earnedToday: mobile ? 20 : 7, dailyCap: 20, remainingToday: mobile ? 0 : 13,
       }));
       if (req.url === "/api/collection") return send(collectionViewSchema.parse({
         items: [owned("comet-mage-avatar")], equipment, nextCursor: "mage",
@@ -249,6 +249,16 @@ async function check(mobile) {
     await wait();
     await tap(518,563,180,602);
     await wait();
+    await tap(105,186,176,602);
+    await expect.poll(() => reads.length).toBe(10);
+    await wait();
+    await capture("wallet");
+    await tap(518,501,180,475);
+    await expect.poll(() => reads.length).toBe(11);
+    assert.deepEqual(reads.slice(9), ["GET /api/wallet", "GET /api/wallet"]);
+    await wait();
+    await tap(518,563,180,602);
+    await wait();
     await tap(500,350,180,378);
     await wait();
     await tap(500,342,180,286);
@@ -310,6 +320,23 @@ async function check(mobile) {
     await tap(640,670,55,600);
     await expect.poll(() => moves().length).toBe(3);
     assert.equal(moves()[2].action.type, mobile ? "fold" : "check");
+    const amounts = (mine, theirs) => [{ accountId, amount: mine }, { accountId: "other", amount: theirs }];
+    game = gameViewSchema.parse({
+      ...game, handPhase: "result", actorAccountId: null, deadline: null, snapshotRevision: game.snapshotRevision + 1,
+      handResult: {
+        handId: game.handId, sessionId: game.sessionId, handNumber: game.handNumber,
+        completedAt: "2026-01-01T12:00:00Z", completedDateUtc: "2026-01-01", rulesVersion: 1,
+        contributions: amounts(20, 20), payouts: mobile ? amounts(0, 40) : amounts(40, 0),
+        finalStacks: mobile ? amounts(980, 1020) : amounts(1020, 980),
+        manualActionAccountIds: [accountId], winners: [mobile ? "other" : accountId], revealedCards: [],
+        rewardReceipts: [{ accountId, handId: game.handId, policyVersion: 1, completedDateUtc: "2026-01-01",
+          qualified: true, reason: mobile ? "DAILY_CAP" : "AWARDED", requestedParticipation: 1,
+          requestedBonus: mobile ? 0 : 1, grantedParticipation: mobile ? 0 : 1, grantedBonus: mobile ? 0 : 1 }],
+      },
+    });
+    client.emit("game:snapshot", game);
+    await wait();
+    await capture("reward");
     await wait();
     await tap(640,35,50,30);
     await wait();

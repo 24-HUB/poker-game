@@ -17,14 +17,6 @@ var notice := ""
 var warning := false
 
 
-func read_data(get_request: Callable, path: String) -> Dictionary:
-	var response: Dictionary = await get_request.call(path)
-	var body = response.get("body")
-	if response.get("status") == 200 and body is Dictionary and body.get("error", true) == null and body.get("data") is Dictionary:
-		return body.data
-	return {}
-
-
 func load_account(get_request: Callable, account_id: String):
 	owner = account_id
 	failed = not await read_account(get_request)
@@ -32,7 +24,7 @@ func load_account(get_request: Callable, account_id: String):
 
 
 func read_account(get_request: Callable) -> bool:
-	var wallet := await read_data(get_request, "/api/wallet")
+	var wallet: Dictionary = await get_request.call("/api/wallet")
 	var amount = wallet.get("balance")
 	if not (amount is float or amount is int) or amount < 0 or amount > 9007199254740991 or amount != floor(amount):
 		return false
@@ -41,7 +33,7 @@ func read_account(get_request: Callable) -> bool:
 	var cursors := {}
 	var equipment := {}
 	while true:
-		var data := await read_data(get_request, path)
+		var data: Dictionary = await get_request.call(path)
 		if not data.get("items") is Array or not data.get("equipment") is Dictionary or not data.has("nextCursor"):
 			return false
 		if not cursors.is_empty() and equipment != data.equipment:
@@ -67,7 +59,7 @@ func read_account(get_request: Callable) -> bool:
 		return false
 	# Neither payload carries an account ID. Check the browser cookie again
 	# before publishing in case another tab changed the session.
-	var identity := await read_data(get_request, "/api/me")
+	var identity: Dictionary = await get_request.call("/api/me")
 	return identity.get("accountId") == owner
 
 

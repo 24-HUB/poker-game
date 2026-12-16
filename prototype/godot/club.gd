@@ -30,6 +30,9 @@ var transport
 var live := {}
 var managing := false
 var collection
+var wallet := {}
+var wallet_visit := 0
+var wallet_loading := false
 var pull_client
 var pulls := {}
 var cosmetics := {}
@@ -74,6 +77,9 @@ func page(next: String, animate := true):
 		child.queue_free()
 	if next != "collection":
 		collection = null
+	if next != "tickets" and screen == "tickets":
+		wallet_visit += 1
+		wallet = {}
 	if next != "pulls" and pull_client:
 		pull_client.close()
 		pull_client = null
@@ -259,7 +265,7 @@ func _process(_delta):
 			table.queue_free()
 			table = null
 			canvas.show()
-	if screen in ["collection", "pulls"] and live.status == "ready" and not live.room:
+	if screen in ["collection", "pulls", "tickets"] and live.status == "ready" and not live.room:
 		return
 	if screen in ["create", "join"] and live.status == "ready" and not live.room:
 		feedback.text = live.message
@@ -303,8 +309,85 @@ func sign_out():
 	if error and collection and collection.saving:
 		open_collection("Sign-out failed. Check your equipment.")
 		return
+	if error and screen == "tickets":
+		open_wallet()
+		feedback.text = error
+		return
 	page(screen if error else "login")
 	feedback.text = error
+
+
+func open_wallet():
+	wallet_visit += 1
+	var visit := wallet_visit
+	var owner: String = session.account_id
+	wallet = {}
+	wallet_loading = true
+	page("tickets", false)
+	var data: Dictionary = await session.get_data("/api/wallet")
+	if visit != wallet_visit or busy:
+		return
+	if valid_wallet(data):
+		var identity: Dictionary = await session.get_data("/api/me")
+		if visit != wallet_visit or busy:
+			return
+		if not owner.is_empty() and owner == session.account_id and owner == identity.get("accountId"):
+			wallet = data
+	wallet_loading = false
+	page("tickets", false)
+
+
+func valid_wallet(data: Dictionary) -> bool:
+	for field in ["balance", "earnedToday", "dailyCap", "remainingToday", "revision"]:
+		var n = data.get(field)
+		if not (n is float or n is int) or n < 0 or n > 9007199254740991 or n != floor(n):
+			return false
+	var date = data.get("utcDate")
+	if not date is String or not date.match("????-??-??"):
+		return false
+	var digits: String = date.replace("-", "")
+	if digits.length() != 8 or not digits.is_valid_int() or digits.begins_with("-") or digits.begins_with("+"):
+		return false
+	var month := int(date.substr(5, 2))
+	var day := int(date.right(2))
+	if month < 1 or month > 12 or day < 1 or day > 31:
+		return false
+	var stamp := Time.get_unix_time_from_datetime_string(date.left(7) + "-01T00:00:00")
+	if Time.get_date_string_from_unix_time(stamp + (day - 1) * 86400) != date:
+		return false
+	return data.remainingToday == maxi(0, int(data.dailyCap) - int(data.earnedToday))
+
+
+func show_wallet():
+	feedback = text_line("",617,528,16,14,Palette.DANGER)
+	var home := "live" if session.live_rooms else "lobby"
+	button("Back to lobby", Rect2(390,538,256,54), Rect2(64,578,232,48), page.bind(home))
+	text_line("Ticket wallet",97,76,30,24)
+	if wallet_loading:
+		text_line("Loading tickets…",280,260,21,16,Palette.MUTED)
+		return
+	if wallet.is_empty():
+		text_line("Wallet unavailable",243,213,25,19,Palette.DANGER)
+		text_line("Retry or sign in again.",286,252,18,15,Palette.MUTED)
+		button("Retry",Rect2(390,354,256,54),Rect2(64,320,232,48),open_wallet,true)
+		return
+	text_line("%d tickets" % wallet.balance,149,123,38,30,Palette.BLUE)
+	text_line("%d of %d earned   ·   %s UTC" % [wallet.earnedToday, wallet.dailyCap, wallet.utcDate],
+		215,181,18,14)
+	var meter := ProgressBar.new()
+	meter.show_percentage = false
+	meter.max_value = maxf(1, wallet.dailyCap)
+	meter.value = wallet.earnedToday
+	meter.add_theme_stylebox_override("background", Palette.box(Palette.SOFT, Palette.LINE, 6))
+	meter.add_theme_stylebox_override("fill", Palette.box(Palette.BLUE, Palette.BLUE, 6))
+	place(meter, Rect2(332,258,372,13), Rect2(40,218,280,12))
+	var remaining := "%d more to earn today" % wallet.remainingToday if wallet.remainingToday else "Daily limit reached"
+	text_line(remaining,283,241,19,16,Palette.BLUE)
+	text_line("Finish a hand with friends",339,297,21,18)
+	text_line("Act manually for 1 ticket. Folds count.",377,334,17,14,Palette.MUTED)
+	text_line("Gain chips in that hand for 1 extra ticket.",406,363,17,14,Palette.MUTED)
+	text_line("The limit resets at midnight UTC.",435,392,17,14,Palette.MUTED)
+	button("Refresh",Rect2(390,478,256,46),Rect2(64,451,232,48),open_wallet)
 
 
 func open_collection(notice := ""):
@@ -322,7 +405,7 @@ func open_collection(notice := ""):
 func collection_request(path: String, visit) -> Dictionary:
 	if not active_visit(visit):
 		return {}
-	return await session.request(path)
+	return await session.get_data(path)
 
 
 func active_visit(visit) -> bool:
@@ -330,7 +413,7 @@ func active_visit(visit) -> bool:
 
 
 func verify_owner(visit) -> bool:
-	var identity = await visit.read_data(collection_request.bind(visit), "/api/me")
+	var identity := await collection_request("/api/me", visit)
 	if not active_visit(visit):
 		return false
 	if identity.get("accountId") != visit.owner:
@@ -573,6 +656,9 @@ func show_pulls():
 func lobby():
 	button("Sign out", Rect2(1117,21,132,48), Rect2(246,14,104,44), sign_out, false,17,14)
 	if session.connected:
+		if screen == "tickets":
+			show_wallet()
+			return
 		if screen == "pulls":
 			show_pulls()
 			return
@@ -580,8 +666,9 @@ func lobby():
 			show_collection()
 			return
 		if screen in ["lobby", "live"] and (not session.live_rooms or (live.status == "ready" and not live.room)):
-			button("Collection", Rect2(20,231,170,56), Rect2(18,578,156,48), open_collection)
-			button("Cosmetic pulls", Rect2(20,304,170,56), Rect2(186,578,156,48), open_pulls, false,17,15)
+			button("Collection", Rect2(20,231,170,56), Rect2(6,578,112,48), open_collection, false,17,14)
+			button("Tickets", Rect2(20,158,170,56), Rect2(124,578,104,48), open_wallet, false,17,14)
+			button("Cosmetic pulls", Rect2(20,304,170,56), Rect2(234,578,120,48), open_pulls, false,17,14)
 		if session.live_rooms:
 			live_lobby()
 			return

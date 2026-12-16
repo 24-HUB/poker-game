@@ -46,6 +46,14 @@ func request(path: String, body := "", method := HTTPClient.METHOD_GET) -> Dicti
 	return {"status": response[1], "body": data}
 
 
+func get_data(path: String) -> Dictionary:
+	var response := await request(path)
+	var body = response.get("body")
+	if response.get("status") == 200 and body is Dictionary and body.get("error", true) == null and body.get("data") is Dictionary:
+		return body.data
+	return {}
+
+
 func restore() -> String:
 	var result := await request("/api/me")
 	if result.status == 401:
