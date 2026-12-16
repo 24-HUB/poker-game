@@ -24,6 +24,7 @@ Stop if any build step fails. In another terminal at the repository root run
 ```powershell
 node prototype/web/smoke.mjs
 node prototype/web/auth-smoke.mjs
+node prototype/web/pulls.test.mjs
 pnpm --filter @poker/contracts build
 node prototype/web/rooms-smoke.mjs
 pnpm --dir apps/web exec wrangler deploy --dry-run --config ../../prototype/web/wrangler.jsonc
@@ -70,6 +71,25 @@ revision to `PUT /api/equipment/:slot`. Other equipment buttons are locked
 while saving. A conflict or interrupted reply refreshes the collection.
 Review the current selection before choosing again. The game never retries
 a write automatically. No tickets are spent.
+
+## Cosmetic pulls
+
+Choose **Cosmetic pulls** from the signed-in lobby before joining a room.
+Review the current banner, prices, odds and guarantees. Opening 1 or 10
+spends earned tickets immediately. The receipt shows each result in order.
+Duplicates grant no extra item or refund. **Continue** acknowledges the
+receipt and refreshes the balance. Visit Collection to equip new items.
+
+The Web export reads `/api/banner` and `/api/wallet` and checks `/api/me`.
+It saves the request ID, banner version and count in account-specific
+session storage before posting to `/api/pulls`. If the reply is lost,
+keep the same tab open. Reopen Cosmetic pulls and choose **Recover pull**.
+This checks `GET /api/pulls/:requestId` and resubmits the same purchase
+only if the server explicitly reports a missing receipt. Recovery can
+therefore spend tickets if the first attempt never reached the server.
+Closing the tab or clearing storage can lose the recovery ID.
+Unavailable or invalid storage blocks new purchases. The offline demo
+has no purchase controls.
 
 The Godot lobby smoke covers account changes with a pending page, defaults,
 errors and list navigation. The room smoke exercises a failed wallet read,

@@ -30,6 +30,8 @@ var transport
 var live := {}
 var managing := false
 var collection
+var pull_client
+var pulls := {}
 
 
 func _ready():
@@ -67,6 +69,10 @@ func page(next: String, animate := true):
 		child.queue_free()
 	if next != "collection":
 		collection = null
+	if next != "pulls" and pull_client:
+		pull_client.close()
+		pull_client = null
+		pulls.clear()
 	screen = next
 	fan.clear()
 	var art := Art.new()
@@ -225,6 +231,11 @@ func open_lobby():
 
 
 func _process(_delta):
+	if pull_client and not busy:
+		var change: String = pull_client.read()
+		if not change.is_empty():
+			pulls = JSON.parse_string(change)
+			page("pulls", false)
 	if not transport or busy:
 		return
 	var update: String = transport.read()
@@ -241,7 +252,7 @@ func _process(_delta):
 			table.queue_free()
 			table = null
 			canvas.show()
-	if screen == "collection" and live.status == "ready" and not live.room:
+	if screen in ["collection", "pulls"] and live.status == "ready" and not live.room:
 		return
 	if screen in ["create", "join"] and live.status == "ready" and not live.room:
 		feedback.text = live.message
@@ -417,14 +428,79 @@ func show_collection():
 		feedback.add_theme_color_override("font_color", Palette.BLUE)
 
 
+func open_pulls():
+	pulls = {"status": "missing"}
+	if OS.has_feature("web") and JavaScriptBridge.get_interface("openClubPulls"):
+		pull_client = JavaScriptBridge.get_interface("window").openClubPulls(session.account_id)
+		pulls.status = "loading"
+	page("pulls")
+
+
+func pull_action(action):
+	if not busy and pull_client:
+		pull_client.act(action)
+
+
+func show_pulls():
+	feedback = text_line("",617,528,16,14,Palette.DANGER)
+	var home := "live" if session.live_rooms else "lobby"
+	button("Back to lobby", Rect2(390,538,256,54), Rect2(64,578,232,48), page.bind(home))
+	text_line("Cosmetic pulls",97,76,30,24)
+	var action := Rect2(368,462,300,54)
+	var small := Rect2(40,448,280,50)
+	match pulls.status:
+		"ready":
+			text_line(pulls.name,149,122,23,19)
+			text_line("%d tickets available" % pulls.balance,190,159,20,17,Palette.BLUE)
+			var odds = pulls.weights
+			text_line("R %d%%    /    SR %d%%    /    SSR %d%%" % [odds.R, odds.SR, odds.SSR],247,214,19,16)
+			text_line("Guaranteed SR+ by pull %d, SSR by %d" % [pulls.guarantees.sr, pulls.guarantees.ssr],281,248,17,14)
+			text_line("Unowned SSR items come first.",316,282,17,14,Palette.MUTED)
+			text_line("Duplicates give no extra item or refund.",349,314,17,14,Palette.MUTED)
+			for i in 2:
+				var count := 1 if i == 0 else 10
+				var price = pulls.prices.single if i == 0 else pulls.prices.ten
+				var buy = button("Open %d  /  %d tickets" % [count, price], Rect2(279+i*248,418,230,58),
+					Rect2(40,378+i*64,280,52), pull_action.bind(count), i == 0,18,16)
+				buy.disabled = busy or pulls.balance < price
+			if pulls.balance < min(pulls.prices.single, pulls.prices.ten):
+				feedback.text = "Play poker to earn more tickets."
+		"receipt":
+			text_line("%d tickets spent" % pulls.cost,143,115,20,16,Palette.BLUE)
+			for i in pulls.results.size():
+				var draw = pulls.results[i]
+				var row: int = 4 if pulls.results.size() == 1 else i
+				var label := "Duplicate" if draw.duplicate else "New"
+				text_line("%s   /   %s   /   %s" % [label, draw.rarity, draw.item.name],
+					184+row*26,160+row*27,16,14,Palette.MUTED if draw.duplicate else Palette.BLUE)
+			button("Continue",action,small,pull_action.bind("finish"),true)
+		"pending":
+			text_line("Unconfirmed pull × %d" % pulls.count,234,208,23,19)
+			text_line("Check for a receipt, then retry if missing.",291,263,17,14)
+			text_line("The same request can only charge once.",325,296,17,14)
+			button("Recover pull",action,small,pull_action.bind("recover"),true)
+		"failed":
+			text_line(pulls.get("message","Unavailable. Check your sign-in."),264,232,19,14,Palette.DANGER)
+			button("Refresh",action,small,pull_action.bind("retry"),true)
+		"storage", "missing":
+			text_line("Pulls unavailable",236,212,23,19,Palette.DANGER)
+			text_line("Enable session storage and reload.",287,257,18,15)
+		_:
+			text_line("Checking your account…",280,260,21,16,Palette.MUTED)
+
+
 func lobby():
 	button("Sign out", Rect2(1117,21,132,48), Rect2(246,14,104,44), sign_out, false,17,14)
 	if session.connected:
+		if screen == "pulls":
+			show_pulls()
+			return
 		if screen == "collection":
 			show_collection()
 			return
 		if screen in ["lobby", "live"] and (not session.live_rooms or (live.status == "ready" and not live.room)):
-			button("Collection", Rect2(20,231,170,56), Rect2(64,578,232,48), open_collection)
+			button("Collection", Rect2(20,231,170,56), Rect2(18,578,156,48), open_collection)
+			button("Cosmetic pulls", Rect2(20,304,170,56), Rect2(186,578,156,48), open_pulls, false,17,15)
 		if session.live_rooms:
 			live_lobby()
 			return

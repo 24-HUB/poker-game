@@ -3,6 +3,7 @@ import { createServer } from "node:http";
 import { createRequire } from "node:module";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
+import { bannerVersionSchema, pullRequestSchema, pullReceiptSchema } from "../../packages/contracts/dist/index.js";
 import { collectionViewSchema, equipmentUpdateSchema, equipmentViewSchema, walletViewSchema, gameCommandSchema, gameViewSchema, roomCommandSchema } from "../../packages/contracts/dist/index.js";
 
 const { chromium, expect } = createRequire(new URL("../../apps/web/package.json", import.meta.url))("@playwright/test");
@@ -37,6 +38,16 @@ async function check(mobile) {
     });
   }
   const reads = [], writes = [];
+  const banner = bannerVersionSchema.parse({
+    id: "stars", version: "stars-v1", name: "Celestial Companions",
+    prices: { single: 5, ten: 50 }, weights: { R: 70, SR: 25, SSR: 5 },
+    guarantees: { sr: 10, ssr: 90 },
+    items: ["avatar", "cardBack"].flatMap(slot =>
+      ["R", "R", "R", "SR", "SR", "SSR"].map((rarity, i) => ({
+        id: slot + i, name: "Comet Mage", slot, rarity, assetUrl: "/art/cosmetics/mage.svg",
+      }))),
+  });
+  let receipt, posts = 0, lookups = 0;
   const equipment = { avatar: { itemId: null, revision: 0 }, cardBack: { itemId: "oracle", revision: 1 } };
   const owned = (id, name, slot) => ({
     item: { id, name, slot, rarity: "SR", assetUrl: "/art/cosmetics/" + id + ".svg" },
@@ -47,11 +58,35 @@ async function check(mobile) {
       res.setHeader("Content-Type", "application/json");
       res.end(JSON.stringify({ data, error: null }));
     };
+    if (req.url === "/api/banner") return send(banner);
+    if (req.url === "/api/pulls") {
+      assert.equal(req.method, "POST");
+      let body = "";
+      for await (const chunk of req) body += chunk;
+      const input = pullRequestSchema.parse(JSON.parse(body));
+      assert.equal(input.count, mobile ? 10 : 1);
+      assert.equal(input.bannerVersion, banner.version);
+      const progress = { sinceSr: 0, sinceSsr: 0 };
+      const item = banner.items[5];
+      receipt = pullReceiptSchema.parse({ ...input, cost: mobile ? 50 : 5, walletRevision: 6,
+        committedAt: new Date().toISOString(), progress,
+        results: Array.from({ length: input.count }, (_, i) => ({
+          item, itemId: item.id, rarity: item.rarity, duplicate: i > 0, progress,
+        })),
+      });
+      posts++;
+      return res.writeHead(502).end();
+    }
+    if (receipt && req.url === "/api/pulls/" + receipt.requestId) {
+      lookups++;
+      return send(receipt);
+    }
     if (req.url === "/api/wallet" || req.url.startsWith("/api/collection")) {
       reads.push(req.method + " " + req.url);
       if (reads.length === 1) return res.writeHead(503).end();
       if (req.url === "/api/wallet") return send(walletViewSchema.parse({
-        balance: 37, revision: 5, utcDate: "2026-01-01", earnedToday: 1, dailyCap: 20, remainingToday: 19,
+        balance: (mobile ? 50 : 37) - (receipt?.cost ?? 0), revision: receipt ? 6 : 5,
+        utcDate: "2026-01-01", earnedToday: 1, dailyCap: 20, remainingToday: 19,
       }));
       if (req.url === "/api/collection") return send(collectionViewSchema.parse({
         items: [owned("mage", "Comet Mage", "avatar")], equipment, nextCursor: "mage",
@@ -82,7 +117,7 @@ async function check(mobile) {
     if (req.url === "/api/rooms/current") return send(active ? { roomId: room.roomId, title: room.title, phase: room.phase } : null);
     if (req.url === "/api/auth/sign-out") return send(null);
     const name = req.url === "/" ? "index.html" : req.url.slice(1);
-    if (!/^index[.\w]+$|^(socket\.io\.min|rooms)\.js$/.test(name)) return res.writeHead(404).end();
+    if (!/^index[.\w]+$|^(socket\.io\.min|rooms|pulls)\.js$/.test(name)) return res.writeHead(404).end();
     const type = { html: "text/html", js: "text/javascript", wasm: "application/wasm", png: "image/png" };
     res.setHeader("Content-Type", type[name.split(".").pop()] ?? "application/octet-stream");
     if (name === "index.wasm") res.setHeader("Content-Encoding", "gzip");
@@ -154,7 +189,7 @@ async function check(mobile) {
     await page.goto("http://127.0.0.1:" + http.address().port);
     await expect.poll(() => Boolean(client), { timeout: 20000 }).toBe(true);
     await wait();
-    await tap(105,259,180,602);
+    await tap(105,259,96,602);
     await expect.poll(() => reads.length).toBe(1);
     await wait();
     const verified = page.waitForResponse(r => new URL(r.url()).pathname === "/api/me" && r.ok());
@@ -176,6 +211,29 @@ async function check(mobile) {
     await page.waitForTimeout(1200);
     assert.deepEqual(writes[2], { slot: "cardBack", itemId: null, expectedRevision: 1 });
     await page.screenshot({ path: fileURLToPath(new URL("./dist/" + viewport.width + "-collection.png", import.meta.url)) });
+    await tap(518,563,180,602);
+    await wait();
+    await tap(105,332,264,602);
+    await expect.poll(() => reads.length).toBe(8);
+    await wait();
+    const capture = name => page.screenshot({ path: fileURLToPath(new URL("./dist/" + viewport.width + "-" + name + ".png", import.meta.url)) });
+    await capture("pulls");
+    await tap(390,444,180,468);
+    await expect.poll(() => posts).toBe(1);
+    await wait();
+    await tap(518,563,180,602);
+    await wait();
+    await tap(105,332,264,602);
+    await wait();
+    await tap(518,485,180,475);
+    await expect.poll(() => lookups).toBe(1);
+    await wait();
+    await capture("receipt");
+    await tap(518,485,180,475);
+    await expect.poll(() => reads.length).toBe(9);
+    assert.equal(posts, 1);
+    assert.equal(await page.evaluate(() => sessionStorage.getItem("poker.pendingPull.sample")), null);
+    await wait();
     await tap(518,563,180,602);
     await wait();
     await tap(500,350,180,378);

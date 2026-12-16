@@ -14,6 +14,7 @@ const allowed = files.map(name => name === "index.wasm" ? name + ".gz" : name);
 const scripts = {
   "socket.io.min.js": "../../apps/web/node_modules/socket.io-client/dist/socket.io.min.js",
   "rooms.js": "./rooms.js",
+  "pulls.js": "./pulls.js",
 };
 allowed.push(...Object.keys(scripts));
 await mkdir(site, { recursive: true });
@@ -26,7 +27,8 @@ for (const [i, name] of [...files, ...Object.keys(scripts)].entries()) {
   if (name === "index.html") {
     const html = raw.toString();
     if (!html.includes("</head>")) throw new Error("Missing export head");
-    raw = Buffer.from(html.replace("</head>", '<script src="socket.io.min.js"></script><script src="rooms.js"></script></head>'));
+    const tags = Object.keys(scripts).map(src => `<script src="${src}"></script>`).join("");
+    raw = Buffer.from(html.replace("</head>", tags + "</head>"));
   }
   const data = name === "index.wasm" ? gzipSync(raw, { level: 9 }) : raw;
   if (!data.length || data.length > 25 * 1024 ** 2) throw new Error("Invalid asset size: " + name);
