@@ -1,5 +1,28 @@
 # Checkpoint — Remaining phases through production
 
+## G6.3 Godot cosmetic pulls — 2026-12-16
+
+G6.2 merged in #47. Branch `codex/g63-godot-pulls` from `279232d6`,
+[draft PR #49](https://github.com/24-HUB/poker-game/pull/49) targeting
+`dev`. Implementation `1f44fa8a` pushed. No pending code edits.
+At 03:06 UTC the five-hour window had 91% remaining (reset Dec 16
+08:00 UTC) and the weekly window 99% (reset Dec 23 03:00 UTC).
+
+[Cosmetic pulls](prototype/web/README.md#cosmetic-pulls) use the existing
+banner and wallet. Recovery checks for a receipt before resubmitting the
+saved request. No backend change, migration or deployment.
+
+- Frozen install, typecheck and production builds passed. No lint script.
+  Godot 4.5.1 import, headless UI and lobby checks at both sizes, Web
+  export, preparation, Wrangler dry run and four bridge tests passed.
+- Chromium room smoke passed twice at 1280×720 and 360×640, including
+  single and ten pulls with contract fixtures, lost replies and one POST
+  per purchase. Separate auth, practice, Next.js and backup checks not rerun.
+- `pnpm check` stopped at `test:db:init` because the Docker Desktop Linux
+  engine pipe was missing. Next run `pnpm check` with Docker available,
+  verify purchases against a disposable replica set and review CI before
+  manual merge. No real database purchase was tested.
+
 ## G6.2 Godot equipment — 2026-12-15
 
 Review [#46](https://github.com/24-HUB/poker-game/pull/46) first. The
