@@ -202,6 +202,19 @@ action keeps the original hand, version and command ID for reconciliation.
 The room smoke test also exercises game commands, disconnects after a bet,
 stale and unrelated game snapshots, and input gating outside the turn.
 
+### Hand history
+
+During a session, choose **Room** then **Hand history** to review completed
+hands. Winners appear in blue. Net chips are payouts minus contributions.
+Stack is the balance after the hand. The ticket line uses your own receipt.
+Practice hands earn no tickets.
+
+**Older** loads earlier results when needed. **Newer** revisits results
+already loaded. **Refresh** returns to the latest completed hand.
+Play continues while you browse. Choose **Back to table** (or **Your turn**)
+to resume. Leaving history clears the results. The client checks the
+signed-in account after each read and discards replies for a closed view.
+
 ## Free-tier packaging
 
 The [Workers static asset limit](https://developers.cloudflare.com/workers/platform/limits/)
