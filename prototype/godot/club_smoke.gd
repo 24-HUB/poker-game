@@ -262,6 +262,23 @@ func check_history(fixture: FixtureSession):
 	fixture.released.emit()
 	check(club.history == null and club.screen == "live", "Dismissed history ignores late response")
 
+	room.phase = "waiting"
+	room.sessionId = null
+	club.live.game = null
+	club.live.results = {"roomId":"r", "sessionId":"s", "mode":"practice", "reason":"HOST_ENDED",
+		"participants":[{"accountId":"A", "displayName":"Alice", "stack":1500, "leader":true},
+			{"accountId":"B", "displayName":"Ben", "stack":1500, "leader":true},
+			{"accountId":"C", "displayName":"Bot 1", "stack":0, "leader":false}]}
+	club.page("live", false)
+	press("Standings")
+	check(shows("Final standings") and shows("You") and shows("Bot 1") and shows("No tickets"), "Practice standings")
+	check(shows("#1") and not shows("#2") and shows("#3"), "Tied leaders share first place")
+	press("Hand history")
+	check(shows("Hand 2 ") and shows("Alice"), "Use the completed session for history")
+	press("Standings")
+	press("Room")
+	check(club.screen == "live" and club.history == null, "Return to waiting room")
+
 
 func check_receipt():
 	check(club.cosmetics.size() == 12, "Stage the cosmetic catalogue before running the lobby smoke")

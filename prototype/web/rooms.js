@@ -10,6 +10,7 @@ window.openClubRooms = function (accountId) {
     clearTimeout(deadline);
     ready = status === "ready";
     update = JSON.stringify({ status, message, room: room ?? null, invite: !!invitation,
+      results: completedSession?.results ?? null,
       game: game ?? null, seconds: expires == null ? -1 : Math.max(0, (expires - performance.now()) / 1000) });
   }
 
@@ -24,11 +25,34 @@ window.openClubRooms = function (accountId) {
   function apply(view) {
     if (!view?.members?.some(member => member.accountId === accountId)) return false;
     if (room?.roomId !== view.roomId || view.revision > room.revision) room = view;
+    if (room.sessionId || room.roomId !== completedSession?.roomId) completedSession = null;
     if (game && (game.roomId !== room.roomId || game.sessionId !== room.sessionId)) {
-      completedSession = room.sessionId ? null : game.sessionId;
-      game = null;
+      if (!room.sessionId && game.roomId === room.roomId) {
+        completedSession = { roomId: room.roomId, sessionId: game.sessionId, revision: game.snapshotRevision };
+        captureResults(game);
+      }
+      game = rendered = expires = null;
     }
     if (!room.control.isController || room.hostAccountId !== accountId) invitation = null;
+    return true;
+  }
+
+  // The final game snapshot can arrive on either side of the waiting-room update.
+  // Retain only the scoreboard, never the hand or its private cards.
+  function captureResults(view) {
+    const result = view?.sessionResult;
+    if (!completedSession || completedSession.results || !result || view.sessionPhase !== "ended" ||
+        view.authorityBootId !== boot || view.snapshotRevision < completedSession.revision ||
+        view.roomId !== completedSession.roomId || view.sessionId !== completedSession.sessionId ||
+        result.roomId !== view.roomId || result.sessionId !== view.sessionId ||
+        !result.standings.some(row => row.accountId === accountId)) return false;
+    const names = new Map(view.participants.map(p => [p.accountId, p.displayName]));
+    const participants = result.standings.map(({ accountId, seat, stack }) => ({
+      accountId, seat, stack, displayName: names.get(accountId) ?? "Player",
+      leader: result.leaderAccountIds.includes(accountId),
+    })).sort((a, b) => b.stack - a.stack || a.seat - b.seat);
+    completedSession.results = { roomId: result.roomId, sessionId: result.sessionId,
+      reason: result.reason, mode: result.mode ?? view.mode ?? "standard", participants };
     return true;
   }
 
@@ -82,7 +106,7 @@ window.openClubRooms = function (accountId) {
         }
         return present(reply.error.code.replaceAll("_", " ").toLowerCase());
       }
-      if (command.type === "room:leave") room = invitation = game = null;
+      if (command.type === "room:leave") room = invitation = game = rendered = completedSession = null;
       else {
         if (reply.data?.invitation) invitation = reply.data.invitation.token;
         if (!apply(reply.data?.room)) return unavailable();
@@ -135,12 +159,7 @@ window.openClubRooms = function (accountId) {
     present();
   });
   socket.on("game:snapshot", view => {
-    if (room && !room.sessionId && completedSession && view.sessionId === completedSession &&
-        view.authorityBootId === boot && view.roomId === room.roomId && view.sessionResult) {
-      completedSession = null;
-      const leaders = view.participants.filter(p => view.sessionResult.leaderAccountIds.includes(p.accountId));
-      return present("Session complete · " + leaders.map(p => p.displayName).join(", "));
-    }
+    if (captureResults(view)) return present();
     if (applyGame(view)) present();
   });
   socket.on("room:closed", event => {

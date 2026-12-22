@@ -444,8 +444,32 @@ async function check(mobile) {
       await expect.poll(() => poker.at(-1).type).toBe("session:end");
       await wait();
     }
+    const final = gameViewSchema.parse({ ...game, sessionPhase: "ended", snapshotRevision: game.snapshotRevision + 1,
+      sessionResult: { sessionId: room.sessionId, roomId: room.roomId, endedAt: new Date().toISOString(),
+        reason: "HOST_ENDED", leaderAccountIds: mobile ? [accountId, "other"] : ["other"],
+        standings: [{ accountId, seat: 1, stack: mobile ? 1000 : 900 },
+          { accountId: "other", seat: 2, stack: mobile ? 1000 : 1100 }] } });
+    if (mobile) client.emit("game:snapshot", final);
     Object.assign(room, { phase: "waiting", sessionId: null, revision: 14 });
     client.emit("room:snapshot", room);
+    if (!mobile) client.emit("game:snapshot", final);
+    await wait();
+    await capture("standings");
+    const standings = await summary();
+    await tap(400,535,98,498);
+    await expect.poll(() => historyReads.length).toBe(4);
+    assert.equal(historyReads.at(-1), historyPath);
+    await wait();
+    assert.ok((await summary()).equals(latest), "Post-session history must use the completed session");
+    await tap(630,580,260,540);
+    await wait();
+    assert.ok((await summary()).equals(standings), "Return to final standings");
+    await tap(635,535,260,498);
+    await wait();
+    await tap(mobile ? 518 : 635,210,180,164);
+    await wait();
+    assert.ok((await summary()).equals(standings), "Reopen standings from the waiting room");
+    await tap(635,535,260,498);
     await wait();
     const leave = commands.length;
     await tap(400,570,90,480);
@@ -455,7 +479,7 @@ async function check(mobile) {
     await expect.poll(() => client.connected).toBe(false);
     assert.equal(writes.length, 3);
     assert.deepEqual(errors, []);
-    console.log(viewport.width, "room entry, bot controls, history, seat and poker retries, legal actions, reconnect, leave and sign-out passed");
+    console.log(viewport.width, "room entry, bot controls, history, standings, seat and poker retries, legal actions, reconnect, leave and sign-out passed");
   } finally {
     if (errors.length) console.error(errors);
     await page.close();
