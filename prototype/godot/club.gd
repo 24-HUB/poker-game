@@ -258,11 +258,15 @@ func _process(_delta):
 	var update: String = transport.read()
 	if update.is_empty():
 		return
+	var previous_results = live.get("results")
 	live = JSON.parse_string(update)
-	if history and live.status == "ready" and live.game and history.matches(session.account_id, live.room):
+	if history and live.status == "ready" and history.matches(session.account_id, history_scope()) and (live.game or previous_results):
 		page("history", false)
 		return
 	if live.game and not managing:
+		# A new session can start while the previous history request is in flight.
+		if history or screen == "results":
+			page("live", false)
 		open_table()
 		return
 	if not live.game:
@@ -272,6 +276,9 @@ func _process(_delta):
 			table.queue_free()
 			table = null
 			canvas.show()
+	if live.status == "ready" and live.get("results") and (not previous_results or screen == "results"):
+		page("results", false)
+		return
 	if screen in ["collection", "pulls", "tickets"] and live.status == "ready" and not live.room:
 		return
 	if screen in ["create", "join"] and live.status == "ready" and not live.room:
@@ -663,6 +670,9 @@ func show_pulls():
 func lobby():
 	button("Sign out", Rect2(1117,21,132,48), Rect2(246,14,104,44), sign_out, false,17,14)
 	if session.connected:
+		if screen == "results":
+			show_results()
+			return
 		if screen == "history":
 			show_history()
 			return
@@ -753,8 +763,40 @@ func lobby():
 			back()
 
 
+func show_results():
+	var result: Dictionary = live.results
+	feedback = text_line("",635,588,17,14,Palette.DANGER)
+	text_line("Final standings",99,78,30,24)
+	var reasons := {
+		"HOST_ENDED": "The host ended the session",
+		"ONE_FUNDED": "One player has chips left",
+		"NO_FUNDED_HUMANS": "Only bots have chips left",
+		"ABANDONED": "All players disconnected",
+		"RESTARTED": "The server restarted",
+	}
+	text_line(reasons.get(result.reason, "Session complete"),149,119,19,15,Palette.MUTED)
+	history_row(-1, "Player", "Place", "Chips", Palette.MUTED)
+	var place_number := 0
+	var previous_stack := -1
+	for i in result.participants.size():
+		var player: Dictionary = result.participants[i]
+		if player.stack != previous_stack:
+			place_number = i + 1
+			previous_stack = int(player.stack)
+		var title: String = "You" if player.accountId == session.account_id else player.displayName
+		history_row(i, title, "#%d" % place_number, str(int(player.stack)), Palette.BLUE if player.leader else Palette.INK)
+	var practice: bool = result.mode == "practice"
+	text_line("Practice · No tickets" if practice else "Chips reset next session",435,388,18,14,Palette.MUTED)
+	button("Hand history", Rect2(292,511,218,52), Rect2(22,475,152,48), open_history)
+	button("Room", Rect2(526,511,218,52), Rect2(186,475,152,48), page.bind("live", false), true)
+
+
+func history_scope():
+	return live.get("results") if live.get("results") else live.room
+
+
 func open_history():
-	history = History.new(session.account_id, live.room)
+	history = History.new(session.account_id, history_scope())
 	load_history()
 
 
@@ -769,7 +811,7 @@ func load_history():
 	if history != visit:
 		return
 	visit.loading = false
-	if identity.get("accountId") != visit.owner or not visit.matches(session.account_id, live.room):
+	if identity.get("accountId") != visit.owner or not visit.matches(session.account_id, history_scope()):
 		visit.hands.clear()
 		visit.before = 0
 		visit.failed = true
@@ -795,9 +837,12 @@ func show_history():
 	feedback = text_line("",635,588,17,14,Palette.DANGER)
 	text_line("Hand history",99,78,30,24)
 	button("Room", Rect2(292,555,218,52), Rect2(22,518,152,48), page.bind("live", false))
-	var acting: bool = live.game.actorAccountId == session.account_id and live.room.control.isController
-	button("Your turn" if acting else "Back to table", Rect2(526,555,218,52), Rect2(186,518,152,48),
-		return_to_table, true)
+	if live.get("results"):
+		button("Standings", Rect2(526,555,218,52), Rect2(186,518,152,48), page.bind("results", false), true)
+	else:
+		var acting: bool = live.game.actorAccountId == session.account_id and live.room.control.isController
+		button("Your turn" if acting else "Back to table", Rect2(526,555,218,52), Rect2(186,518,152,48),
+			return_to_table, true)
 	if history.loading:
 		text_line("Loading completed hands…",285,255,21,16,Palette.MUTED)
 		return
@@ -810,7 +855,8 @@ func show_history():
 		149,119,19,15,Palette.MUTED)
 	var names := {}
 	var detail: Dictionary = hand.get("presentation", {})
-	for player in detail.get("participants", live.game.participants):
+	var source: Dictionary = live.game if live.game else live.results
+	for player in detail.get("participants", source.participants):
 		names[player.accountId] = player.displayName
 	var paid := {}
 	for payout in hand.payouts:
@@ -883,6 +929,12 @@ func live_room(view: Dictionary):
 	var editing := screen == "bots" and can_manage_bots(view)
 	if live.game and view.sessionId:
 		button("Hand history", Rect2(409,188,218,46), Rect2(104,142,152,44), open_history, false,18,15)
+	elif live.get("results") and can_manage_bots(view):
+		button("Done" if editing else "Manage bots", Rect2(292,188,218,46), Rect2(22,142,152,44),
+			page.bind("live" if editing else "bots", false), editing,18,15)
+		button("Standings", Rect2(526,188,218,46), Rect2(186,142,152,44), page.bind("results", false), false,18,15)
+	elif live.get("results"):
+		button("Standings", Rect2(409,188,218,46), Rect2(104,142,152,44), page.bind("results", false), false,18,15)
 	elif can_manage_bots(view):
 		button("Done" if editing else "Manage bots", Rect2(409,188,218,46), Rect2(104,142,152,44),
 			page.bind("live" if editing else "bots", false), editing,18,15)

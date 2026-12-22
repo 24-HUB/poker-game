@@ -1,5 +1,31 @@
 # Checkpoint — Remaining phases through production
 
+## G6.9 Godot final standings — 2026-12-22
+
+Branch `codex/g69-session-results` from `1c9e6f90`, implementation
+`4ab418df`, [draft PR #56](https://github.com/24-HUB/poker-game/pull/56)
+targeting `dev`. No pending code edits. At 14:41 UTC the five-hour window
+had 45% remaining (reset Dec 22 17:15 UTC) and the weekly window 75%
+(reset Dec 27 06:11 UTC).
+
+[Final standings](prototype/web/README.md#final-standings) show tied
+places and link to the completed session’s history. Leaving, disconnecting,
+reloading or starting a new session clears the summary. No server or
+economy changes and no deployment.
+
+- Frozen install passed. `pnpm check` passed typecheck and 43 checks
+  before an isolated restore subprocess reported `ISOLATION_FAILED`.
+  The cause is unknown. All nine restore checks passed on retry at the
+  same commit. Separate package tests (499) and production builds passed.
+  No lint script.
+- Godot 4.5.1 import, Web export, preparation, headless UI and lobby
+  checks at both sizes and three room bridge tests passed. Chromium
+  room smoke passed twice at 1280×720 and 360×640.
+- A local NestJS practice session on a disposable replica set passed
+  host-requested ending, standings and history. Test services removed.
+  Physical devices, Next.js browser tests and backup rehearsal skipped.
+- Next review PR #56 CI before manual merge.
+
 ## G6.8 Godot hand history — 2026-12-22
 
 Branch `codex/g68-hand-history` from `6046d8a0`, implementation `e279d627`,

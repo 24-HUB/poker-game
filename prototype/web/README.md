@@ -26,6 +26,7 @@ Stop if any build step fails. In another terminal at the repository root run
 node prototype/web/smoke.mjs
 node prototype/web/auth-smoke.mjs
 node prototype/web/pulls.test.mjs
+node prototype/web/rooms.test.mjs
 pnpm --filter @poker/contracts build
 node prototype/web/rooms-smoke.mjs
 pnpm --dir apps/web exec wrangler deploy --dry-run --config ../../prototype/web/wrangler.jsonc
@@ -201,6 +202,17 @@ and synchronizes its active game before enabling actions. An uncertain
 action keeps the original hand, version and command ID for reconciliation.
 The room smoke test also exercises game commands, disconnects after a bet,
 stale and unrelated game snapshots, and input gating outside the turn.
+
+### Final standings
+
+When a session ends, participants see the final chip counts in descending
+order. Tied stacks share a place. Blue rows identify the leaders reported
+by the server. Choose **Hand history** to review the completed session
+or **Room** to return to the waiting room. **Standings** reopens the result.
+
+This view lasts until the next session starts, you leave the room, or the
+connection closes. Reloading clears the summary. The client keeps only the
+standings and session details for this view. Chips reset next session.
 
 ### Hand history
 
