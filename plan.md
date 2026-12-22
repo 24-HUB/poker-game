@@ -520,12 +520,62 @@ Section 19 supplies the detailed M0/M1 implementation plan. Review it before exe
 
 ## 18. Checkpoint and resumption notes
 
+### G6.6 Godot ticket wallet and hand rewards — 2026-12-16
+
+Branch `codex/g66-ticket-rewards` from `ba4beb9a`, implementation
+`9df5830c`, [draft PR #53](https://github.com/24-HUB/poker-game/pull/53)
+targeting `dev`. Verification notes pushed in `753181a8`. No pending
+code edits. At 04:55 UTC the five-hour window had 9% remaining
+(reset Dec 16 08:00 UTC) and the weekly window
+86% (reset Dec 23 03:00 UTC).
+
+[Tickets](prototype/web/README.md#tickets) shows verified wallet data,
+UTC earning progress and the player's committed hand receipt. No economy
+change or deployment.
+
+- Frozen install and `pnpm check` passed, including 499 package tests,
+  nine restore checks, typecheck and production builds. No lint script.
+- Godot import, headless UI and lobby at both sizes, Web export and
+  preparation passed. Chromium passed desktop auth and both sizes for
+  practice, wallet, room and reward flows.
+- After a second-browser startup timeout, the isolated two-player retry
+  passed with a longer startup window. Both private receipts matched the
+  balances and allowances on a disposable replica set. Services removed.
+  Separate Next.js browser and backup checks were not rerun.
+- Next review the latest PR #53 CI checks before manual merge.
+
+### G6.5 Illustrated Godot rewards — 2026-12-16
+
+Branch `codex/g65-cosmetic-reveals` from `798209fe`, implementation
+`0c806b20`, [draft PR #52](https://github.com/24-HUB/poker-game/pull/52)
+targeting `dev`. No pending code edits. At 04:30 UTC the five-hour
+window had 37% remaining (reset Dec 16 08:00 UTC) and the weekly window
+90% (reset Dec 23 03:00 UTC).
+
+[Cosmetic pulls](prototype/web/README.md#cosmetic-pulls) show committed
+artwork and selectable results. Collection previews use the same textures.
+Run `node prototype/web/stage-cosmetics.mjs` before import. This branch
+shares the staging script with #51 and builds independently. No server,
+economy or deployment changes.
+
+- Frozen install and `pnpm check` passed with 499 workspace tests, nine
+  restore checks, typecheck and production builds. No lint script.
+- Godot 4.5.1 import, headless UI and lobby at both sizes, Web release,
+  preparation, four bridge tests and Wrangler dry run passed. Chromium
+  passed desktop auth and both sizes for practice, rooms and poker. The
+  mobile test visited all ten results and returned to the first with one
+  POST and one receipt lookup after simulated response loss.
+- Local NestJS and a disposable replica set passed Chromium reload recovery,
+  both purchase sizes, ledger, balance, ownership and equip. Test services
+  were removed. Physical devices, separate Next.js browser tests and backup
+  rehearsals were not run. Next review #52 CI and #51 before manual merge.
+
 ### G6.4 Godot table cosmetics — 2026-12-16
 
 Branch `codex/g64-table-cosmetics` from `012e749e`, implementation
-`0b28a2a6`, [draft PR #51](https://github.com/24-HUB/poker-game/pull/51)
-targeting `dev`. No pending code edits. PR #50 merged during verification
-and the branch is behind `798209fe`. At 04:19 UTC the five-hour window
+`0b28a2a6`, [PR #51](https://github.com/24-HUB/poker-game/pull/51)
+targeting `dev`. The branch incorporated `origin/dev` through `f31a73d8`
+after PRs #50, #52 and #53 merged. At 04:19 UTC the five-hour window
 had 57% remaining (reset Dec 16 08:00 UTC) and the weekly window 93%
 (reset Dec 23 03:00 UTC).
 
@@ -543,15 +593,17 @@ for portraits and concealed opponent backs. No backend change or deployment.
   showdown. Resetting both slots mid-hand changed the snapshot on hand two.
   Test services were removed. Physical phones, separate Next.js Chromium
   and backup rehearsals were not tested here.
-- Next review PR #51 checks and the upstream difference before manual merge.
+- Next review PR #51 checks before manual merge.
 
 ### G6.3 Godot cosmetic pulls — 2026-12-16
 
-G6.2 merged in #47. Branch `codex/g63-godot-pulls` from `279232d6`,
-[draft PR #49](https://github.com/24-HUB/poker-game/pull/49) targeting
-`dev`. Implementation `1f44fa8a` pushed. No pending code edits.
-At 03:06 UTC the five-hour window had 91% remaining (reset Dec 16
-08:00 UTC) and the weekly window 99% (reset Dec 23 03:00 UTC).
+Implementation `1f44fa8a` merged in [#49](https://github.com/24-HUB/poker-game/pull/49)
+while verification was underway. [Draft PR #50](https://github.com/24-HUB/poker-game/pull/50)
+from `codex/g63-godot-pulls` to `dev` adds integration test `ce668606`
+and verification notes `aae3132c`. The branch lacks merge commit `012e749e`.
+No pending code edits. At 03:26 UTC the five-hour window had 80%
+remaining (reset Dec 16 08:00 UTC) and the weekly window 97%
+(reset Dec 23 03:00 UTC).
 
 [Cosmetic pulls](prototype/web/README.md#cosmetic-pulls) use the existing
 banner and wallet. Recovery checks for a receipt before resubmitting the
@@ -563,10 +615,18 @@ saved request. No backend change, migration or deployment.
 - Chromium room smoke passed twice at 1280×720 and 360×640, including
   single and ten pulls with contract fixtures, lost replies and one POST
   per purchase. Separate auth, practice, Next.js and backup checks not rerun.
-- `pnpm check` stopped at `test:db:init` because the Docker Desktop Linux
-  engine pipe was missing. Next run `pnpm check` with Docker available,
-  verify purchases against a disposable replica set and review CI before
-  manual merge. No real database purchase was tested.
+- After starting Docker, the [local integration test](prototype/web/README.md#local-purchase-integration-test)
+  passed against NestJS and a disposable replica set. A seeded wallet
+  funded a single pull recovered after response loss and reload, then a
+  ten-pull. Receipts, debits, inventory and equipment after reload matched.
+  The disposable services were removed.
+- `pnpm check` passed typecheck, database initialization, deployment,
+  economy, provisioning and operator checks, then stopped in restore
+  because age was missing from PATH. With age 1.4.0 and a clean commit,
+  `pnpm test:restore-accounts` passed 9/9. Separate recursive package
+  tests passed 499/499 and `pnpm build` passed. The aggregate command was
+  not repeated end to end. CI passed on `cca3cc27`. Next review the
+  latest PR #50 checks before manual merge.
 
 ### G6.2 Godot equipment — 2026-12-15
 

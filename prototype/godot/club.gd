@@ -30,11 +30,19 @@ var transport
 var live := {}
 var managing := false
 var collection
+var wallet := {}
+var wallet_visit := 0
+var wallet_loading := false
 var pull_client
 var pulls := {}
+var cosmetics := {}
+var result_index := 0
+var reveal_pending := false
 
 
 func _ready():
+	if ResourceLoader.exists("res://cosmetics/catalogue.gd"):
+		cosmetics = load("res://cosmetics/catalogue.gd").TEXTURES
 	get_viewport().size_changed.connect(layout)
 	layout()
 	if session.connected:
@@ -69,6 +77,9 @@ func page(next: String, animate := true):
 		child.queue_free()
 	if next != "collection":
 		collection = null
+	if next != "tickets" and screen == "tickets":
+		wallet_visit += 1
+		wallet = {}
 	if next != "pulls" and pull_client:
 		pull_client.close()
 		pull_client = null
@@ -235,6 +246,8 @@ func _process(_delta):
 		var change: String = pull_client.read()
 		if not change.is_empty():
 			pulls = JSON.parse_string(change)
+			result_index = 0
+			reveal_pending = pulls.status == "receipt" and not session.reduced_motion
 			page("pulls", false)
 	if not transport or busy:
 		return
@@ -252,7 +265,7 @@ func _process(_delta):
 			table.queue_free()
 			table = null
 			canvas.show()
-	if screen in ["collection", "pulls"] and live.status == "ready" and not live.room:
+	if screen in ["collection", "pulls", "tickets"] and live.status == "ready" and not live.room:
 		return
 	if screen in ["create", "join"] and live.status == "ready" and not live.room:
 		feedback.text = live.message
@@ -296,8 +309,85 @@ func sign_out():
 	if error and collection and collection.saving:
 		open_collection("Sign-out failed. Check your equipment.")
 		return
+	if error and screen == "tickets":
+		open_wallet()
+		feedback.text = error
+		return
 	page(screen if error else "login")
 	feedback.text = error
+
+
+func open_wallet():
+	wallet_visit += 1
+	var visit := wallet_visit
+	var owner: String = session.account_id
+	wallet = {}
+	wallet_loading = true
+	page("tickets", false)
+	var data: Dictionary = await session.get_data("/api/wallet")
+	if visit != wallet_visit or busy:
+		return
+	if valid_wallet(data):
+		var identity: Dictionary = await session.get_data("/api/me")
+		if visit != wallet_visit or busy:
+			return
+		if not owner.is_empty() and owner == session.account_id and owner == identity.get("accountId"):
+			wallet = data
+	wallet_loading = false
+	page("tickets", false)
+
+
+func valid_wallet(data: Dictionary) -> bool:
+	for field in ["balance", "earnedToday", "dailyCap", "remainingToday", "revision"]:
+		var n = data.get(field)
+		if not (n is float or n is int) or n < 0 or n > 9007199254740991 or n != floor(n):
+			return false
+	var date = data.get("utcDate")
+	if not date is String or not date.match("????-??-??"):
+		return false
+	var digits: String = date.replace("-", "")
+	if digits.length() != 8 or not digits.is_valid_int() or digits.begins_with("-") or digits.begins_with("+"):
+		return false
+	var month := int(date.substr(5, 2))
+	var day := int(date.right(2))
+	if month < 1 or month > 12 or day < 1 or day > 31:
+		return false
+	var stamp := Time.get_unix_time_from_datetime_string(date.left(7) + "-01T00:00:00")
+	if Time.get_date_string_from_unix_time(stamp + (day - 1) * 86400) != date:
+		return false
+	return data.remainingToday == maxi(0, int(data.dailyCap) - int(data.earnedToday))
+
+
+func show_wallet():
+	feedback = text_line("",617,528,16,14,Palette.DANGER)
+	var home := "live" if session.live_rooms else "lobby"
+	button("Back to lobby", Rect2(390,538,256,54), Rect2(64,578,232,48), page.bind(home))
+	text_line("Ticket wallet",97,76,30,24)
+	if wallet_loading:
+		text_line("Loading tickets…",280,260,21,16,Palette.MUTED)
+		return
+	if wallet.is_empty():
+		text_line("Wallet unavailable",243,213,25,19,Palette.DANGER)
+		text_line("Retry or sign in again.",286,252,18,15,Palette.MUTED)
+		button("Retry",Rect2(390,354,256,54),Rect2(64,320,232,48),open_wallet,true)
+		return
+	text_line("%d tickets" % wallet.balance,149,123,38,30,Palette.BLUE)
+	text_line("%d of %d earned   ·   %s UTC" % [wallet.earnedToday, wallet.dailyCap, wallet.utcDate],
+		215,181,18,14)
+	var meter := ProgressBar.new()
+	meter.show_percentage = false
+	meter.max_value = maxf(1, wallet.dailyCap)
+	meter.value = wallet.earnedToday
+	meter.add_theme_stylebox_override("background", Palette.box(Palette.SOFT, Palette.LINE, 6))
+	meter.add_theme_stylebox_override("fill", Palette.box(Palette.BLUE, Palette.BLUE, 6))
+	place(meter, Rect2(332,258,372,13), Rect2(40,218,280,12))
+	var remaining := "%d more to earn today" % wallet.remainingToday if wallet.remainingToday else "Daily limit reached"
+	text_line(remaining,283,241,19,16,Palette.BLUE)
+	text_line("Finish a hand with friends",339,297,21,18)
+	text_line("Act manually for 1 ticket. Folds count.",377,334,17,14,Palette.MUTED)
+	text_line("Gain chips in that hand for 1 extra ticket.",406,363,17,14,Palette.MUTED)
+	text_line("The limit resets at midnight UTC.",435,392,17,14,Palette.MUTED)
+	button("Refresh",Rect2(390,478,256,46),Rect2(64,451,232,48),open_wallet)
 
 
 func open_collection(notice := ""):
@@ -315,7 +405,7 @@ func open_collection(notice := ""):
 func collection_request(path: String, visit) -> Dictionary:
 	if not active_visit(visit):
 		return {}
-	return await session.request(path)
+	return await session.get_data(path)
 
 
 func active_visit(visit) -> bool:
@@ -323,7 +413,7 @@ func active_visit(visit) -> bool:
 
 
 func verify_owner(visit) -> bool:
-	var identity = await visit.read_data(collection_request.bind(visit), "/api/me")
+	var identity := await collection_request("/api/me", visit)
 	if not active_visit(visit):
 		return false
 	if identity.get("accountId") != visit.owner:
@@ -374,6 +464,24 @@ func turn_page(direction: int):
 	page("collection", false)
 
 
+func cosmetic_texture(item: Dictionary) -> Texture2D:
+	var id = item.get("id")
+	var slot = item.get("slot")
+	if not id is String or slot not in ["avatar", "cardBack"] or not id.ends_with("-" + slot):
+		return null
+	return cosmetics.get(id)
+
+
+func preview(texture: Texture2D, desktop: Rect2, mobile: Rect2) -> TextureRect:
+	var art := TextureRect.new()
+	art.texture = texture
+	art.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	art.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	place(art, desktop, mobile)
+	return art
+
+
 func show_collection():
 	feedback = text_line("",617,528,16,14,Palette.DANGER)
 	var home := "live" if session.live_rooms else "lobby"
@@ -411,9 +519,25 @@ func show_collection():
 		var item = items[i]
 		var slot := "Avatar" if item.slot == "avatar" else "Card back"
 		var row := i - first
-		var label := text_line("%s   ·   %s   ·   %s" % [slot, item.rarity, item.name.trim_suffix(" Card Back")],
-			309+46*row,285+50*row,17,13)
-		label.size.x = 222 if compact else 358
+		var texture := cosmetic_texture(item)
+		if texture:
+			preview(texture, Rect2(265,305+46*row,38,38), Rect2(18,280+50*row,36,36))
+		var title: String = item.name.trim_suffix(" Card Back")
+		if compact and texture:
+			var name_label := text_line(title,0,277+50*row,17,14)
+			var details := text_line("%s   ·   %s" % [slot, item.rarity],0,297+50*row,17,12,Palette.MUTED)
+			for part in [name_label, details]:
+				part.position.x = 62
+				part.size.x = 178
+				part.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
+		else:
+			var label := text_line("%s   ·   %s   ·   %s" % [slot, item.rarity, title],
+				309+46*row,285+50*row,17,13)
+			label.size.x = 222 if compact else 358
+			if texture:
+				label.position.x = 315
+				label.size.x = 302
+				label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		var selected: bool = collection.selections[item.slot].itemId == item.id
 		var action = button("Equipped" if selected else "Equip", Rect2(626,302+46*row,128,44),
 			Rect2(246,276+50*row,96,44), equip.bind(collection, item.slot, item.id), not selected,17,14)
@@ -441,6 +565,52 @@ func pull_action(action):
 		pull_client.act(action)
 
 
+func select_result(index: int):
+	if busy or screen != "pulls" or pulls.status != "receipt" or index == result_index:
+		return
+	result_index = index
+	page("pulls", false)
+	content.get_node("Result%d" % index).grab_focus()
+
+
+func show_receipt():
+	var results: Array = pulls.results
+	var multiple := results.size() > 1
+	var reward: Dictionary = results[result_index]
+	var texture := cosmetic_texture(reward.item)
+	var state := "Duplicate" if reward.duplicate else "New"
+	var caption := "%s   ·   %s" % [reward.rarity, state]
+	if multiple:
+		caption = "%d of %d   /   %s" % [result_index + 1, results.size(), caption]
+	text_line("%d tickets spent" % pulls.cost,143,115,20,16,Palette.BLUE)
+	var art := preview(texture,
+		Rect2(451,186,134,134) if multiple else Rect2(428,190,180,180),
+		Rect2(126,151,108,108) if multiple else Rect2(92,164,176,176))
+	if not texture:
+		text_line("Art unavailable",235 if multiple else 260,190 if multiple else 235,18,14,Palette.MUTED)
+	text_line(reward.item.name,323 if multiple else 373,260 if multiple else 348,22,17)
+	text_line(caption,356 if multiple else 408,291 if multiple else 382,16,14,
+		Palette.MUTED if reward.duplicate else Palette.BLUE)
+	if reveal_pending:
+		reveal_pending = false
+		art.pivot_offset = art.size / 2
+		var reveal := art.create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		reveal.tween_property(art, "scale", Vector2.ONE, 0.42).from(Vector2(0.6, 0.6))
+		reveal.tween_property(art, "modulate:a", 1.0, 0.25).from(0.0)
+	if not multiple:
+		return
+	for i in results.size():
+		var draw: Dictionary = results[i]
+		var icon := cosmetic_texture(draw.item)
+		var choice = button("" if icon else str(i + 1), Rect2(251+i*54,394,48,48),
+			Rect2(38+(i%5)*59,325+floori(i/5.0)*57,48,48), select_result.bind(i), i == result_index)
+		choice.name = "Result%d" % i
+		choice.tooltip_text = "%d. %s · %s · %s" % [i+1, draw.item.name, draw.rarity, "Duplicate" if draw.duplicate else "New"]
+		choice.icon = icon
+		choice.expand_icon = true
+		choice.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+
+
 func show_pulls():
 	feedback = text_line("",617,528,16,14,Palette.DANGER)
 	var home := "live" if session.live_rooms else "lobby"
@@ -466,13 +636,7 @@ func show_pulls():
 			if pulls.balance < min(pulls.prices.single, pulls.prices.ten):
 				feedback.text = "Play poker to earn more tickets."
 		"receipt":
-			text_line("%d tickets spent" % pulls.cost,143,115,20,16,Palette.BLUE)
-			for i in pulls.results.size():
-				var draw = pulls.results[i]
-				var row: int = 4 if pulls.results.size() == 1 else i
-				var label := "Duplicate" if draw.duplicate else "New"
-				text_line("%s   /   %s   /   %s" % [label, draw.rarity, draw.item.name],
-					184+row*26,160+row*27,16,14,Palette.MUTED if draw.duplicate else Palette.BLUE)
+			show_receipt()
 			button("Continue",action,small,pull_action.bind("finish"),true)
 		"pending":
 			text_line("Unconfirmed pull × %d" % pulls.count,234,208,23,19)
@@ -492,6 +656,9 @@ func show_pulls():
 func lobby():
 	button("Sign out", Rect2(1117,21,132,48), Rect2(246,14,104,44), sign_out, false,17,14)
 	if session.connected:
+		if screen == "tickets":
+			show_wallet()
+			return
 		if screen == "pulls":
 			show_pulls()
 			return
@@ -499,8 +666,9 @@ func lobby():
 			show_collection()
 			return
 		if screen in ["lobby", "live"] and (not session.live_rooms or (live.status == "ready" and not live.room)):
-			button("Collection", Rect2(20,231,170,56), Rect2(18,578,156,48), open_collection)
-			button("Cosmetic pulls", Rect2(20,304,170,56), Rect2(186,578,156,48), open_pulls, false,17,15)
+			button("Collection", Rect2(20,231,170,56), Rect2(6,578,112,48), open_collection, false,17,14)
+			button("Tickets", Rect2(20,158,170,56), Rect2(124,578,104,48), open_wallet, false,17,14)
+			button("Cosmetic pulls", Rect2(20,304,170,56), Rect2(234,578,120,48), open_pulls, false,17,14)
 		if session.live_rooms:
 			live_lobby()
 			return

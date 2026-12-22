@@ -50,13 +50,33 @@ in Playwright and intercepts all API requests with local fixtures to verify
 rejection, sign-in, cookie restoration after reload and sign-out.
 With only this attribute, rooms still use the local practice flow.
 
+## Tickets
+
+Choose **Tickets** in the signed-in lobby before joining a room. The
+wallet shows the spendable balance, tickets earned on the displayed UTC
+date, the daily limit and the remaining allowance. **Refresh** reads
+`GET /api/wallet` again and checks `/api/me` before displaying the result.
+Opening the wallet can initialize a new zero balance. If a read fails
+or the account changes, the wallet offers **Retry**.
+
+In a completed standard hand, take at least one manual action to earn
+one ticket. Folding counts. Finishing with a net chip gain earns one
+extra ticket. Participation takes priority when only one ticket remains
+under the daily limit. Spending tickets never resets the allowance.
+Practice hands earn no tickets.
+
+The live table shows the signed-in player's grant from the current
+hand receipt. A missing receipt leaves the reward unconfirmed. The
+client never calculates a grant from the winner or updates the wallet
+from a socket message. Reopen Tickets for the latest balance.
+
 ## Collection
 
 Choose **Collection** in the signed-in lobby, including the online lobby
 before joining a room. Each visit reads `GET /api/wallet` and follows
 `GET /api/collection?after=…` from the first page (no cursor) to the last.
 The wallet read can initialize a new zero balance. The list shows owned
-names, types and rarities, four at a time. Equipped names come from the
+artwork, names, types and rarities, four at a time. Equipped names come from the
 inventory and the two selections included in the collection response.
 A null avatar uses Alice and a null card back uses Club default.
 
@@ -77,9 +97,19 @@ a write automatically. No tickets are spent.
 
 Choose **Cosmetic pulls** from the signed-in lobby before joining a room.
 Review the current banner, prices, odds and guarantees. Opening 1 or 10
-spends earned tickets immediately. The receipt shows each result in order.
+spends earned tickets immediately. Once the server confirms the receipt,
+the first item appears with its name, rarity and new or duplicate status.
+For ten pulls, select any thumbnail to inspect it in the original order.
+Reviewing a result never submits another purchase. Reduced motion skips
+the entrance animation. If artwork is missing, the receipt remains readable
+and the affected thumbnail shows its draw number.
 Duplicates grant no extra item or refund. **Continue** acknowledges the
 receipt and refreshes the balance. Visit Collection to equip new items.
+
+Before importing the Godot project, run the staging step in the build
+instructions to copy the existing catalogue SVGs and generate the local
+texture lookup. The game resolves artwork by item ID and slot. Receipt
+and inventory URLs never trigger network requests.
 
 The Web export reads `/api/banner` and `/api/wallet` and checks `/api/me`.
 It saves the request ID, banner version and count in account-specific
@@ -91,6 +121,25 @@ therefore spend tickets if the first attempt never reached the server.
 Closing the tab or clearing storage can lose the recovery ID.
 Unavailable or invalid storage blocks new purchases. The offline demo
 has no purchase controls.
+
+### Local purchase integration test
+
+With the prepared Web build above and the repository's disposable test
+replica set running on loopback port 27018, run these from the root.
+
+```powershell
+pnpm build:server
+node prototype/web/pulls-integration.mjs
+```
+
+The test creates a random test database, publishes the catalogue there
+and seeds a new player's wallet for one single and one ten-pull. Chromium
+loses the first committed response, reloads the game and recovers the
+receipt. The test checks the POST count, receipts, wallet, ledger, owned
+items and an equipment selection after reload. It drops the test database
+on exit. Ticket earning and hosted services are outside this check.
+
+### Fixture coverage
 
 The Godot lobby smoke covers account changes with a pending page, defaults,
 errors and list navigation. The room smoke exercises a failed wallet read,

@@ -72,8 +72,33 @@ func check_live_cosmetics():
 	live.queue_free()
 
 
+func check_rewards():
+	const Live = preload("res://live_table.gd")
+	var grant := {"handId": "h", "accountId": "A", "reason": "AWARDED",
+		"grantedParticipation": 1, "requestedBonus": 1, "grantedBonus": 1}
+	var result := {"sessionId": "s", "handId": "h", "rewardReceipts": [grant]}
+	var view := {"sessionId": "s", "handId": "h", "handPhase": "result", "handResult": result}
+	check(Live.reward_text(view, "A").begins_with("+2 tickets"), "Show committed bonus")
+	check(Live.reward_text(view, "B").contains("unconfirmed"), "Never display another player's reward")
+	grant.grantedBonus = 0
+	check(Live.reward_text(view, "A").begins_with("+1 ticket · Daily limit"), "Partial cap")
+	grant.requestedBonus = 0
+	check(Live.reward_text(view, "A").contains("Participation"), "Participation only")
+	for reason in ["DAILY_CAP", "NO_MANUAL_ACTION", "NOT_DEALT_IN"]:
+		grant.reason = reason
+		check(Live.reward_text(view, "A").begins_with("No tickets"), "Zero grant " + reason)
+	result.mode = "practice"
+	check(Live.reward_text(view, "A").contains("Practice"), "Practice hands do not pay")
+	view.handId = "next"
+	check(Live.reward_text(view, "A").is_empty(), "Ignore old hand results")
+	view.handId = "h"
+	view.handPhase = "settling"
+	check(Live.reward_text(view, "A").is_empty(), "No optimistic rewards")
+
+
 func run():
 	check_live_cosmetics()
+	check_rewards()
 	var table = preload("res://table.tscn").instantiate()
 	root.add_child(table)
 	table.set_process(false)

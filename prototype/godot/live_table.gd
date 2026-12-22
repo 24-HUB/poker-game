@@ -169,6 +169,31 @@ func update_cards():
 			card.deal(center, hand + Vector2(side * (28 if phone else 46),0), side * 0.07, 1, 0.59 if phone else 0.94)
 
 
+static func reward_text(view: Dictionary, account_id: String) -> String:
+	var result = view.get("handResult")
+	if view.handPhase not in ["result", "paused"] or not result or result.handId != view.handId or result.sessionId != view.sessionId:
+		return ""
+	if result.get("mode", view.get("mode")) == "practice":
+		return "Practice hand · No tickets"
+	# A winner can still earn nothing. Only report a committed grant for this seat.
+	for receipt in result.get("rewardReceipts", []):
+		if receipt.accountId != account_id or receipt.handId != view.handId:
+			continue
+		match receipt.reason:
+			"NOT_DEALT_IN": return "No tickets · Not dealt in"
+			"NO_MANUAL_ACTION": return "No tickets · No manual action"
+			"DAILY_CAP": return "No tickets · Daily limit reached"
+			"AWARDED":
+				var earned := int(receipt.grantedParticipation + receipt.grantedBonus)
+				var text := "+%d ticket%s" % [earned, "" if earned == 1 else "s"]
+				if receipt.requestedBonus > receipt.grantedBonus:
+					return text + " · Daily limit capped bonus"
+				if receipt.grantedBonus:
+					return text + " · Includes chip gain bonus"
+				return text + " · Participation"
+	return "Ticket reward unconfirmed"
+
+
 func _draw():
 	if not game:
 		return
@@ -199,3 +224,6 @@ func _draw():
 		label(Vector2(180,389) if phone else Vector2(640,617), note.left(20), 13 if phone else 18, IVORY if phone else INK)
 	elif note:
 		label(Vector2(180,602) if phone else Vector2(640,670), note.left(38 if phone else 70), 14 if phone else 20, INK)
+	var reward := reward_text(game, recipient)
+	if not reward.is_empty() and not dock.visible:
+		label(Vector2(180,575) if phone else Vector2(640,638), reward, 14 if phone else 18, BLUE)

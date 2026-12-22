@@ -130,6 +130,37 @@ func check_equipment(fixture: FixtureSession, slots: Dictionary):
 	club.open_lobby()
 
 
+func check_wallet(fixture: FixtureSession):
+	press("Tickets")
+	check(shows("Wallet unavailable"), "Failed wallet reads do not show zero")
+	var data := {"balance": 37, "revision": 1, "dailyCap": 20, "earnedToday": 6,
+		"remainingToday": 14, "utcDate": "2026-12-16"}
+	fixture.replies["/api/wallet"] = data
+	fixture.replies["/api/me"] = {"accountId": "B"}
+	press("Retry")
+	check(shows("Wallet unavailable") and not shows("37 tickets"), "Reject changed identity")
+	fixture.replies["/api/me"] = {"accountId": "A"}
+	press("Retry")
+	check(shows("37 tickets") and shows("14 more") and shows("2026-12-16 UTC"), "Display verified wallet")
+	data.remainingToday = 0
+	press("Refresh")
+	check(shows("Wallet unavailable"), "Inconsistent allowance fails closed")
+	data.earnedToday = 20
+	data.balance = 0
+	press("Retry")
+	check(shows("0 tickets") and shows("Daily limit reached"), "Spending does not restore the cap")
+	fixture.hold = "/api/me"
+	press("Refresh")
+	press("Back to lobby")
+	fixture.hold = ""
+	fixture.replies["/api/wallet"] = {}
+	press("Tickets")
+	fixture.released.emit()
+	check(shows("Wallet unavailable") and not shows("Daily limit reached"), "Discard late wallet reads")
+	press("Back to lobby")
+	fixture.replies.clear()
+
+
 func check_collection():
 	var fixture := FixtureSession.new()
 	club.add_child(fixture)
@@ -138,6 +169,7 @@ func check_collection():
 	fixture.account_id = "A"
 	fixture.display_name = "A"
 	club.open_lobby()
+	check_wallet(fixture)
 	press("Collection")
 	check(shows("unavailable") and not shows("tickets"), "No fabricated balance")
 	fixture.replies["/api/wallet"] = {"balance": 33}
@@ -180,8 +212,28 @@ func check_collection():
 	fixture.released.emit()
 	await process_frame
 	check(fixture.paths.size() == before and shows("0 tickets") and shows("No cosmetics") and shows("Alice") and shows("Club default") and not shows("Sky"), "Late A response cannot replace B")
+	check_receipt()
 	press("Sign out")
 
+
+func check_receipt():
+	check(club.cosmetics.size() == 12, "Stage the cosmetic catalogue before running the lobby smoke")
+	var results := []
+	for i in 10:
+		var item := {"id": "star-scout-avatar", "slot": "avatar", "name": "Star Scout"}
+		if i == 9:
+			item = {"id": "unknown-cardBack", "slot": "cardBack", "name": "Unknown Card Back"}
+		results.append({"item": item, "rarity": "R", "duplicate": i > 0})
+	club.pulls = {"status": "receipt", "cost": 50, "results": results}
+	club.page("pulls", false)
+	check(shows("1 of 10") and shows("New") and not shows("Art unavailable"), "First committed draw")
+	club.content.get_node("Result9").pressed.emit()
+	check(shows("10 of 10") and shows("Duplicate") and shows("Unknown Card Back") and shows("Art unavailable"),
+		"Unknown art preserves receipt details")
+	club.page("pulls", false)
+	check(shows("10 of 10"), "Rebuilding the layout keeps the selected draw")
+	club.content.get_node("Result0").pressed.emit()
+	check(shows("Star Scout") and shows("New") and shows("50 tickets spent"), "Review earlier draw without spending")
 
 
 func run():
