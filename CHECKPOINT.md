@@ -1,5 +1,28 @@
 # Checkpoint — Remaining phases through production
 
+## G6.8 Godot hand history — 2026-12-22
+
+Branch `codex/g68-hand-history` from `6046d8a0`, implementation `e279d627`,
+[draft PR #55](https://github.com/24-HUB/poker-game/pull/55) targeting
+`dev`. No pending code edits. At 12:58 UTC the five-hour window had
+63% remaining (reset Dec 22 17:15 UTC) and the weekly window 78%
+(reset Dec 27 06:11 UTC).
+
+[Hand history](prototype/web/README.md#hand-history) shows committed
+results during the current session. Play continues while browsing.
+No server changes, migration or deployment.
+
+- Frozen install and `pnpm check` passed, including typecheck, nine
+  restore checks, 499 package tests and production builds. No lint script.
+- Godot 4.5.1 import, headless UI and lobby checks at both sizes, Web
+  export and preparation passed. Chromium room checks passed at 1280×720
+  and 360×640, including retry, pagination, live updates and table return.
+- The local integration run initially overlapped a NestJS rebuild.
+  After the rebuild, Chromium showed the committed practice hand against
+  NestJS and a disposable replica set. Services were removed. Physical
+  devices, separate Next.js browser tests and backup rehearsal were skipped.
+- Next review PR #55 CI before manual merge.
+
 ## G6.7 Godot bot seats — 2026-12-22
 
 Branch `codex/g67-godot-bots` from `6b09ab67`, implementation `57ecf804`
