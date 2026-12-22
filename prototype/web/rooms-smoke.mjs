@@ -18,12 +18,13 @@ async function check(mobile) {
   const member = { accountId, displayName: "Sora", seat: 0, connected: true };
   const room = { roomId: "test", title: "Tea", hostAccountId: mobile ? "host" : accountId, revision: 1,
     control: { epoch: 1, isController: true }, phase: "waiting", members: [member], sessionId: null };
+  const botId = "bot:12345678-1234-4123-8123-123456789abc";
   let active = false, client;
   const commands = [], errors = [];
   const poker = [];
   let game;
   function start() {
-    Object.assign(room, { sessionId: "session", phase: "playing", revision: 8 });
+    Object.assign(room, { sessionId: "session", phase: "playing", revision: 12 });
     game = gameViewSchema.parse({
       roomId: room.roomId, authorityBootId: "boot", sessionId: room.sessionId,
       handId: "first", handNumber: 1, gameVersion: 3, snapshotRevision: 8,
@@ -168,6 +169,15 @@ async function check(mobile) {
         room.revision = 6;
         room.control.epoch = 5;
       }
+      if (type === "room:addBot") {
+        room.bots = [{ botId, seat: command.seat, displayName: "Bot 1" }];
+        room.revision++;
+      }
+      if (type === "room:removeBot") {
+        assert.equal(command.botId, botId);
+        room.bots = [];
+        room.revision++;
+      }
       const data = { room };
       if (type === "room:create" || type === "room:rotateInvite") {
         data.invitation = { token: "fixture", expiresAt: new Date(Date.now()+60000).toISOString() };
@@ -289,8 +299,35 @@ async function check(mobile) {
       room.control.epoch = 4;
     }
     await page.screenshot({ path: fileURLToPath(new URL("./dist/" + viewport.width + "-room.png", import.meta.url)) });
-    room.members.push({ accountId: "other", displayName: "Miu", seat: 2, connected: true });
+    const toggleBots = () => tap(518,210,180,164);
+    if (mobile) {
+      // A guest cannot activate bot controls before becoming host.
+      await toggleBots();
+      await wait();
+      await tap(630,270,250,216);
+      await wait();
+      assert.equal(commands.length, 5);
+    }
+    room.hostAccountId = accountId;
     room.revision = 7;
+    client.emit("room:snapshot", room);
+    await wait();
+    await toggleBots();
+    await wait();
+    await tap(630,270,250,216); // Occupied by a human.
+    await tap(630,408,250,335);
+    await received(5, "addBot");
+    assert.equal(commands[5].seat, 5);
+    assert.equal(commands[5].controlEpoch, room.control.epoch);
+    await page.screenshot({ path: fileURLToPath(new URL("./dist/" + viewport.width + "-bots.png", import.meta.url)) });
+    await tap(630,408,250,335);
+    await received(6, "removeBot");
+    assert.equal(commands[6].controlEpoch, room.control.epoch);
+    await toggleBots();
+    await wait();
+    if (mobile) room.hostAccountId = "host";
+    room.members.push({ accountId: "other", displayName: "Miu", seat: 2, connected: true });
+    room.revision = 10;
     if (mobile) start();
     client.emit("room:snapshot", room);
     await wait();
@@ -365,7 +402,7 @@ async function check(mobile) {
       await expect.poll(() => poker.at(-1).type).toBe("session:end");
       await wait();
     }
-    Object.assign(room, { phase: "waiting", sessionId: null, revision: 9 });
+    Object.assign(room, { phase: "waiting", sessionId: null, revision: 13 });
     client.emit("room:snapshot", room);
     await wait();
     const leave = commands.length;
@@ -376,7 +413,7 @@ async function check(mobile) {
     await expect.poll(() => client.connected).toBe(false);
     assert.equal(writes.length, 3);
     assert.deepEqual(errors, []);
-    console.log(viewport.width, "room entry, seat and poker retries, legal actions, reconnect, leave and sign-out passed");
+    console.log(viewport.width, "room entry, bot controls, seat and poker retries, legal actions, reconnect, leave and sign-out passed");
   } finally {
     if (errors.length) console.error(errors);
     await page.close();
