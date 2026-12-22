@@ -362,6 +362,20 @@ async function check(mobile) {
     client.emit("game:snapshot", { ...game, gameVersion: 99, snapshotRevision: 10, sessionId: "old" });
     client.emit("game:snapshot", { ...game, gameVersion: 99, snapshotRevision: 11, authorityBootId: "old" });
     await wait();
+    // The room should not grant extra time when returning after a turn expires.
+    game.snapshotRevision++;
+    client.emit("game:snapshot", { ...game, deadline: new Date(Date.parse(game.serverTime) + 1500).toISOString() });
+    await wait();
+    await tap(640,35,50,30);
+    await page.waitForTimeout(1700);
+    await tap(630,570,250,480);
+    await wait();
+    await tap(360,670,55,600);
+    await wait();
+    assert.equal(moves().length, 0, "Returning after expiry must not let a fold through");
+    game.snapshotRevision++;
+    client.emit("game:snapshot", game);
+    await wait();
     if (!mobile) await tap(1207,671);
     await tap(914,670,180,600);
     await expect.poll(synced, { timeout: 12000 }).toBe(2);
@@ -387,6 +401,8 @@ async function check(mobile) {
     const amounts = (mine, theirs) => [{ accountId, amount: mine }, { accountId: "other", amount: theirs }];
     game = gameViewSchema.parse({
       ...game, handPhase: "result", actorAccountId: null, deadline: null, snapshotRevision: game.snapshotRevision + 1,
+      nextTransition: mobile ? "session-end" : "next-hand",
+      nextTransitionAt: new Date(Date.parse(game.serverTime) + 5000).toISOString(),
       handResult: {
         handId: game.handId, sessionId: game.sessionId, handNumber: game.handNumber,
         completedAt: "2026-01-01T12:00:00Z", completedDateUtc: "2026-01-01", rulesVersion: 1,
@@ -401,8 +417,13 @@ async function check(mobile) {
     client.emit("game:snapshot", game);
     await wait();
     await capture("reward");
-    await wait();
-    game = gameViewSchema.parse({ ...game, handId: "second", handNumber: 2,
+    const countdown = () => page.screenshot({ clip: mobile
+      ? { x: 102, y: 215, width: 156, height: 18 }
+      : { x: 541, y: 220, width: 198, height: 24 } });
+    const initialTime = await countdown();
+    await expect.poll(async () => (await countdown()).equals(initialTime)).toBe(false);
+    assert.equal(moves().length, 3, "Countdown should never act for the player");
+    game = gameViewSchema.parse({ ...game, handId: "second", handNumber: 2, nextTransition: null, nextTransitionAt: null,
       snapshotRevision: game.snapshotRevision + 1, gameVersion: game.gameVersion + 1,
       participants: game.participants.map(player => ({ ...player, equipment: { avatar: null, cardBack: null } })),
     });

@@ -184,7 +184,13 @@ With at least two occupied seats, the host can select **Start game**.
 The table opens for each participant. On your turn, use the available
 Fold, Check, Call or Bet/Raise controls. The amount is the total for
 the street. The server supplies legal limits, the action deadline, pot
-amounts, stacks and your private cards. The clock never folds locally.
+amounts, stacks and your private cards.
+
+The turn clock keeps counting while you visit the room or hand history.
+At zero the client locks the controls and waits for the server. It never
+folds locally. Once a result is confirmed, the table shows the server’s
+countdown to the next hand or the end of the session when available.
+A paused result or practice game takes priority over the countdown.
 At showdown the table shows only the cards the server reveals publicly.
 The server advances hands and settles the session.
 

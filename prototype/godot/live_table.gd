@@ -14,6 +14,8 @@ var game := {}
 var recipient := ""
 var message := ""
 var deadline_ms := -1
+var transition_ms := -1
+var transition_seconds := -1
 var actor
 var controlled := false
 var pending := false
@@ -48,7 +50,8 @@ func present(state: Dictionary, account_id: String):
 	pending = state.status != "ready"
 	controlled = state.room.control.isController and game.control.isController and state.room.control.epoch == game.control.epoch
 	message = state.message
-	deadline_ms = -1 if state.seconds < 0 else Time.get_ticks_msec() + int(state.seconds * 1000)
+	deadline_ms = state.turn_at
+	transition_ms = state.transition_at
 	$Room.disabled = pending
 	refresh_table()
 	var legal: Dictionary = game.legalActions
@@ -66,10 +69,15 @@ func present(state: Dictionary, account_id: String):
 
 
 func _process(_delta):
+	var now := Time.get_ticks_msec()
+	var seconds := -1 if transition_ms < 0 else maxi(0, ceili((transition_ms - now) / 1000.0))
+	if seconds != transition_seconds:
+		transition_seconds = seconds
+		queue_redraw()
 	if not actor or deadline_ms < 0:
 		return
 	# Only the server expires turns. The local clock is a display and input guard.
-	actor.seconds_left = maxf(0, (deadline_ms - Time.get_ticks_msec()) / 1000.0)
+	actor.seconds_left = maxf(0, (deadline_ms - now) / 1000.0)
 	actor.queue_redraw()
 	if actor.seconds_left == 0 and not dock.locked:
 		dock.set_locked(true)
@@ -198,16 +206,30 @@ static func committed_reward_text(result: Dictionary, account_id: String, mode =
 	return "Ticket reward unconfirmed"
 
 
+static func phase_text(view: Dictionary, seconds: int) -> String:
+	if view.get("presencePaused", false):
+		return "PRACTICE PAUSED"
+	if view.handPhase == "paused":
+		return "RESULT PAUSED"
+	if view.handPhase == "settling":
+		return "CONFIRMING RESULT"
+	if view.sessionPhase == "ended":
+		return "SESSION COMPLETE"
+	if view.handPhase == "result" and seconds >= 0:
+		match view.get("nextTransition"):
+			"next-hand":
+				return "NEXT HAND IN %ds" % seconds if seconds else "STARTING NEXT HAND"
+			"session-end":
+				return "SESSION ENDS IN %ds" % seconds if seconds else "ENDING SESSION"
+	var street := str(view.handPhase).to_upper() if view.handPhase else "WAITING"
+	return street + "   /   LAST HAND" if view.sessionPhase == "ending" else street
+
+
 func _draw():
 	if not game:
 		return
 	backdrop("#%d    /    %d · %d" % [game.handNumber, game.smallBlind, game.bigBlind])
-	var street := str(game.handPhase).to_upper() if game.handPhase else "WAITING"
-	if game.get("presencePaused", false):
-		street = "PAUSED"
-	if game.sessionPhase == "ending":
-		street += "   /   LAST HAND"
-	label(Vector2(180,224) if phone else Vector2(640,232), street, 13 if phone else 17, IVORY)
+	label(Vector2(180,224) if phone else Vector2(640,232), phase_text(game, transition_seconds), 13 if phone else 17, IVORY)
 	var note := message
 	if note.is_empty() and game.handPhase in ["result","paused"] and game.handResult and game.handResult.handId == game.handId:
 		var names := PackedStringArray()

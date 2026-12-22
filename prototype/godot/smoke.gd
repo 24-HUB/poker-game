@@ -69,7 +69,40 @@ func check_live_cosmetics():
 		var seat = seats.get_child(i)
 		check(seat.hidden_cards and seat.card_back == null and seat.get_node("Portrait").avatar == null,
 			"Absent, unknown or mismatched cosmetics fall back on reused seats")
+	check_live_clocks(live)
 	live.queue_free()
+
+
+func check_live_clocks(live):
+	var control := {"epoch":1, "isController":true}
+	live.game.merge({"gameVersion":1, "handResult":null, "control":control, "actorAccountId":"0",
+		"legalActions":{"raise":null, "callAmount":0, "canFold":true, "canCheck":true}}, true)
+	var state := {"room":{"control":control}, "game":live.game, "message":"", "status":"ready",
+		"turn_at":Time.get_ticks_msec()+3000, "transition_at":-1}
+	live.present(state, "0")
+	check(not live.dock.locked and live.actor.seconds_left > 0, "Active turn")
+	state.turn_at = 0
+	live.present(state, "0")
+	check(live.dock.locked and live.actor.seconds_left == 0, "Returning after expiry keeps controls locked")
+	state.game.actorAccountId = null
+	state.game.handPhase = "result"
+	state.game.nextTransition = "next-hand"
+	state.turn_at = -1
+	state.transition_at = Time.get_ticks_msec()+4500
+	live.present(state, "0")
+	check(live.transition_seconds == 5 and not live.dock.visible, "Round up the result countdown without an actor")
+	check(live.phase_text(live.game, 5) == "NEXT HAND IN 5s", "Next hand countdown")
+	live.transition_ms = 0
+	live._process(0)
+	check(live.transition_seconds == 0 and live.game.handPhase == "result", "Wait at zero for server")
+	live.game.nextTransition = "session-end"
+	check(live.phase_text(live.game, 2) == "SESSION ENDS IN 2s", "Session countdown")
+	check(live.phase_text(live.game, 0) == "ENDING SESSION", "Wait for standings")
+	live.game.presencePaused = true
+	check(live.phase_text(live.game, 2) == "PRACTICE PAUSED", "Pause takes priority over countdown")
+	live.game.presencePaused = false
+	live.game.handPhase = "paused"
+	check(live.phase_text(live.game, -1) == "RESULT PAUSED", "Paused settlement")
 
 
 func check_rewards():

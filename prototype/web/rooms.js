@@ -2,16 +2,15 @@
 window.openClubRooms = function (accountId) {
   const socket = io({ autoConnect: false, transports: ["websocket"], withCredentials: true });
   let generation = 0, boot, room, pending, invitation, deadline;
-  let update = "", ready = false;
-  let game, expires, syncing = false;
+  let update, ready = false;
+  let game, expires, transitionAt, syncing = false;
   let rendered, completedSession;
 
   function show(status, message = "") {
     clearTimeout(deadline);
     ready = status === "ready";
-    update = JSON.stringify({ status, message, room: room ?? null, invite: !!invitation,
-      results: completedSession?.results ?? null,
-      game: game ?? null, seconds: expires == null ? -1 : Math.max(0, (expires - performance.now()) / 1000) });
+    update = { status, message, room: room ?? null, invite: !!invitation,
+      results: completedSession?.results ?? null, game: game ?? null };
   }
 
   function unavailable() {
@@ -60,7 +59,11 @@ window.openClubRooms = function (accountId) {
     if (!view || !room?.sessionId || view.roomId !== room.roomId || view.sessionId !== room.sessionId ||
         view.authorityBootId !== boot || (game && view.snapshotRevision <= game.snapshotRevision)) return false;
     game = view;
-    expires = view.deadline ? performance.now() + Date.parse(view.deadline) - Date.parse(view.serverTime) : null;
+    // Anchor both server timestamps once, independently of the device wall clock.
+    const received = performance.now();
+    const localDeadline = timestamp => timestamp ? received + (Date.parse(timestamp) - Date.parse(view.serverTime)) : null;
+    expires = localDeadline(view.deadline);
+    transitionAt = localDeadline(view.nextTransitionAt);
     return true;
   }
 
@@ -173,9 +176,12 @@ window.openClubRooms = function (accountId) {
 
   return {
     read() {
-      const value = update;
-      if (value) rendered = game;
-      update = "";
+      if (!update) return "";
+      rendered = update.game;
+      const now = performance.now();
+      const left = at => rendered && at != null ? Math.max(0, at - now) : -1;
+      const value = JSON.stringify({ ...update, turnMs: left(expires), transitionMs: left(transitionAt) });
+      update = null;
       return value;
     },
     connect,
@@ -191,6 +197,7 @@ window.openClubRooms = function (accountId) {
         command.sessionId = game.sessionId;
         if (type === "game:action") {
           if (game.actorAccountId !== accountId || !game.handId || game.presencePaused) return;
+          if (expires != null && performance.now() >= expires) return;
           command.handId = game.handId;
           command.expectedGameVersion = game.gameVersion;
           command.action = action === "raise" ? { type: action, raiseTo: amount } : { type: action };
