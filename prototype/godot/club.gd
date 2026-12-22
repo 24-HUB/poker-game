@@ -1,5 +1,6 @@
 extends Node2D
 
+const History = preload("res://hand_history.gd")
 const Collection = preload("res://collection.gd")
 const Art = preload("res://club_art.gd")
 const Palette = preload("res://ui/palette.gd")
@@ -29,6 +30,7 @@ var fan: Array[Node2D] = []
 var transport
 var live := {}
 var managing := false
+var history: History
 var collection
 var wallet := {}
 var wallet_visit := 0
@@ -59,7 +61,7 @@ func layout():
 	canvas.position = (viewport - design * canvas.scale) / 2
 	if compact != small:
 		compact = small
-		if screen != "" and not table:
+		if screen != "" and canvas.visible:
 			page(screen, false)
 
 
@@ -75,6 +77,8 @@ func page(next: String, animate := true):
 		# Finish dispatching the current touch before freeing its target.
 		child.hide()
 		child.queue_free()
+	if next != "history":
+		history = null
 	if next != "collection":
 		collection = null
 	if next != "tickets" and screen == "tickets":
@@ -255,6 +259,9 @@ func _process(_delta):
 	if update.is_empty():
 		return
 	live = JSON.parse_string(update)
+	if history and live.status == "ready" and live.game and history.matches(session.account_id, live.room):
+		page("history", false)
+		return
 	if live.game and not managing:
 		open_table()
 		return
@@ -656,6 +663,9 @@ func show_pulls():
 func lobby():
 	button("Sign out", Rect2(1117,21,132,48), Rect2(246,14,104,44), sign_out, false,17,14)
 	if session.connected:
+		if screen == "history":
+			show_history()
+			return
 		if screen == "tickets":
 			show_wallet()
 			return
@@ -743,6 +753,97 @@ func lobby():
 			back()
 
 
+func open_history():
+	history = History.new(session.account_id, live.room)
+	load_history()
+
+
+func load_history():
+	var visit := history
+	visit.loading = true
+	page("history", false)
+	var data: Dictionary = await session.get_data(visit.path())
+	if history != visit:
+		return
+	var identity: Dictionary = await session.get_data("/api/me")
+	if history != visit:
+		return
+	visit.loading = false
+	if identity.get("accountId") != visit.owner or not visit.matches(session.account_id, live.room):
+		visit.hands.clear()
+		visit.before = 0
+		visit.failed = true
+	else:
+		visit.failed = not visit.append_page(data)
+	page("history", false)
+
+
+func select_hand(offset: int):
+	if history.index + offset == history.hands.size():
+		load_history()
+	else:
+		history.index += offset
+		page("history", false)
+
+
+func return_to_table():
+	page("live", false)
+	open_table()
+
+
+func show_history():
+	feedback = text_line("",635,588,17,14,Palette.DANGER)
+	text_line("Hand history",99,78,30,24)
+	button("Room", Rect2(292,555,218,52), Rect2(22,518,152,48), page.bind("live", false))
+	var acting: bool = live.game.actorAccountId == session.account_id and live.room.control.isController
+	button("Your turn" if acting else "Back to table", Rect2(526,555,218,52), Rect2(186,518,152,48),
+		return_to_table, true)
+	if history.loading:
+		text_line("Loading completed hands…",285,255,21,16,Palette.MUTED)
+		return
+	if history.failed or history.hands.is_empty():
+		text_line("History unavailable" if history.failed else "No completed hands yet",241,205,24,19)
+		button("Retry" if history.failed else "Refresh", Rect2(409,310,218,48), Rect2(104,268,152,46), load_history, true)
+		return
+	var hand: Dictionary = history.hands[history.index]
+	text_line("Hand %d   ·   %s UTC" % [hand.handNumber, hand.completedAt.left(16).replace("T"," ")],
+		149,119,19,15,Palette.MUTED)
+	var names := {}
+	var detail: Dictionary = hand.get("presentation", {})
+	for player in detail.get("participants", live.game.participants):
+		names[player.accountId] = player.displayName
+	var paid := {}
+	for payout in hand.payouts:
+		paid[payout.accountId] = int(payout.amount)
+	var invested := {}
+	for entry in hand.contributions:
+		invested[entry.accountId] = int(entry.amount)
+	history_row(-1, "Player", "Net chips", "Stack", Palette.MUTED)
+	for i in hand.finalStacks.size():
+		var stack = hand.finalStacks[i]
+		var id: String = stack.accountId
+		var winner: bool = id in hand.winners
+		var player: String = "You" if id == history.owner else names.get(id, "Player")
+		var net := "%+d" % (paid[id] - invested[id])
+		history_row(i, ("Won · " if winner else "") + player, net, str(int(stack.amount)), Palette.BLUE if winner else Palette.INK)
+	text_line(preload("res://live_table.gd").committed_reward_text(hand, history.owner),424,378,18,14,Palette.BLUE)
+	var newer = button("Newer", Rect2(292,479,142,48), Rect2(22,437,98,46), select_hand.bind(-1), false,17,14)
+	newer.disabled = busy or history.index == 0
+	button("Refresh", Rect2(448,479,142,48), Rect2(131,437,98,46), open_history, false,17,14)
+	var older = button("Older", Rect2(604,479,140,48), Rect2(240,437,98,46), select_hand.bind(1), false,17,14)
+	older.disabled = busy or (history.index + 1 == history.hands.size() and not history.before)
+
+
+func history_row(row: int, player: String, change: String, stack: String, color: Color):
+	var edges := [24,173,260,336] if compact else [296,506,630,740]
+	for i in 3:
+		var cell := text_line([player, change, stack][i], 223+row*31, 182+row*30, 18,14,color)
+		cell.position.x = edges[i]
+		cell.size.x = edges[i+1] - edges[i]
+		cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if i == 0 else HORIZONTAL_ALIGNMENT_RIGHT
+
+
+
 func live_lobby():
 	feedback = text_line(live.message,621,531,17,14,Palette.BLUE)
 	if live.status != "ready":
@@ -780,7 +881,9 @@ func live_room(view: Dictionary):
 	var controller: bool = view.control.isController
 	var subtitle := "Choose an open seat" if waiting else "Game in progress"
 	var editing := screen == "bots" and can_manage_bots(view)
-	if can_manage_bots(view):
+	if live.game and view.sessionId:
+		button("Hand history", Rect2(409,188,218,46), Rect2(104,142,152,44), open_history, false,18,15)
+	elif can_manage_bots(view):
 		button("Done" if editing else "Manage bots", Rect2(409,188,218,46), Rect2(104,142,152,44),
 			page.bind("live" if editing else "bots", false), editing,18,15)
 	else:

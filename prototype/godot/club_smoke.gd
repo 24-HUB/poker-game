@@ -213,7 +213,54 @@ func check_collection():
 	await process_frame
 	check(fixture.paths.size() == before and shows("0 tickets") and shows("No cosmetics") and shows("Alice") and shows("Club default") and not shows("Sky"), "Late A response cannot replace B")
 	check_receipt()
+	check_history(fixture)
 	press("Sign out")
+
+
+func check_history(fixture: FixtureSession):
+	fixture.live_rooms = true
+	var path := "/api/rooms/r/hands?sessionId=s"
+	var players := [{"accountId":"A", "displayName":"Alice"}, {"accountId":"B", "displayName":"Ben"}]
+	var room := {"roomId":"r", "sessionId":"s", "title":"Tea", "phase":"playing", "control":{"isController":true},
+		"members":[], "hostAccountId":"A"}
+	club.live = {"status":"ready", "room":room, "message":"", "game":{"actorAccountId":"B", "participants":players}}
+	club.page("live", false)
+	fixture.replies[path] = {"hands":[], "nextBeforeHandNumber":null}
+	press("Hand history")
+	check(shows("No completed hands"), "Empty session")
+	var amounts := [{"accountId":"A", "amount":20}, {"accountId":"B", "amount":20}]
+	var hand := {"sessionId":"s", "handId":"h", "handNumber":2, "completedAt":"2026-12-22T10:30:00Z",
+		"contributions":amounts, "finalStacks":amounts, "winners":["A"], "mode":"practice",
+		"payouts":[{"accountId":"A", "amount":40}, {"accountId":"B", "amount":0}]}
+	fixture.replies[path] = {"hands":[hand], "nextBeforeHandNumber":2}
+	fixture.replies["/api/me"] = {"accountId":"A"}
+	press("Refresh")
+	check(shows("unavailable") and not shows("Alice"), "Reject account switch")
+	fixture.replies["/api/me"] = {"accountId":"B"}
+	press("Retry")
+	check(shows("Won · Alice") and shows("+20") and shows("-20") and shows("No tickets"), "Practice summary and net")
+	var earlier := path + "&beforeHandNumber=2"
+	fixture.replies[earlier] = {"hands":[hand], "nextBeforeHandNumber":null}
+	press("Older")
+	check(shows("unavailable"), "Reject repeated hand number")
+	var old := hand.duplicate()
+	old.handNumber = 1
+	old.handId = "old"
+	old.sessionId = "elsewhere"
+	fixture.replies[earlier].hands = [old]
+	press("Retry")
+	check(shows("unavailable"), "Reject another session")
+	old.sessionId = "s"
+	press("Retry")
+	check(shows("Hand 1 "), "Retry uses older cursor")
+	press("Newer")
+	check(shows("Hand 2 "), "Return to newer hand")
+	fixture.hold = path
+	press("Refresh")
+	press("Room")
+	fixture.hold = ""
+	fixture.released.emit()
+	check(club.history == null and club.screen == "live", "Dismissed history ignores late response")
 
 
 func check_receipt():

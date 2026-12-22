@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { readFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 import { bannerVersionSchema, pullRequestSchema, pullReceiptSchema } from "../../packages/contracts/dist/index.js";
-import { collectionViewSchema, equipmentUpdateSchema, equipmentViewSchema, walletViewSchema, gameCommandSchema, gameViewSchema, roomCommandSchema } from "../../packages/contracts/dist/index.js";
+import { handHistorySchema, collectionViewSchema, equipmentUpdateSchema, equipmentViewSchema, walletViewSchema, gameCommandSchema, gameViewSchema, roomCommandSchema } from "../../packages/contracts/dist/index.js";
 
 const { chromium, expect } = createRequire(new URL("../../apps/web/package.json", import.meta.url))("@playwright/test");
 const { Server } = createRequire(new URL("../../apps/server/package.json", import.meta.url))("socket.io");
@@ -56,11 +56,22 @@ async function check(mobile) {
     item: banner.items.find(entry => entry.id === id),
     acquiredAt: "2026-01-01T00:00:00Z",
   });
+  const historyReads = [];
   const http = createServer(async (req, res) => {
     const send = data => {
       res.setHeader("Content-Type", "application/json");
       res.end(JSON.stringify({ data, error: null }));
     };
+    if (req.url.startsWith("/api/rooms/test/hands?")) {
+      assert.equal(req.method, "GET");
+      historyReads.push(req.url);
+      if (historyReads.length === 1) return res.writeHead(503).end();
+      const earlier = req.url.endsWith("&beforeHandNumber=2");
+      const hand = earlier ? { ...game.handResult, mode: "practice", rewardReceipts: [] }
+        : { ...game.handResult, handNumber: 2, handId: "second",
+            rewardReceipts: game.handResult.rewardReceipts.map(r => ({ ...r, handId: "second" })) };
+      return send(handHistorySchema.parse({ hands: [hand], nextBeforeHandNumber: earlier ? null : 2 }));
+    }
     if (req.url === "/api/banner") return send(banner);
     if (req.url === "/api/pulls") {
       assert.equal(req.method, "POST");
@@ -400,6 +411,34 @@ async function check(mobile) {
     assert.ok(!(await backs()).equals(equippedBacks), "Next hand must restore the default back");
     await tap(640,35,50,30);
     await wait();
+    const historyPath = "/api/rooms/test/hands?sessionId=session";
+    await tap(518,210,180,164);
+    await expect.poll(() => historyReads.length).toBe(1);
+    await wait();
+    await tap(518,334,180,290); // Retry a failed read.
+    await expect.poll(() => historyReads.length).toBe(2);
+    await wait();
+    const summary = () => page.screenshot({ clip: mobile
+      ? { x: 22, y: 118, width: 316, height: 302 }
+      : { x: 290, y: 148, width: 456, height: 311 } });
+    const latest = await summary();
+    await capture("history");
+    await tap(672,502,285,460);
+    await expect.poll(() => historyReads.length).toBe(3);
+    await wait();
+    assert.ok(!(await summary()).equals(latest), "Older hand should change the summary");
+    await capture("history-older");
+    game.snapshotRevision++;
+    client.emit("game:snapshot", game);
+    await wait();
+    await tap(355,502,70,460);
+    await wait();
+    assert.ok((await summary()).equals(latest), "Newer should restore the latest hand after a live update");
+    assert.deepEqual(historyReads, [historyPath, historyPath, historyPath + "&beforeHandNumber=2"]);
+    await tap(630,580,260,540);
+    await wait();
+    await tap(640,35,50,30);
+    await wait();
     if (!mobile) {
       await tap(510,490);
       await expect.poll(() => poker.at(-1).type).toBe("session:end");
@@ -416,7 +455,7 @@ async function check(mobile) {
     await expect.poll(() => client.connected).toBe(false);
     assert.equal(writes.length, 3);
     assert.deepEqual(errors, []);
-    console.log(viewport.width, "room entry, bot controls, seat and poker retries, legal actions, reconnect, leave and sign-out passed");
+    console.log(viewport.width, "room entry, bot controls, history, seat and poker retries, legal actions, reconnect, leave and sign-out passed");
   } finally {
     if (errors.length) console.error(errors);
     await page.close();

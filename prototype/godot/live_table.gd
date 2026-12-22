@@ -173,11 +173,15 @@ static func reward_text(view: Dictionary, account_id: String) -> String:
 	var result = view.get("handResult")
 	if view.handPhase not in ["result", "paused"] or not result or result.handId != view.handId or result.sessionId != view.sessionId:
 		return ""
-	if result.get("mode", view.get("mode")) == "practice":
+	return committed_reward_text(result, account_id, view.get("mode"))
+
+
+static func committed_reward_text(result: Dictionary, account_id: String, mode = null) -> String:
+	if result.get("mode", mode) == "practice":
 		return "Practice hand · No tickets"
 	# A winner can still earn nothing. Only report a committed grant for this seat.
 	for receipt in result.get("rewardReceipts", []):
-		if receipt.accountId != account_id or receipt.handId != view.handId:
+		if receipt.accountId != account_id or receipt.handId != result.handId:
 			continue
 		match receipt.reason:
 			"NOT_DEALT_IN": return "No tickets · Not dealt in"
