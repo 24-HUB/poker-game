@@ -5,9 +5,11 @@ signal action_requested(kind: String, total: int)
 
 const RANKS := "23456789TJQKA"
 const Face = preload("res://ui/playing_card.gd")
+const CATALOGUE := "res://cosmetics/catalogue.gd"
 const SUITS_BY_ID := [Face.Suit.CLUBS, Face.Suit.DIAMONDS, Face.Suit.HEARTS, Face.Suit.SPADES]
 # Place the recipient at the bottom, then distribute opponents clockwise.
 const POSITIONS := {2:[5,1], 3:[5,1,2], 4:[5,0,1,3], 5:[5,0,1,2,3], 6:[5,0,1,2,3,4]}
+var textures := {}
 var game := {}
 var recipient := ""
 var message := ""
@@ -18,6 +20,8 @@ var pending := false
 
 
 func _ready():
+	if ResourceLoader.exists(CATALOGUE):
+		textures = load(CATALOGUE).TEXTURES
 	show_lobby_link = true
 	for i in 6:
 		$Seats.add_child(Seat.instantiate())
@@ -82,6 +86,16 @@ func choose(index: int, total: int):
 	action_requested.emit(["fold", "check" if legal.canCheck else "call", "raise"][index], total)
 
 
+func cosmetic(equipment: Dictionary, slot: String) -> Texture2D:
+	var item = equipment.get(slot)
+	if not item is Dictionary or item.get("slot") != slot:
+		return null
+	var id = item.get("id")
+	if not id is String or not id.ends_with("-" + slot):
+		return null
+	return textures.get(id)
+
+
 func refresh_table():
 	actor = null
 	for seat in $Seats.get_children():
@@ -115,9 +129,14 @@ func refresh_table():
 		if player.accountId == game.actorAccountId:
 			actor = seat
 			status = "Acting"
+		var concealed: bool = game.handId != null and player.accountId != recipient and not player.folded
 		for reveal in game.revealedCards:
 			if reveal.accountId == player.accountId:
+				concealed = false
 				status = card_label(reveal.cards[0]) + "  " + card_label(reveal.cards[1])
+		# Equipment belongs to this hand, even if the account has since changed it.
+		var equipment: Dictionary = player.get("equipment", {})
+		seat.set_cosmetics(cosmetic(equipment, "avatar"), cosmetic(equipment, "cardBack"), concealed)
 		seat.update_state(int(player.stack), status)
 	$Pot.amount = 0
 	for pot in game.pots:

@@ -30,6 +30,48 @@ func accept():
 		root.push_input(event, true)
 
 
+func check_live_cosmetics():
+	var live = preload("res://live_table.tscn").instantiate()
+	root.add_child(live)
+	check(live.textures.size() == 12, "Stage the twelve catalogue textures before import")
+	var avatar := {"id": "star-scout-avatar", "slot": "avatar"}
+	var back := {"id": "comet-mage-cardBack", "slot": "cardBack"}
+	var players := []
+	for i in 6:
+		players.append({"accountId": str(i), "seat": i, "displayName": "Seat", "stack": 500,
+			"connected": true, "folded": false, "allIn": false, "streetContribution": 0,
+			"equipment": {"avatar": avatar, "cardBack": back}})
+	live.recipient = "0"
+	live.game = {"handId": "first", "participants": players, "smallBlindSeat": 1, "bigBlindSeat": 2,
+		"buttonSeat": 0, "actorAccountId": "3", "revealedCards": [], "board": [], "pots": [],
+		"holeCards": [0, 51], "handNumber": 1, "smallBlind": 10, "bigBlind": 20,
+		"handPhase": "preflop", "sessionPhase": "playing"}
+	live.refresh_table()
+	var seats = live.get_node("Seats")
+	var opponent = seats.get_child(0)
+	var hero = seats.get_child(5)
+	check(hero.get_node("Portrait").avatar != null and not hero.hidden_cards, "Local avatar with private faces")
+	check(opponent.hidden_cards and opponent.card_back != null, "Equipped opponent back")
+	check(live.get_node("Cards").get_child(5).rank == "2", "Equipment must preserve private faces")
+	players[1].folded = true
+	live.game.revealedCards = [{"accountId": "2", "cards": [1, 2]}]
+	live.refresh_table()
+	check(not opponent.hidden_cards and not seats.get_child(1).hidden_cards, "Fold and reveal remove backs")
+	live.game.handId = "second"
+	live.game.revealedCards = []
+	players[1].folded = false
+	players[1].erase("equipment")
+	players[0].equipment = {"avatar": null, "cardBack": null}
+	players[2].equipment = {"avatar": back, "cardBack": {"id": "unknown-cardBack", "slot": "cardBack"}}
+	live.layout()
+	check(hero.get_node("Portrait").avatar == null, "Next hand restores default avatar")
+	for i in 2:
+		var seat = seats.get_child(i)
+		check(seat.hidden_cards and seat.card_back == null and seat.get_node("Portrait").avatar == null,
+			"Absent, unknown or mismatched cosmetics fall back on reused seats")
+	live.queue_free()
+
+
 func check_rewards():
 	const Live = preload("res://live_table.gd")
 	var grant := {"handId": "h", "accountId": "A", "reason": "AWARDED",
@@ -55,6 +97,7 @@ func check_rewards():
 
 
 func run():
+	check_live_cosmetics()
 	check_rewards()
 	var table = preload("res://table.tscn").instantiate()
 	root.add_child(table)

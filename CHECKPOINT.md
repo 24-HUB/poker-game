@@ -50,6 +50,31 @@ economy or deployment changes.
   were removed. Physical devices, separate Next.js browser tests and backup
   rehearsals were not run. Next review #52 CI and #51 before manual merge.
 
+## G6.4 Godot table cosmetics — 2026-12-16
+
+Branch `codex/g64-table-cosmetics` from `012e749e`, implementation
+`0b28a2a6`, [PR #51](https://github.com/24-HUB/poker-game/pull/51)
+targeting `dev`. The branch incorporated `origin/dev` through `f31a73d8`
+after PRs #50, #52 and #53 merged. At 04:19 UTC the five-hour window
+had 57% remaining (reset Dec 16 08:00 UTC) and the weekly window 93%
+(reset Dec 23 03:00 UTC).
+
+Run `node prototype/web/stage-cosmetics.mjs` before Godot import.
+[Live poker](prototype/web/README.md#live-poker) uses the hand snapshot
+for portraits and concealed opponent backs. No backend change or deployment.
+
+- Frozen install and `pnpm check` passed, including typecheck, 9 isolated
+  restore checks, 499 workspace tests and production builds. No lint script.
+- Godot 4.5.1 import, UI and lobby checks at both sizes, Web release,
+  preparation, four pull bridge tests and Wrangler dry run passed.
+  Chromium passed desktop auth and desktop and mobile practice and room
+  flows. Artwork comparisons verified reconnect and next-hand defaults.
+- Two disposable NestJS players on a local replica set played through
+  showdown. Resetting both slots mid-hand changed the snapshot on hand two.
+  Test services were removed. Physical phones, separate Next.js Chromium
+  and backup rehearsals were not tested here.
+- Next review PR #51 checks before manual merge.
+
 ## G6.3 Godot cosmetic pulls — 2026-12-16
 
 Implementation `1f44fa8a` merged in [#49](https://github.com/24-HUB/poker-game/pull/49)
