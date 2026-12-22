@@ -793,6 +793,8 @@ func live_room(view: Dictionary):
 	for bot in view.get("bots", []):
 		seats[int(bot.seat)] = bot.displayName
 		bots[int(bot.seat)] = bot.botId
+	if waiting and not bots.is_empty() and live.message.is_empty():
+		feedback.text = "Practice with bots earns no tickets."
 	for i in 6:
 		var col := i % 2
 		var row := floori(i / 2.0)
@@ -828,7 +830,7 @@ func live_room(view: Dictionary):
 	if live.game:
 		button("Back to table", Rect2(526,545,218,52), Rect2(186,455,152,48), open_table, true)
 	elif waiting and controller and view.hostAccountId == session.account_id:
-		var start = button("Start game", Rect2(526,545,218,52), Rect2(186,455,152,48),
+		var start = button("Start game" if bots.is_empty() else "Start practice", Rect2(526,545,218,52), Rect2(186,455,152,48),
 			func(): transport.play("session:start", "", 0), true)
 		start.disabled = busy or seats.size() < 2
 

@@ -24,7 +24,7 @@ async function check(mobile) {
   const poker = [];
   let game;
   function start() {
-    Object.assign(room, { sessionId: "session", phase: "playing", revision: 12 });
+    Object.assign(room, { sessionId: "session", phase: "playing", revision: 13 });
     game = gameViewSchema.parse({
       roomId: room.roomId, authorityBootId: "boot", sessionId: room.sessionId,
       handId: "first", handNumber: 1, gameVersion: 3, snapshotRevision: 8,
@@ -304,30 +304,33 @@ async function check(mobile) {
       // A guest cannot activate bot controls before becoming host.
       await toggleBots();
       await wait();
+      await tap(630,408,250,335);
+      await received(5, "takeSeat");
+      assert.equal(commands[5].seat, 5);
       await tap(630,270,250,216);
-      await wait();
-      assert.equal(commands.length, 5);
+      await received(6, "takeSeat");
     }
+    const addIndex = commands.length;
     room.hostAccountId = accountId;
-    room.revision = 7;
+    room.revision = 9;
     client.emit("room:snapshot", room);
     await wait();
     await toggleBots();
     await wait();
     await tap(630,270,250,216); // Occupied by a human.
     await tap(630,408,250,335);
-    await received(5, "addBot");
-    assert.equal(commands[5].seat, 5);
-    assert.equal(commands[5].controlEpoch, room.control.epoch);
+    await received(addIndex, "addBot");
+    assert.equal(commands[addIndex].seat, 5);
+    assert.equal(commands[addIndex].controlEpoch, room.control.epoch);
     await page.screenshot({ path: fileURLToPath(new URL("./dist/" + viewport.width + "-bots.png", import.meta.url)) });
     await tap(630,408,250,335);
-    await received(6, "removeBot");
-    assert.equal(commands[6].controlEpoch, room.control.epoch);
+    await received(addIndex + 1, "removeBot");
+    assert.equal(commands[addIndex + 1].controlEpoch, room.control.epoch);
     await toggleBots();
     await wait();
     if (mobile) room.hostAccountId = "host";
     room.members.push({ accountId: "other", displayName: "Miu", seat: 2, connected: true });
-    room.revision = 10;
+    room.revision = 12;
     if (mobile) start();
     client.emit("room:snapshot", room);
     await wait();
@@ -402,7 +405,7 @@ async function check(mobile) {
       await expect.poll(() => poker.at(-1).type).toBe("session:end");
       await wait();
     }
-    Object.assign(room, { phase: "waiting", sessionId: null, revision: 13 });
+    Object.assign(room, { phase: "waiting", sessionId: null, revision: 14 });
     client.emit("room:snapshot", room);
     await wait();
     const leave = commands.length;
