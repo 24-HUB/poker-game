@@ -204,7 +204,8 @@ window.openClubRooms = function (accountId) {
         if (!room) return;
         command.roomId = room.roomId;
         if (action !== "claimControl") command.controlEpoch = room.control.epoch;
-        if (action === "takeSeat") command.seat = Number(value);
+        if (action === "takeSeat" || action === "addBot") command.seat = Number(value);
+        if (action === "removeBot") command.botId = value;
       }
       pending = command;
       send(command);

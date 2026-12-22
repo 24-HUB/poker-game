@@ -161,7 +161,12 @@ Create a room and copy its private invite code to share with a friend.
 Choose **New invite** to replace an old code, including after a reload.
 Join with the code, pick an open seat or choose **Use this tab** to take
 control. **Leave room** ends membership. Sign-out closes the connection.
-Bot management and account rewards are outside this preview.
+While waiting, the host can choose **Manage bots** on the controlling tab.
+Select an empty seat to add a bot or **Remove Bot** followed by its number
+to free that seat. Human seats stay locked in this mode. Choose **Done**
+to resume picking your own seat. Bot changes require server confirmation
+and are locked during play. Sessions with any bots are practice games
+and earn no tickets. Remove all bots before starting to play for tickets.
 
 The browser verifies the account on connection and restores membership
 from the server. An interrupted command stays in memory for retry with

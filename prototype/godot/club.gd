@@ -270,7 +270,7 @@ func _process(_delta):
 	if screen in ["create", "join"] and live.status == "ready" and not live.room:
 		feedback.text = live.message
 		return
-	page("live", false)
+	page("bots" if screen == "bots" and live.room and can_manage_bots(live.room) else "live", false)
 
 
 func open_table():
@@ -770,23 +770,46 @@ func live_lobby():
 	button("Back to lobby", Rect2(390,507,256,54), Rect2(64,432,232,50), page.bind("live"))
 
 
+func can_manage_bots(view: Dictionary) -> bool:
+	return view.phase == "waiting" and view.control.isController and view.hostAccountId == session.account_id
+
+
 func live_room(view: Dictionary):
 	text_line(view.title,143,105,31,23)
 	var waiting: bool = view.phase == "waiting"
 	var controller: bool = view.control.isController
 	var subtitle := "Choose an open seat" if waiting else "Game in progress"
-	text_line(subtitle if controller else "Watching from this tab",197,150,18,15,Palette.MUTED)
+	var editing := screen == "bots" and can_manage_bots(view)
+	if can_manage_bots(view):
+		button("Done" if editing else "Manage bots", Rect2(409,188,218,46), Rect2(104,142,152,44),
+			page.bind("live" if editing else "bots", false), editing,18,15)
+	else:
+		text_line(subtitle if controller else "Watching from this tab",197,150,18,15,Palette.MUTED)
 	var seats := {}
-	for player in view.members + view.get("bots", []):
+	var bots := {}
+	for player in view.members:
 		if player.seat != null:
 			seats[int(player.seat)] = player.displayName + ("" if player.get("connected", true) else " (away)")
+	for bot in view.get("bots", []):
+		seats[int(bot.seat)] = bot.displayName
+		bots[int(bot.seat)] = bot.botId
+	if waiting and not bots.is_empty() and live.message.is_empty():
+		feedback.text = "Practice with bots earns no tickets."
 	for i in 6:
 		var col := i % 2
 		var row := floori(i / 2.0)
-		var seat = button(seats.get(i, "Seat " + str(i + 1)), Rect2(292+col*234,245+row*68,218,54),
-			Rect2(22+col*164,194+row*59,152,47), send_room.bind("takeSeat", str(i)), false,18,14)
+		var label: String = seats.get(i, "Seat " + str(i + 1))
+		var action := send_room.bind("takeSeat", str(i))
+		if editing and bots.has(i):
+			label = "Remove " + label
+			action = send_room.bind("removeBot", bots[i])
+		elif editing and not seats.has(i):
+			label = "+ Bot in seat " + str(i + 1)
+			action = send_room.bind("addBot", str(i))
+		var seat = button(label, Rect2(292+col*234,245+row*68,218,54),
+			Rect2(22+col*164,194+row*59,152,47), action, false,18,14)
 		seat.clip_text = true
-		seat.disabled = busy or seats.has(i) or not controller or not waiting
+		seat.disabled = busy or not controller or not waiting or (seats.has(i) and not (editing and bots.has(i)))
 	var center := Rect2(390,468,256,52)
 	var small := Rect2(64,387,232,47)
 	if not controller:
@@ -807,7 +830,7 @@ func live_room(view: Dictionary):
 	if live.game:
 		button("Back to table", Rect2(526,545,218,52), Rect2(186,455,152,48), open_table, true)
 	elif waiting and controller and view.hostAccountId == session.account_id:
-		var start = button("Start game", Rect2(526,545,218,52), Rect2(186,455,152,48),
+		var start = button("Start game" if bots.is_empty() else "Start practice", Rect2(526,545,218,52), Rect2(186,455,152,48),
 			func(): transport.play("session:start", "", 0), true)
 		start.disabled = busy or seats.size() < 2
 

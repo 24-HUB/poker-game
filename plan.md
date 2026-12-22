@@ -520,6 +520,30 @@ Section 19 supplies the detailed M0/M1 implementation plan. Review it before exe
 
 ## 18. Checkpoint and resumption notes
 
+### G6.7 Godot bot seats — 2026-12-22
+
+Branch `codex/g67-godot-bots` from `6b09ab67`, implementation `57ecf804`
+and `52012c20`, [draft PR #54](https://github.com/24-HUB/poker-game/pull/54)
+targeting `dev`. No pending code edits. At 12:37 UTC the five-hour window
+had 80% remaining (reset Dec 22 17:15 UTC) and the weekly window 81%
+(reset Dec 27 06:11 UTC).
+
+[Private rooms](prototype/web/README.md#private-rooms) let the controlling
+host manage bots while waiting. Bot sessions earn no tickets. No server
+or economy change and no deployment.
+
+- Frozen install passed. `pnpm check` passed typecheck and 43 checks
+  before the restore runner rejected a dirty checkout. On the clean
+  commit, separate runs passed all nine restore checks, 499 package
+  tests and production builds. No lint script.
+- Godot 4.5.1 import, headless UI and lobby checks at both sizes,
+  Web export and preparation passed. Chromium room smoke passed at
+  1280×720 and 360×640, including bot commands and reconnect.
+- A local Chromium run with NestJS and a disposable replica set passed
+  bot addition, removal, re-addition and practice start. Physical phones,
+  separate Next.js browser tests and backup rehearsal were not tested.
+- Next review PR #54 CI before manual merge.
+
 ### G6.6 Godot ticket wallet and hand rewards — 2026-12-16
 
 Branch `codex/g66-ticket-rewards` from `ba4beb9a`, implementation
