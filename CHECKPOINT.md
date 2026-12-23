@@ -1,5 +1,28 @@
 # Checkpoint — Remaining phases through production
 
+## G6.14 Godot winning hands — 2026-12-23
+
+Branch `codex/g614-winning-hands` from `5bc60843`, implementation
+`0afe175b`, [draft PR #61](https://github.com/24-HUB/poker-game/pull/61)
+targeting `dev`. No pending code edits. At 13:03 UTC the five-hour window
+had 22% remaining (reset Dec 23 17:10 UTC) and the weekly window 60%
+(reset Dec 27 06:11 UTC).
+
+[Hand history](prototype/web/README.md#hand-history) → Cards → Best five
+shows each showdown winner’s combination, card sources, kickers and
+share by pot. No backend change or deployment.
+
+- Frozen install and `pnpm check` passed, including typechecks, nine
+  restore checks, 499 package tests and production builds. No lint script.
+- Godot 4.5.1 import, Web export, preparation and headless checks passed.
+  The first browser run caught incorrect board labels and a missing
+  mobile action. Fixed numeric comparisons and added a JSON regression.
+  Both Chromium reruns passed. Inspected a split straight flush at
+  1280×720 and three queens with two kickers at 360×640.
+- Used fixtures and removed disposable services. Physical devices,
+  hosted games and separate Next.js browser tests skipped.
+- No local blockers. Next review PR #61 CI before manual merge.
+
 ## G6.13 Godot hand outcomes — 2026-12-23
 
 Branch `codex/g613-hand-outcomes` from `daa25199`, implementation
