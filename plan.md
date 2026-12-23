@@ -520,6 +520,27 @@ Section 19 supplies the detailed M0/M1 implementation plan. Review it before exe
 
 ## 18. Checkpoint and resumption notes
 
+### G6.15 Godot end-of-hand presentation — 2026-12-23
+
+Branch `codex/g615-hand-results` from `504beef3`, implementation
+`06726d73`, [draft PR #62](https://github.com/24-HUB/poker-game/pull/62)
+targeting `dev`. No pending code edits. At 13:19 UTC the five-hour window
+had 10% remaining (reset Dec 23 17:10 UTC) and the weekly window 58%
+(reset Dec 27 06:11 UTC).
+
+[Live poker](prototype/web/README.md#live-poker) highlights winning seats
+and shows the outcome, personal net chips and ticket receipt after the
+server commits the hand. No backend change or deployment.
+
+- Frozen install and `pnpm check` passed, including typechecks, nine
+  restore checks, 499 package tests and production builds. No lint script.
+- Godot 4.5.1 import, Web export, preparation and headless tests passed.
+  Chromium passed at 1280×720 and 360×640 with local fixtures, including
+  countdown stability and clearing the panel on the next hand.
+- Removed disposable services. Physical devices, hosted games and
+  separate Next.js browser tests skipped for this Godot change.
+- No local blockers. Next review PR #62 CI before manual merge.
+
 ### G6.14 Godot winning hands — 2026-12-23
 
 Branch `codex/g614-winning-hands` from `5bc60843`, implementation
