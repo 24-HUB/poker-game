@@ -300,6 +300,7 @@ func check_cards(hand: Dictionary, players: Array):
 	check(shows("Pair of kings"), "Redraw keeps shown hands")
 	press("Summary")
 	check(shows("Net chips"), "Cards return to summary")
+	check_winning_hands(example)
 	seats[1].folded = true
 	check(club.history.outcome(example).is_empty(), "Never show cards for a folded seat")
 	example.presentation.outcomeReason = "fold"
@@ -313,6 +314,60 @@ func check_cards(hand: Dictionary, players: Array):
 	example.presentation.board = [52, 0, 1]
 	check(club.history.outcome(example).is_empty(), "Reject invalid cards")
 	club.history.hands[0] = hand
+
+
+func check_winning_hands(example: Dictionary):
+	var hand := example.duplicate(true)
+	var detail: Dictionary = hand.presentation
+	detail.board = [0,14,28,42,6]
+	hand.revealedCards = [{"accountId":"A", "cards":[11,24]}, {"accountId":"B", "cards":[37,50]}]
+	var ranking := {"accountId":"A", "handName":"Pair of kings", "bestFive":[11,24,6,42,28],
+		"combinationCards":[11,24], "kickers":[8,5,4]}
+	var other := ranking.duplicate(true)
+	other.merge({"accountId":"B", "bestFive":[37,50,6,42,28], "combinationCards":[37,50]}, true)
+	detail.rankings = [ranking,other]
+	hand.winners = ["A","B"]
+	hand.payouts = [{"accountId":"A","amount":20},{"accountId":"B","amount":20}]
+	detail.pots = [{"winners":["A","B"],"amount":40,"eligibleAccountIds":["A","B"],"payouts":hand.payouts}]
+	detail.uncalledReturns = []
+	# Web responses use JSON numbers, including for card IDs.
+	club.history.hands[0] = JSON.parse_string(JSON.stringify(hand))
+	club.page("history", false)
+	press("Cards")
+	press("Best five")
+	check(shows("Alice") and shows("Split") and shows("20 chips") and shows("8, 5, 4"), "Tie shows share and kickers")
+	var faces := 0
+	var marked := 0
+	var board_labels := 0
+	for node in club.content.get_children():
+		if node is Label and node.text == "Board":
+			board_labels += 1
+		if node.get_script() == preload("res://ui/playing_card.gd"):
+			faces += 1
+			if node.winning:
+				marked += 1
+	check(faces == 5 and marked == 2 and board_labels == 3, "Highlight the pair among five cards")
+	press("Next")
+	club.page("history", false)
+	check(shows("You") and shows("2 of 2"), "Redraw retains the other tied player")
+	press("Previous")
+	press("Cards")
+	press("Summary")
+	var side := hand.duplicate(true)
+	side.payouts = [{"accountId":"A","amount":20},{"accountId":"B","amount":40},{"accountId":"C","amount":0}]
+	side.finalStacks = side.payouts
+	side.presentation.participants.append({"accountId":"C","displayName":"Cam","folded":true})
+	side.presentation.pots.append({"winners":["B"],"amount":20,"eligibleAccountIds":["B"],
+		"payouts":[{"accountId":"B","amount":20}]})
+	var pages: Array = club.history.winning_hands(side)
+	check(pages.size() == 3 and pages[2].pot == 1 and not pages[2].split and pages[2].amount == 20,
+		"Side pot has its own winner page and no false tie")
+	ranking.bestFive[0] = 37
+	check(club.history.winning_hands(hand).is_empty(), "Reject another player's hole card")
+	ranking.bestFive[0] = 11
+	ranking.kickers = [7,5,4]
+	check(club.history.winning_hands(hand).is_empty(), "Reject inconsistent kicker ranks")
+	club.history.hands[0] = example
 
 
 func check_pots(hand: Dictionary, players: Array):

@@ -239,6 +239,14 @@ At showdown, the results list each revealed pair of cards and its hand
 name. Folded cards stay hidden. A preflop fold shows **No board**.
 **Cards** requires a consistent public result from the server.
 
+At showdown choose **Best five** from **Cards**. Each page shows one
+winner’s share of one pot. Use **Next** and **Previous** for tied winners
+and side pots. The outlined cards form the combination. The remaining
+cards are kickers, compared from highest to lowest when combinations
+tie. **Board** marks shared cards and **Hole** marks the player’s public
+cards. A board-only hand uses no hole cards. The view requires a saved
+selection that matches the public cards and reconciled payouts.
+
 Choose **Pots** to see who could win the main pot and how many chips
 each player received. **Next pot** and **Previous** move between pots.
 The main pot screen lists any uncalled chips separately from winnings.

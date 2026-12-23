@@ -8,6 +8,7 @@ var hands := []
 var index := 0
 var pot_index := -1
 var showing_cards := false
+var winner_index := -1
 var before := 0
 var loading := false
 var failed := false
@@ -171,3 +172,54 @@ func outcome(hand: Dictionary) -> Dictionary:
 		if rows[id].cards.is_empty():
 			rows[id].cards = "—"
 	return {"title":"Showdown" if showdown else "Won by fold", "board":community, "rows":rows}
+
+
+# Match the saved selection against the board and this player's public reveal.
+# Never rank the hand again or infer a tie from the number of hand winners.
+func valid_selection(ranking: Dictionary, available: Array) -> bool:
+	var best = ranking.get("bestFive")
+	var made = ranking.get("combinationCards")
+	if not best is Array or best.size() != 5 or not made is Array or made.is_empty():
+		return false
+	if card_labels(best, {}).is_empty() or card_labels(made, {}).is_empty():
+		return false
+	var kickers := []
+	for code in best:
+		if code not in available:
+			return false
+		if code not in made:
+			kickers.append(int(code) % 13 + 2)
+	var saved = ranking.get("kickers")
+	if not saved is Array or saved.size() != kickers.size() or made.size() + kickers.size() != 5:
+		return false
+	for i in kickers.size():
+		if saved[i] != kickers[i]:
+			return false
+	return true
+
+
+func winning_hands(hand: Dictionary) -> Array:
+	if outcome(hand).is_empty() or hand.presentation.outcomeReason != "showdown" or not has_pots(hand):
+		return []
+	var detail: Dictionary = hand.presentation
+	var available := {}
+	for reveal in hand.revealedCards:
+		available[reveal.accountId] = detail.board + reveal.cards
+	var ranks := {}
+	for ranking in detail.rankings:
+		if valid_selection(ranking, available[ranking.accountId]):
+			ranks[ranking.accountId] = ranking
+	var pages := []
+	for i in detail.pots.size():
+		var pot: Dictionary = detail.pots[i]
+		var winners = pot.get("winners")
+		if not winners is Array or winners.is_empty() or winners.size() != pot.payouts.size():
+			return []
+		var paid := {}
+		for award in pot.payouts:
+			var id: String = award.accountId
+			if paid.has(id) or id not in winners or id not in hand.winners or not ranks.has(id):
+				return []
+			paid[id] = true
+			pages.append({"ranking":ranks[id], "pot":i, "split":winners.size() > 1, "amount":award.amount})
+	return pages
