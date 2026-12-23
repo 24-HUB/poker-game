@@ -837,9 +837,39 @@ func return_to_table():
 	open_table()
 
 
+func select_pot(index: int):
+	history.pot_index = index
+	page("history", false)
+
+
+func show_pot(hand: Dictionary, names: Dictionary):
+	var index: int = history.pot_index
+	var pots: Array = hand.presentation.pots
+	var pot: Dictionary = pots[index]
+	var title := "Main pot" if index == 0 else "Side pot %d" % index
+	text_line("Hand %d   ·   %s   ·   %d chips" % [hand.handNumber, title, pot.amount],149,119,19,15,Palette.MUTED)
+	var awards := {}
+	for award in pot.payouts:
+		awards[award.accountId] = awards.get(award.accountId, 0) + int(award.amount)
+	history_row(-1, "Player", "Eligible", "Paid", Palette.MUTED)
+	for i in hand.finalStacks.size():
+		var id: String = hand.finalStacks[i].accountId
+		var eligible: bool = id in pot.eligibleAccountIds
+		var paid: int = awards.get(id, 0)
+		history_row(i, names.get(id, "Player"), "Yes" if eligible else "No", str(paid), Palette.BLUE if paid else Palette.INK)
+	if index == 0 and not hand.presentation.uncalledReturns.is_empty():
+		var refund: Dictionary = hand.presentation.uncalledReturns[0]
+		text_line("Uncalled · %d returned to %s" % [refund.amount, names.get(refund.accountId, "Player")],424,378,18,14,Palette.BLUE)
+	var prev = button("Previous", Rect2(292,479,142,48), Rect2(22,437,98,46), select_pot.bind(index-1), false,17,14)
+	prev.disabled = busy or index == 0
+	button("Summary", Rect2(448,479,142,48), Rect2(131,437,98,46), select_pot.bind(-1), true,17,14)
+	var more = button("Next pot", Rect2(604,479,140,48), Rect2(240,437,98,46), select_pot.bind(index+1), false,17,14)
+	more.disabled = busy or index+1 >= pots.size()
+
+
 func show_history():
 	feedback = text_line("",635,588,17,14,Palette.DANGER)
-	text_line("Hand history",99,78,30,24)
+	text_line("Pot details" if history.pot_index >= 0 else "Hand history",99,78,30,24)
 	button("Room", Rect2(292,555,218,52), Rect2(22,518,152,48), page.bind("live", false))
 	if live.get("results"):
 		button("Standings", Rect2(526,555,218,52), Rect2(186,518,152,48), page.bind("results", false), true)
@@ -855,13 +885,17 @@ func show_history():
 		button("Retry" if history.failed else "Refresh", Rect2(409,310,218,48), Rect2(104,268,152,46), load_history, true)
 		return
 	var hand: Dictionary = history.hands[history.index]
-	text_line("Hand %d   ·   %s UTC" % [hand.handNumber, hand.completedAt.left(16).replace("T"," ")],
-		149,119,19,15,Palette.MUTED)
 	var names := {}
 	var detail: Dictionary = hand.get("presentation", {})
 	var source: Dictionary = live.game if live.game else live.results
 	for player in detail.get("participants", source.participants):
 		names[player.accountId] = player.displayName
+	names[history.owner] = "You"
+	if history.pot_index >= 0:
+		show_pot(hand, names)
+		return
+	text_line("Hand %d   ·   %s UTC" % [hand.handNumber, hand.completedAt.left(16).replace("T"," ")],
+		149,119,19,15,Palette.MUTED)
 	var paid := {}
 	for payout in hand.payouts:
 		paid[payout.accountId] = int(payout.amount)
@@ -873,14 +907,16 @@ func show_history():
 		var stack = hand.finalStacks[i]
 		var id: String = stack.accountId
 		var winner: bool = id in hand.winners
-		var player: String = "You" if id == history.owner else names.get(id, "Player")
+		var player: String = names.get(id, "Player")
 		var net := "%+d" % (paid[id] - invested[id])
 		history_row(i, ("Won · " if winner else "") + player, net, str(int(stack.amount)), Palette.BLUE if winner else Palette.INK)
 	text_line(preload("res://live_table.gd").committed_reward_text(hand, history.owner),424,378,18,14,Palette.BLUE)
-	var newer = button("Newer", Rect2(292,479,142,48), Rect2(22,437,98,46), select_hand.bind(-1), false,17,14)
+	var newer = button("Newer", Rect2(292,479,106,48), Rect2(22,437,74,46), select_hand.bind(-1), false,17,14)
 	newer.disabled = busy or history.index == 0
-	button("Refresh", Rect2(448,479,142,48), Rect2(131,437,98,46), open_history, false,17,14)
-	var older = button("Older", Rect2(604,479,140,48), Rect2(240,437,98,46), select_hand.bind(1), false,17,14)
+	var pots = button("Pots", Rect2(408,479,106,48), Rect2(103,437,74,46), select_pot.bind(0), false,17,14)
+	pots.disabled = busy or not history.has_pots(hand)
+	button("Refresh", Rect2(524,479,106,48), Rect2(184,437,74,46), open_history, false,17,14)
+	var older = button("Older", Rect2(640,479,106,48), Rect2(265,437,74,46), select_hand.bind(1), false,17,14)
 	older.disabled = busy or (history.index + 1 == history.hands.size() and not history.before)
 
 
