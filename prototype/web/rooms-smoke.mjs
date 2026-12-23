@@ -73,19 +73,15 @@ async function check(mobile) {
       if (!earlier) {
         const winner = hand.winners[0];
         hand.presentation = {
-          version: 1, outcomeReason: "fold", board: game.board, rankings: [], uncalledReturns: [],
+          version: 1, outcomeReason: "showdown", board: [0, 18, 36, 42, 27], rankings: [], uncalledReturns: [],
           participants: game.participants.map(({ accountId, displayName, seat }) =>
-            ({ accountId, displayName, seat, folded: accountId !== winner })),
-          pots: [{ amount: 40, eligibleAccountIds: [winner], winners: [winner],
+            ({ accountId, displayName, seat, folded: false })),
+          pots: [{ amount: 40, eligibleAccountIds: [accountId, "other"], winners: [winner],
             payouts: [{ accountId: winner, amount: 40 }] }],
         };
+        const detail = hand.presentation;
+        hand.revealedCards = [{ accountId, cards: [51, 38] }, { accountId: "other", cards: [10, 23] }];
         if (mobile) {
-          const detail = hand.presentation;
-          detail.outcomeReason = "showdown";
-          detail.board = [0, 18, 36, 42, 27];
-          detail.pots[0].eligibleAccountIds = [accountId, winner];
-          for (const player of detail.participants) player.folded = false;
-          hand.revealedCards = [{ accountId, cards: [51, 38] }, { accountId: winner, cards: [10, 23] }];
           detail.rankings = [
             { accountId, handName: "Pair of aces", rank: { category: 1, tiebreak: [14, 12, 7, 5] },
               bestFive: [51, 38, 36, 18, 42], combinationCards: [51, 38], kickers: [12, 7, 5], playsBoard: false },
@@ -99,6 +95,18 @@ async function check(mobile) {
             hand.payouts = [...hand.payouts, { accountId: id, amount: 0 }];
             hand.finalStacks = [...hand.finalStacks, { accountId: id, amount: 1000 }];
           }
+        } else {
+          detail.board = [8, 9, 10, 11, 12];
+          hand.revealedCards[1].cards = [21, 22];
+          hand.winners = [accountId, "other"];
+          hand.payouts = hand.winners.map(accountId => ({ accountId, amount: 20 }));
+          hand.finalStacks = hand.winners.map(accountId => ({ accountId, amount: 1000 }));
+          detail.pots[0].winners = hand.winners;
+          detail.pots[0].payouts = hand.payouts;
+          detail.rankings = hand.winners.map(accountId => ({
+            accountId, handName: "Straight flush, ace high", rank: { category: 8, tiebreak: [14] },
+            bestFive: detail.board, combinationCards: detail.board, kickers: [], playsBoard: true,
+          }));
         }
       }
       return send(handHistorySchema.parse({ hands: [hand], nextBeforeHandNumber: earlier ? null : 2 }));
@@ -499,7 +507,24 @@ async function check(mobile) {
     await tap(690,120,301,95);
     await wait();
     assert.ok(!(await summary()).equals(latest), "Cards opens the public outcome");
+    const cards = await summary();
     await capture("cards");
+    await tap(690,120,301,95);
+    await wait();
+    const best = await summary();
+    assert.ok(!best.equals(cards), "Open winning five");
+    await capture("best-five");
+    if (!mobile) {
+      await tap(670,503,288,460);
+      await wait();
+      assert.ok(!(await summary()).equals(best), "View the other split winner");
+      await tap(360,503,70,460);
+      await wait();
+      assert.ok((await summary()).equals(best), "Return to the first winner");
+    }
+    await tap(518,503,180,460);
+    await wait();
+    assert.ok((await summary()).equals(cards), "Return to showdown cards");
     await tap(518,503,180,460);
     await wait();
     assert.ok((await summary()).equals(latest), "Cards returns to the selected hand");

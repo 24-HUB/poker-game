@@ -872,7 +872,62 @@ func toggle_cards():
 	page("history", false)
 
 
+func select_winner(index: int):
+	history.winner_index = index
+	page("history", false)
+
+
+func show_winner(hand: Dictionary, names: Dictionary, pages: Array):
+	const Live = preload("res://live_table.gd")
+	var index: int = history.winner_index
+	var entry: Dictionary = pages[index]
+	var ranking: Dictionary = entry.ranking
+	var pot := "Main pot" if entry.pot == 0 else "Side pot %d" % entry.pot
+	text_line("Best five",99,78,30,24)
+	text_line("Hand %d   ·   %s   ·   %d of %d" % [hand.handNumber, pot, index+1, pages.size()],145,118,18,14,Palette.MUTED)
+	var player: String = names[ranking.accountId]
+	var limit := 14 if compact else 22
+	if player.length() > limit:
+		player = player.left(limit-1) + "…"
+	text_line("%s   ·   %s%d chips" % [player, "Split · " if entry.split else "", entry.amount],
+		179,154,21,16,Palette.BLUE)
+	text_line(ranking.handName,217,190,24,18)
+	var kickers := PackedStringArray()
+	var plays_board := true
+	for i in 5:
+		var value = ranking.bestFive[i]
+		var made: bool = value in ranking.combinationCards
+		var board: bool = value in hand.presentation.board
+		var code := int(value)
+		plays_board = plays_board and board
+		if not made:
+			kickers.append(Live.RANKS[code % 13])
+		var face = Card.instantiate()
+		content.add_child(face)
+		face.set_face(Live.RANKS[code % 13], Live.SUITS_BY_ID[floori(code / 13.0)], made)
+		face.scale = Vector2.ONE * (0.56 if compact else 0.78)
+		face.position = Vector2(180 + (i-2)*64,282) if compact else Vector2(518 + (i-2)*90,323)
+		var source := text_line("Board" if board else "Hole",382,326,15,13,Palette.MUTED)
+		source.position.x = face.position.x - 30
+		source.size.x = 60
+	var note := "Plays the board · No hole cards used" if plays_board else "All five cards form the hand"
+	if not kickers.is_empty():
+		note = ("Board kickers · " if plays_board else "Kickers break ties · ") + ", ".join(kickers)
+	text_line(note,423,373,18,14,Palette.BLUE)
+	var prev = button("Previous", Rect2(292,479,142,48), Rect2(22,437,98,46), select_winner.bind(index-1), false,17,14)
+	prev.disabled = busy or index == 0
+	button("Cards", Rect2(448,479,142,48), Rect2(131,437,98,46), select_winner.bind(-1), true,17,14)
+	var more = button("Next", Rect2(604,479,140,48), Rect2(240,437,98,46), select_winner.bind(index+1), false,17,14)
+	more.disabled = busy or index+1 >= pages.size()
+
+
 func show_outcome(hand: Dictionary, names: Dictionary, outcome: Dictionary):
+	var pages := history.winning_hands(hand)
+	if history.winner_index >= 0:
+		show_winner(hand, names, pages)
+		return
+	if not pages.is_empty():
+		button("Best five", Rect2(638,98,106,46), Rect2(265,74,74,42), select_winner.bind(0), true,17,14)
 	text_line(outcome.title,99,78,30,24)
 	text_line("Hand %d   ·   %s" % [hand.handNumber, outcome.board],149,119,19,15,Palette.MUTED)
 	history_row(-1, "Player", "Cards", "Result", Palette.MUTED, true)
