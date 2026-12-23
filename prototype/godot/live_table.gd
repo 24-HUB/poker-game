@@ -158,7 +158,7 @@ func refresh_table():
 	queue_redraw()
 
 
-func card_label(code: int) -> String:
+static func card_label(code: int) -> String:
 	return RANKS[code % 13] + "cdhs"[floori(code / 13.0)]
 
 

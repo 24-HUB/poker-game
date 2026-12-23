@@ -867,9 +867,28 @@ func show_pot(hand: Dictionary, names: Dictionary):
 	more.disabled = busy or index+1 >= pots.size()
 
 
+func toggle_cards():
+	history.showing_cards = not history.showing_cards
+	page("history", false)
+
+
+func show_outcome(hand: Dictionary, names: Dictionary, outcome: Dictionary):
+	text_line(outcome.title,99,78,30,24)
+	text_line("Hand %d   ·   %s" % [hand.handNumber, outcome.board],149,119,19,15,Palette.MUTED)
+	history_row(-1, "Player", "Cards", "Result", Palette.MUTED, true)
+	for i in hand.finalStacks.size():
+		var id: String = hand.finalStacks[i].accountId
+		var row: Dictionary = outcome.rows[id]
+		var winner: bool = id in hand.winners
+		var title: String = ("Won · " if winner and hand.presentation.outcomeReason == "showdown" else "") + names.get(id, "Player")
+		history_row(i, title, row.cards, row.result, Palette.BLUE if winner else Palette.INK, true)
+	button("Summary", Rect2(409,479,218,48), Rect2(104,437,152,46), toggle_cards, true)
+
+
 func show_history():
 	feedback = text_line("",635,588,17,14,Palette.DANGER)
-	text_line("Pot details" if history.pot_index >= 0 else "Hand history",99,78,30,24)
+	if not history.showing_cards:
+		text_line("Pot details" if history.pot_index >= 0 else "Hand history",99,78,30,24)
 	button("Room", Rect2(292,555,218,52), Rect2(22,518,152,48), page.bind("live", false))
 	if live.get("results"):
 		button("Standings", Rect2(526,555,218,52), Rect2(186,518,152,48), page.bind("results", false), true)
@@ -894,6 +913,12 @@ func show_history():
 	if history.pot_index >= 0:
 		show_pot(hand, names)
 		return
+	var outcome: Dictionary = history.outcome(hand)
+	if history.showing_cards:
+		show_outcome(hand, names, outcome)
+		return
+	var cards = button("Cards", Rect2(638,98,106,46), Rect2(265,74,74,42), toggle_cards, false,17,14)
+	cards.disabled = busy or outcome.is_empty()
 	text_line("Hand %d   ·   %s UTC" % [hand.handNumber, hand.completedAt.left(16).replace("T"," ")],
 		149,119,19,15,Palette.MUTED)
 	var paid := {}
@@ -920,12 +945,21 @@ func show_history():
 	older.disabled = busy or (history.index + 1 == history.hands.size() and not history.before)
 
 
-func history_row(row: int, player: String, change: String, stack: String, color: Color):
+func history_row(row: int, player: String, change: String, stack: String, color: Color, cards := false):
 	var edges := [24,173,260,336] if compact else [296,506,630,740]
+	if cards:
+		edges = [24,116,172,336] if compact else [296,448,522,740]
 	for i in 3:
 		var cell := text_line([player, change, stack][i], 223+row*31, 182+row*30, 18,14,color)
+		if cards and row >= 0:
+			cell.position.y = (180 if compact else 222) + row * (41 if compact else 42)
+			cell.size.y = 41
+			if i == 2:
+				cell.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+				cell.add_theme_font_size_override("font_size", 13 if compact else 16)
+				cell.add_theme_constant_override("line_spacing", 0)
 		cell.position.x = edges[i]
-		cell.size.x = edges[i+1] - edges[i]
+		cell.size.x = edges[i+1] - edges[i] - (10 if cards and i == 1 else 0)
 		cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT if i == 0 else HORIZONTAL_ALIGNMENT_RIGHT
 
 

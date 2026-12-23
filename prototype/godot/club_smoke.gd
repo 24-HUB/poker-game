@@ -239,6 +239,7 @@ func check_history(fixture: FixtureSession):
 	fixture.replies["/api/me"] = {"accountId":"B"}
 	press("Retry")
 	check(shows("Won · Alice") and shows("+20") and shows("-20") and shows("No tickets"), "Practice summary and net")
+	check_cards(hand, players)
 	check_pots(hand, players)
 	var earlier := path + "&beforeHandNumber=2"
 	fixture.replies[earlier] = {"hands":[hand], "nextBeforeHandNumber":null}
@@ -279,6 +280,39 @@ func check_history(fixture: FixtureSession):
 	press("Standings")
 	press("Room")
 	check(club.screen == "live" and club.history == null, "Return to waiting room")
+
+
+func check_cards(hand: Dictionary, players: Array):
+	check(club.history.outcome(hand).is_empty(), "Legacy summary has no public cards")
+	var example := hand.duplicate(true)
+	var seats := players.duplicate(true)
+	for player in seats:
+		player.folded = false
+	example.presentation = {"version":1, "outcomeReason":"showdown", "participants":seats,
+		"board":[0,14,28,42,6], "rankings":[{"accountId":"A", "handName":"Straight, six high"},
+			{"accountId":"B", "handName":"Pair of kings"}]}
+	example.revealedCards = [{"accountId":"A", "cards":[4,7]}, {"accountId":"B", "cards":[11,24]}]
+	club.history.hands[0] = example
+	club.page("history", false)
+	press("Cards")
+	check(shows("Showdown") and shows("2c  3d  4h  5s  8c") and shows("Kc  Kd") and shows("Straight, six high"), "Public showdown")
+	club.page("history", false)
+	check(shows("Pair of kings"), "Redraw keeps shown hands")
+	press("Summary")
+	check(shows("Net chips"), "Cards return to summary")
+	seats[1].folded = true
+	check(club.history.outcome(example).is_empty(), "Never show cards for a folded seat")
+	example.presentation.outcomeReason = "fold"
+	example.presentation.rankings = []
+	example.presentation.board = []
+	example.revealedCards = []
+	club.page("history", false)
+	press("Cards")
+	check(shows("Won by fold") and shows("No board") and shows("Folded") and not shows("Kc"), "Preflop fold")
+	press("Summary")
+	example.presentation.board = [52, 0, 1]
+	check(club.history.outcome(example).is_empty(), "Reject invalid cards")
+	club.history.hands[0] = hand
 
 
 func check_pots(hand: Dictionary, players: Array):

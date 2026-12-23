@@ -79,6 +79,27 @@ async function check(mobile) {
           pots: [{ amount: 40, eligibleAccountIds: [winner], winners: [winner],
             payouts: [{ accountId: winner, amount: 40 }] }],
         };
+        if (mobile) {
+          const detail = hand.presentation;
+          detail.outcomeReason = "showdown";
+          detail.board = [0, 18, 36, 42, 27];
+          detail.pots[0].eligibleAccountIds = [accountId, winner];
+          for (const player of detail.participants) player.folded = false;
+          hand.revealedCards = [{ accountId, cards: [51, 38] }, { accountId: winner, cards: [10, 23] }];
+          detail.rankings = [
+            { accountId, handName: "Pair of aces", rank: { category: 1, tiebreak: [14, 12, 7, 5] },
+              bestFive: [51, 38, 36, 18, 42], combinationCards: [51, 38], kickers: [12, 7, 5], playsBoard: false },
+            { accountId: winner, handName: "Three of a kind, queens", rank: { category: 3, tiebreak: [12, 7, 5] },
+              bestFive: [10, 23, 36, 18, 42], combinationCards: [10, 23, 36], kickers: [7, 5], playsBoard: false },
+          ];
+          for (const seat of [1, 3, 4, 5]) {
+            const id = "folded-" + seat;
+            detail.participants.push({ accountId: id, displayName: "Player " + (seat + 1), seat, folded: true });
+            hand.contributions = [...hand.contributions, { accountId: id, amount: 0 }];
+            hand.payouts = [...hand.payouts, { accountId: id, amount: 0 }];
+            hand.finalStacks = [...hand.finalStacks, { accountId: id, amount: 1000 }];
+          }
+        }
       }
       return send(handHistorySchema.parse({ hands: [hand], nextBeforeHandNumber: earlier ? null : 2 }));
     }
@@ -475,6 +496,13 @@ async function check(mobile) {
       : { x: 290, y: 148, width: 456, height: 311 } });
     const latest = await summary();
     await capture("history");
+    await tap(690,120,301,95);
+    await wait();
+    assert.ok(!(await summary()).equals(latest), "Cards opens the public outcome");
+    await capture("cards");
+    await tap(518,503,180,460);
+    await wait();
+    assert.ok((await summary()).equals(latest), "Cards returns to the selected hand");
     await tap(460,503,140,460);
     await wait();
     const breakdown = await summary();
