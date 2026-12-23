@@ -186,6 +186,13 @@ Fold, Check, Call or Bet/Raise controls. The amount is the total for
 the street. The server supplies legal limits, the action deadline, pot
 amounts, stacks and your private cards.
 
+When several raise totals are legal, **Min**, **½ pot**, **Pot** and
+**Max** fill in the amount. A pot raise adds the call to the combined
+pots before sizing the raise above the current bet. The client rounds
+down to a legal step and respects the server’s limits. Review the total
+or edit it, then choose **Bet** or **Raise to** to submit. Selecting a
+size alone never sends an action.
+
 The turn clock keeps counting while you visit the room or hand history.
 At zero the client locks the controls and waits for the server. It never
 folds locally. Once a result is confirmed, the table shows the server’s

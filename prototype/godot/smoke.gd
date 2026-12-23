@@ -75,12 +75,13 @@ func check_live_cosmetics():
 
 func check_live_clocks(live):
 	var control := {"epoch":1, "isController":true}
-	live.game.merge({"gameVersion":1, "handResult":null, "control":control, "actorAccountId":"0",
+	live.game.merge({"currentBet":0, "gameVersion":1, "handResult":null, "control":control, "actorAccountId":"0",
 		"legalActions":{"raise":null, "callAmount":0, "canFold":true, "canCheck":true}}, true)
 	var state := {"room":{"control":control}, "game":live.game, "message":"", "status":"ready",
 		"turn_at":Time.get_ticks_msec()+3000, "transition_at":-1}
 	live.present(state, "0")
 	check(not live.dock.locked and live.actor.seconds_left > 0, "Active turn")
+	check_presets(live, state)
 	state.turn_at = 0
 	live.present(state, "0")
 	check(live.dock.locked and live.actor.seconds_left == 0, "Returning after expiry keeps controls locked")
@@ -103,6 +104,35 @@ func check_live_clocks(live):
 	live.game.presencePaused = false
 	live.game.handPhase = "paused"
 	check(live.phase_text(live.game, -1) == "RESULT PAUSED", "Paused settlement")
+
+
+func check_presets(live, state: Dictionary):
+	var dock = live.dock
+	var stepper = dock.get_node("Stepper")
+	var actions := []
+	live.action_requested.connect(func(kind, total): actions.append([kind, total]))
+	var legal: Dictionary = state.game.legalActions
+	check(not dock.presets[0].visible, "No sizing without a legal raise")
+	state.game.currentBet = 20
+	state.game.pots = [{"amount":51}, {"amount":10}]
+	legal.raise = {"minRaiseTo":40, "maxRaiseTo":200, "shortAllInOnly":false, "amountStep":10}
+	live.present(state, "0")
+	check(dock.buttons[2].text == "Raise to 40", "Checking a blind still allows a raise")
+	legal.callAmount = 20
+	legal.canCheck = false
+	live.present(state, "0")
+	for i in 4:
+		dock.presets[i].pressed.emit()
+		check(stepper.value == [40,60,100,200][i], "Legal stepped total for preset %d" % i)
+	check(actions.is_empty(), "Selecting a size must not submit")
+	dock.set_locked(true, true)
+	dock.presets[0].pressed.emit()
+	check(stepper.value == 200 and dock.presets[0].disabled, "Pending input is locked")
+	legal.raise.shortAllInOnly = true
+	legal.raise.maxRaiseTo = 30
+	live.present(state, "0")
+	check(not dock.presets[1].visible and stepper.value == 30, "Short all-in has one legal total")
+	legal.raise = null
 
 
 func check_rewards():

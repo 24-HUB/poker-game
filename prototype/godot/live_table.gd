@@ -30,6 +30,7 @@ func _ready():
 	for i in 7:
 		$Cards.add_child(Card.instantiate())
 	$Room.pressed.connect(room_requested.emit)
+	dock.enable_presets()
 	dock.selected.connect(choose)
 	get_viewport().size_changed.connect(layout)
 	layout()
@@ -37,6 +38,8 @@ func _ready():
 
 func layout():
 	layout_canvas()
+	if phone:
+		$Seats.get_child(5).position = Vector2(116,455)
 	$Room.position = Vector2(10,8) if phone else Vector2(584,16)
 	$Room.size = Vector2(84,44) if phone else Vector2(112,46)
 	if game:
@@ -63,7 +66,8 @@ func present(state: Dictionary, account_id: String):
 	dock.visible = (controlled and game.actorAccountId == recipient and game.handId != null
 		and game.sessionPhase in ["playing","ending"] and not game.get("presencePaused", false)
 		and game.handPhase in ["preflop","flop","turn","river"])
-	dock.begin(int(legal.callAmount), low, high, step, initial, legal.canFold, legal.canCheck or legal.callAmount > 0)
+	dock.begin(int(legal.callAmount), low, high, step, initial, legal.canFold, legal.canCheck or legal.callAmount > 0,
+		int(game.currentBet), int($Pot.amount))
 	dock.set_locked(pending, pending)
 	_process(0)
 
@@ -172,7 +176,7 @@ func update_cards():
 			var x: float = (i - (game.board.size()-1) * 0.5) * (52 if phone else 98)
 			card.deal(center, center + Vector2(x,-20), 0, 1, 0.48 if phone else 0.9)
 		else:
-			var hand := Vector2(213,470) if phone else Vector2(640,527)
+			var hand := Vector2(222,465) if phone else Vector2(640,527)
 			var side := -1 if i == 5 else 1
 			card.deal(center, hand + Vector2(side * (28 if phone else 46),0), side * 0.07, 1, 0.59 if phone else 0.94)
 
