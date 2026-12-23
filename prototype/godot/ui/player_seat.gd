@@ -9,6 +9,7 @@ extends "res://ui/club_canvas.gd"
 @export_range(-1, 1) var chip_side := 0
 var seconds_left := -1.0
 var duration := 30.0
+var winner := false
 var hidden_cards := false
 var card_back: Texture2D
 
@@ -66,7 +67,10 @@ func _draw():
 		message = "Acting %ds" % ceili(seconds_left)
 	var plate := Vector2(0, 39 if compact else 63)
 	var size := Vector2(84, 36) if compact else Vector2(144, 50)
-	panel(Rect2(plate - size/2, size), IVORY, BLUE if local else LINE, 10)
+	var edge := BLUE if local else LINE
+	if winner:
+		draw_arc(Vector2.ZERO, 28 if compact else 49, 0, TAU, 96, Color("ffcd68"), 4, true)
+	panel(Rect2(plate - size/2, size), Color("fff6df") if winner else IVORY, GOLD if winner else edge, 10)
 	var title := player
 	var suffix := "   " + str(stack)
 	var points := 13 if compact else 18

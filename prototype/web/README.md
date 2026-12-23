@@ -199,6 +199,10 @@ folds locally. Once a result is confirmed, the table shows the server’s
 countdown to the next hand or the end of the session when available.
 A paused result or practice game takes priority over the countdown.
 At showdown the table shows only the cards the server reveals publicly.
+Gold rings mark the winning seats after settlement. The result panel
+shows the winner and hand name or fold, your net chips (payout minus
+contribution) and your ticket receipt. A split pot and separate side-pot
+winners have distinct labels. The panel clears on the next hand.
 The server advances hands and settles the session.
 
 Each seat uses the avatar in the server's hand snapshot. Opponents still

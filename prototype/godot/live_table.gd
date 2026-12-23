@@ -110,6 +110,7 @@ func cosmetic(equipment: Dictionary, slot: String) -> Texture2D:
 
 func refresh_table():
 	actor = null
+	var result := current_result(game)
 	for seat in $Seats.get_children():
 		seat.hide()
 	var players: Array = game.participants.duplicate()
@@ -146,6 +147,14 @@ func refresh_table():
 			if reveal.accountId == player.accountId:
 				concealed = false
 				status = card_label(reveal.cards[0]) + "  " + card_label(reveal.cards[1])
+		seat.winner = not result.is_empty() and player.accountId in result.winners
+		if result and concealed:
+			concealed = false
+			status = "Finished"
+		if result and player.folded:
+			status = "Folded"
+		if seat.winner and not game.revealedCards:
+			status = "Won"
 		# Equipment belongs to this hand, even if the account has since changed it.
 		var equipment: Dictionary = player.get("equipment", {})
 		seat.set_cosmetics(cosmetic(equipment, "avatar"), cosmetic(equipment, "cardBack"), concealed)
@@ -181,11 +190,16 @@ func update_cards():
 			card.deal(center, hand + Vector2(side * (25 if phone else 46),0), side * 0.07, 1, 0.51 if phone else 0.94)
 
 
-static func reward_text(view: Dictionary, account_id: String) -> String:
+static func current_result(view: Dictionary) -> Dictionary:
 	var result = view.get("handResult")
 	if view.handPhase not in ["result", "paused"] or not result or result.handId != view.handId or result.sessionId != view.sessionId:
-		return ""
-	return committed_reward_text(result, account_id, view.get("mode"))
+		return {}
+	return result
+
+
+static func reward_text(view: Dictionary, account_id: String) -> String:
+	var result := current_result(view)
+	return committed_reward_text(result, account_id, view.get("mode")) if result else ""
 
 
 static func committed_reward_text(result: Dictionary, account_id: String, mode = null) -> String:
@@ -229,23 +243,77 @@ static func phase_text(view: Dictionary, seconds: int) -> String:
 	return street + "   /   LAST HAND" if view.sessionPhase == "ending" else street
 
 
+func result_summary(result: Dictionary, account_id: String) -> Dictionary:
+	var winners: Array = result.winners
+	var title := "%d winners" % winners.size()
+	var detail: Dictionary = result.get("presentation", {})
+	var pots: Array = detail.get("pots", [])
+	var reason := "Hand complete"
+	if winners.size() == 1:
+		title = "You won" if account_id in winners else "Winner"
+		for player in game.participants:
+			if player.accountId in winners and player.accountId != account_id:
+				title = player.displayName + " won"
+		if detail.get("outcomeReason") == "fold":
+			reason = "Everyone else folded"
+		for ranking in detail.get("rankings", []):
+			if ranking.accountId in winners:
+				reason = ranking.handName
+	elif pots.size() == 1 and pots[0].winners.size() > 1:
+		title = "Split pot"
+		reason = "%d players tied" % winners.size()
+	elif pots.size() > 1:
+		reason = "Main pot + %d side pot%s" % [pots.size()-1, "" if pots.size() == 2 else "s"]
+	var net := "Not dealt in"
+	for stake in result.contributions:
+		if stake.accountId != account_id:
+			continue
+		for payout in result.payouts:
+			if payout.accountId == account_id:
+				var change := int(payout.amount) - int(stake.amount)
+				net = "0 chips" if change == 0 else "%+d chips" % change
+	return {"title":title, "detail":reason, "net":net}
+
+
+func result_line(at: Vector2, value: String, width: int, points: int, color: Color):
+	var text := value
+	while text.length() > 1 and font.get_string_size(text, 0, -1, points).x > width:
+		text = text.left(-2) + "…"
+	label(at, text, points, color)
+
+
+func draw_result(result: Dictionary):
+	var summary := result_summary(result, recipient)
+	var reward := reward_text(game, recipient)
+	var bounds := Rect2(10,532,340,98) if phone else Rect2(226,619,828,86)
+	panel(bounds, IVORY, LINE, 15)
+	var left := 110 if phone else 430
+	var right := 277 if phone else 850
+	var top := 555 if phone else 647
+	var middle := 582 if phone else 678
+	var divider := 210 if phone else 640
+	draw_line(Vector2(divider,top-12), Vector2(divider,middle+10), LINE, 2)
+	result_line(Vector2(left,top), summary.title, 184 if phone else 372, 17 if phone else 23, INK)
+	result_line(Vector2(left,middle), summary.detail, 188 if phone else 380, 13 if phone else 17, Palette.MUTED)
+	if phone:
+		label(Vector2(right,top), "Your net", 13, Palette.MUTED)
+		result_line(Vector2(right,middle), summary.net, 120, 16, BLUE)
+		result_line(Vector2(180,611), reward, 320, 13, BLUE)
+	else:
+		result_line(Vector2(right,top), "Your net · " + summary.net, 380, 22, BLUE)
+		result_line(Vector2(right,middle), reward, 380, 17, Palette.MUTED)
+
+
 func _draw():
 	if not game:
 		return
 	backdrop("#%d    /    %d · %d" % [game.handNumber, game.smallBlind, game.bigBlind])
 	label(Vector2(180,224) if phone else Vector2(640,232), phase_text(game, transition_seconds), 13 if phone else 17, IVORY)
 	var note := message
-	if note.is_empty() and game.handPhase in ["result","paused"] and game.handResult and game.handResult.handId == game.handId:
-		var names := PackedStringArray()
-		for player in game.participants:
-			if player.accountId in game.handResult.winners:
-				names.append(player.displayName)
-		note = "Won by " + ", ".join(names)
-		var detail = game.handResult.get("presentation")
-		if detail and names.size() == 1:
-			for ranking in detail.rankings:
-				if ranking.accountId in game.handResult.winners:
-					note += " · " + ranking.handName
+	var result := current_result(game)
+	if result and not dock.visible and note.is_empty():
+		draw_result(result)
+		return
 	if note.is_empty() and not controlled:
 		note = "Watching · Use Room to take control"
 	if note.is_empty() and not dock.visible:
