@@ -1,5 +1,28 @@
 # Checkpoint — Remaining phases through production
 
+## G6.10 Godot table clocks — 2026-12-23
+
+Branch `codex/g610-table-clocks` from `61a7b303`, implementation
+`46a2a780`, [draft PR #57](https://github.com/24-HUB/poker-game/pull/57)
+targeting `dev`. No pending code edits. At 12:14 UTC the five-hour window
+had 87% remaining (reset Dec 23 17:10 UTC) and the weekly window 70%
+(reset Dec 27 06:11 UTC).
+
+[Live poker](prototype/web/README.md#live-poker) keeps turn deadlines
+across room navigation and shows server-timed hand and session countdowns.
+No backend change or deployment.
+
+- Frozen install passed. `pnpm check` passed typecheck, nine restore
+  checks and 217 package tests before interruption during server tests.
+  After restarting Docker, the 282 server tests and production builds
+  passed separately. No lint script.
+- Godot 4.5.1 import, export, preparation, headless UI and lobby checks
+  at both sizes and four bridge tests passed. Chromium verified expired
+  input and countdowns at 1280×720 and 360×640. Local NestJS practice
+  confirmed the session countdown and standings. Test services removed.
+  Physical devices, Next.js browser tests and backup rehearsal skipped.
+- Next review PR #57 CI before manual merge.
+
 ## G6.9 Godot final standings — 2026-12-22
 
 Branch `codex/g69-session-results` from `1c9e6f90`, implementation
