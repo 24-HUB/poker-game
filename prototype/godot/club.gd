@@ -260,6 +260,10 @@ func _process(_delta):
 		return
 	var previous_results = live.get("results")
 	live = JSON.parse_string(update)
+	# Room and history navigation can present this same snapshot again.
+	var now := Time.get_ticks_msec()
+	live.turn_at = -1 if live.turnMs < 0 else now + int(live.turnMs)
+	live.transition_at = -1 if live.transitionMs < 0 else now + int(live.transitionMs)
 	if history and live.status == "ready" and history.matches(session.account_id, history_scope()) and (live.game or previous_results):
 		page("history", false)
 		return
