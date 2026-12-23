@@ -1,5 +1,26 @@
 # Checkpoint — Remaining phases through production
 
+## G6.12 Godot pot details — 2026-12-23
+
+Branch `codex/g612-pot-details` from `d973cf39`, implementation
+`c5e953d9`, [draft PR #59](https://github.com/24-HUB/poker-game/pull/59)
+targeting `dev`. No pending code edits. At 12:39 UTC the five-hour window
+had 42% remaining (reset Dec 23 17:10 UTC) and the weekly window 63%
+(reset Dec 27 06:11 UTC).
+
+[Hand history](prototype/web/README.md#hand-history) shows eligibility
+and payouts by pot with uncalled chips listed separately. Old hands and
+payout mismatches retain the summary. No backend change or deployment.
+
+- Frozen install and `pnpm check` passed, including typechecks, nine
+  restore checks, 499 package tests and production builds. No lint script.
+- Godot 4.5.1 import, Web export and preparation passed. Headless and
+  Chromium checks passed at 1280×720 and 360×640.
+- Local NestJS practice confirmed a 20-chip pot and 10-chip return to
+  Bot 1. Disposable services removed. Physical devices and separate
+  Next.js browser checks skipped for this Godot change.
+- No local blockers. Next review PR #59 CI before manual merge.
+
 ## G6.11 Godot bet sizing — 2026-12-23
 
 Branch `codex/g611-bet-presets` from `3550265b`, implementation

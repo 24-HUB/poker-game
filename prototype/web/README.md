@@ -234,6 +234,13 @@ hands. Winners appear in blue. Net chips are payouts minus contributions.
 Stack is the balance after the hand. The ticket line uses your own receipt.
 Practice hands earn no tickets.
 
+Choose **Pots** to see who could win the main pot and how many chips
+each player received. **Next pot** and **Previous** move between pots.
+The main pot screen lists any uncalled chips separately from winnings.
+**Summary** returns to the same hand. These views use the loaded results
+without another request. **Pots** stays disabled when the record lacks
+a breakdown or the amounts do not match the committed payouts.
+
 **Older** loads earlier results when needed. **Newer** revisits results
 already loaded. **Refresh** returns to the latest completed hand.
 Play continues while you browse. Choose **Back to table** (or **Your turn**)

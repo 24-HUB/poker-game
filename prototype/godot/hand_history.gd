@@ -6,6 +6,7 @@ var room_id: String
 var session_id: String
 var hands := []
 var index := 0
+var pot_index := -1
 var before := 0
 var loading := false
 var failed := false
@@ -67,3 +68,33 @@ func valid_entry(entry) -> bool:
 		return false
 	var amount = entry.get("amount")
 	return (amount is float or amount is int) and amount >= 0 and amount == floor(amount)
+
+
+# Old results may lack a breakdown. Keep the summary usable in that case.
+func has_pots(hand: Dictionary) -> bool:
+	var detail = hand.get("presentation")
+	if not detail is Dictionary or detail.get("version") != 1:
+		return false
+	var pots = detail.get("pots")
+	var returns = detail.get("uncalledReturns")
+	if not pots is Array or pots.is_empty() or pots.size() > 6 or not returns is Array or returns.size() > 1:
+		return false
+	var remaining := {}
+	for entry in hand.payouts:
+		remaining[entry.accountId] = int(entry.amount)
+	for pot in pots:
+		if not pot is Dictionary or not pot.get("eligibleAccountIds") is Array or not pot.get("payouts") is Array:
+			return false
+		var paid := 0
+		for award in pot.payouts:
+			if not valid_entry(award) or award.accountId not in pot.eligibleAccountIds or not remaining.has(award.accountId):
+				return false
+			paid += int(award.amount)
+			remaining[award.accountId] -= int(award.amount)
+		if paid != pot.get("amount"):
+			return false
+	for refund in returns:
+		if not valid_entry(refund) or not remaining.has(refund.accountId):
+			return false
+		remaining[refund.accountId] -= int(refund.amount)
+	return remaining.values().all(func(amount): return amount == 0)

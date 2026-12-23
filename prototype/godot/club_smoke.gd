@@ -239,6 +239,7 @@ func check_history(fixture: FixtureSession):
 	fixture.replies["/api/me"] = {"accountId":"B"}
 	press("Retry")
 	check(shows("Won · Alice") and shows("+20") and shows("-20") and shows("No tickets"), "Practice summary and net")
+	check_pots(hand, players)
 	var earlier := path + "&beforeHandNumber=2"
 	fixture.replies[earlier] = {"hands":[hand], "nextBeforeHandNumber":null}
 	press("Older")
@@ -278,6 +279,38 @@ func check_history(fixture: FixtureSession):
 	press("Standings")
 	press("Room")
 	check(club.screen == "live" and club.history == null, "Return to waiting room")
+
+
+func check_pots(hand: Dictionary, players: Array):
+	check(not club.history.has_pots(hand), "Older records still show the summary")
+	var example := hand.duplicate(true)
+	var paid := [{"accountId":"A", "amount":15}, {"accountId":"B", "amount":45}, {"accountId":"C", "amount":0}]
+	example.contributions = [{"accountId":"A", "amount":10}, {"accountId":"B", "amount":30}, {"accountId":"C", "amount":20}]
+	example.winners = ["A","B"]
+	example.payouts = paid
+	example.finalStacks = paid
+	example.presentation = {"version":1, "participants":players + [{"accountId":"C", "displayName":"Claire"}],
+		"pots":[{"amount":30, "eligibleAccountIds":["A","B","C"], "payouts":[paid[0], {"accountId":"B", "amount":15}]},
+			{"amount":20, "eligibleAccountIds":["B","C"], "payouts":[{"accountId":"B", "amount":20}]}],
+		"uncalledReturns":[{"accountId":"B", "amount":10}]}
+	club.history.hands[0] = example
+	club.page("history", false)
+	press("Pots")
+	check(shows("Main pot") and shows("15") and shows("10 returned to You"), "Split pot excludes the refund")
+	press("Next pot")
+	check(shows("Side pot 1") and shows("No") and not shows("Uncalled"), "Side pot eligibility")
+	club.page("history", false)
+	check(shows("Side pot 1"), "Keep selected pot through redraw")
+	press("Previous")
+	press("Summary")
+	check(shows("Net chips") and club.history.index == 0, "Back to the same hand")
+	example.presentation.pots[0].amount = 31
+	check(not club.history.has_pots(example), "Reject inconsistent totals")
+	example.presentation.pots[0].amount = 30
+	example.presentation.uncalledReturns = []
+	check(not club.history.has_pots(example), "Reject missing returns")
+	club.history.hands[0] = hand
+	club.page("history", false)
 
 
 func check_receipt():

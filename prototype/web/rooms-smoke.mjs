@@ -70,6 +70,16 @@ async function check(mobile) {
       const hand = earlier ? { ...game.handResult, mode: "practice", rewardReceipts: [] }
         : { ...game.handResult, handNumber: 2, handId: "second",
             rewardReceipts: game.handResult.rewardReceipts.map(r => ({ ...r, handId: "second" })) };
+      if (!earlier) {
+        const winner = hand.winners[0];
+        hand.presentation = {
+          version: 1, outcomeReason: "fold", board: game.board, rankings: [], uncalledReturns: [],
+          participants: game.participants.map(({ accountId, displayName, seat }) =>
+            ({ accountId, displayName, seat, folded: accountId !== winner })),
+          pots: [{ amount: 40, eligibleAccountIds: [winner], winners: [winner],
+            payouts: [{ accountId: winner, amount: 40 }] }],
+        };
+      }
       return send(handHistorySchema.parse({ hands: [hand], nextBeforeHandNumber: earlier ? null : 2 }));
     }
     if (req.url === "/api/banner") return send(banner);
@@ -465,6 +475,19 @@ async function check(mobile) {
       : { x: 290, y: 148, width: 456, height: 311 } });
     const latest = await summary();
     await capture("history");
+    await tap(460,503,140,460);
+    await wait();
+    const breakdown = await summary();
+    assert.ok(!breakdown.equals(latest), "Pots opens the selected hand's breakdown");
+    await capture("pots");
+    game.snapshotRevision++;
+    client.emit("game:snapshot", game);
+    await wait();
+    assert.ok((await summary()).equals(breakdown), "Live updates preserve the selected pot");
+    await tap(518,503,180,460);
+    await wait();
+    assert.ok((await summary()).equals(latest), "Summary restores the selected hand");
+    assert.equal(historyReads.length, 2, "Inspecting pots needs no extra request");
     await tap(672,502,285,460);
     await expect.poll(() => historyReads.length).toBe(3);
     await wait();
