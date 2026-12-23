@@ -376,6 +376,27 @@ async function check(mobile) {
     game.snapshotRevision++;
     client.emit("game:snapshot", game);
     await wait();
+    const amount = () => page.screenshot({ clip: mobile
+      ? { x: 148, y: 530, width: 64, height: 34 }
+      : { x: 1118, y: 655, width: 64, height: 32 } });
+    const minimum = await amount();
+    await tap(1215,612,330,547); // Maximum
+    await wait();
+    const maximum = await amount();
+    assert.ok(!maximum.equals(minimum));
+    await tap(1026,612,30,547); // Minimum
+    await wait();
+    assert.ok((await amount()).equals(minimum));
+    await tap(1152,612,283,547); // Pot
+    await wait();
+    const pot = await amount();
+    assert.ok(!pot.equals(minimum) && !pot.equals(maximum));
+    await tap(1089,612,77,547); // Half pot
+    await wait();
+    const half = await amount();
+    assert.ok(!half.equals(pot) && !half.equals(minimum));
+    assert.equal(moves().length, 0, "Size selection cannot send an action");
+    await capture("sizing");
     if (!mobile) await tap(1207,671);
     await tap(914,670,180,600);
     await expect.poll(synced, { timeout: 12000 }).toBe(2);
@@ -383,7 +404,7 @@ async function check(mobile) {
     assert.deepEqual(moves()[0], moves()[1]);
     assert.equal(moves()[0].expectedGameVersion, 3);
     assert.equal(moves()[0].handId, "first");
-    assert.deepEqual(moves()[0].action, mobile ? { type: "call" } : { type: "raise", raiseTo: 50 });
+    assert.deepEqual(moves()[0].action, mobile ? { type: "call" } : { type: "raise", raiseTo: 60 });
     await wait();
     assert.ok((await portrait()).equals(equippedPortrait), "Reconnect must preserve the hand avatar");
     assert.ok((await backs()).equals(equippedBacks), "Reconnect must preserve the hand back");

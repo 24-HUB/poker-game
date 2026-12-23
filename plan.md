@@ -520,6 +520,30 @@ Section 19 supplies the detailed M0/M1 implementation plan. Review it before exe
 
 ## 18. Checkpoint and resumption notes
 
+### G6.11 Godot bet sizing — 2026-12-23
+
+Branch `codex/g611-bet-presets` from `3550265b`, implementation
+`62fbbbe5` and mobile adjustment `1dfaaa4e`,
+[draft PR #58](https://github.com/24-HUB/poker-game/pull/58) targeting
+`dev`. No pending code edits. At 12:26 UTC the five-hour window had
+60% remaining (reset Dec 23 17:10 UTC) and the weekly window 66%
+(reset Dec 27 06:11 UTC).
+
+[Live poker](prototype/web/README.md#live-poker) offers Min, ½ pot, Pot
+and Max before submission. The current bet determines the raise label.
+No backend change or deployment.
+
+- Frozen install and `pnpm check` passed, including typecheck, nine
+  restore checks, 499 package tests and production builds. No lint script.
+- Godot 4.5.1 import, export, preparation and headless checks passed at
+  both sizes. Desktop Chromium passed. Mobile navigation initially hit
+  ERR_NO_BUFFER_SPACE and passed in a fresh browser. After fixing a
+  six-player overlap, headless and mobile checks passed again.
+- Local NestJS confirmed one pot raise to 60 after explicit submission
+  on a disposable replica set. Services removed. Physical devices,
+  separate Next.js browser tests and backup rehearsal skipped.
+- Next review PR #58 CI before manual merge.
+
 ### G6.10 Godot table clocks — 2026-12-23
 
 Branch `codex/g610-table-clocks` from `61a7b303`, implementation
