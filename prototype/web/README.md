@@ -234,6 +234,11 @@ hands. Winners appear in blue. Net chips are payouts minus contributions.
 Stack is the balance after the hand. The ticket line uses your own receipt.
 Practice hands earn no tickets.
 
+Choose **Cards** to review the community cards and how the hand ended.
+At showdown, the results list each revealed pair of cards and its hand
+name. Folded cards stay hidden. A preflop fold shows **No board**.
+**Cards** requires a consistent public result from the server.
+
 Choose **Pots** to see who could win the main pot and how many chips
 each player received. **Next pot** and **Previous** move between pots.
 The main pot screen lists any uncalled chips separately from winnings.

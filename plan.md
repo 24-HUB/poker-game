@@ -520,6 +520,28 @@ Section 19 supplies the detailed M0/M1 implementation plan. Review it before exe
 
 ## 18. Checkpoint and resumption notes
 
+### G6.13 Godot hand outcomes — 2026-12-23
+
+Branch `codex/g613-hand-outcomes` from `daa25199`, implementation
+`5f9d1be9`, [draft PR #60](https://github.com/24-HUB/poker-game/pull/60)
+targeting `dev`. No pending code edits. At 12:52 UTC the five-hour window
+had 33% remaining (reset Dec 23 17:10 UTC) and the weekly window 62%
+(reset Dec 27 06:11 UTC).
+
+[Hand history](prototype/web/README.md#hand-history) now shows the board,
+public showdown cards, hand names and fold outcomes. Folded cards stay
+hidden. No backend change or deployment.
+
+- Frozen install and `pnpm check` passed, including typechecks, nine
+  restore checks, 499 package tests and production builds. No lint script.
+- Godot 4.5.1 import, Web export and preparation passed. Headless and
+  Chromium checks passed at 1280×720 and 360×640 after adjusting spacing.
+- Local NestJS bot check missed the session-end transition once. The
+  isolated rerun passed and showed a preflop fold without revealing cards.
+  Services removed. Physical devices and separate Next.js browser checks
+  skipped for this Godot change.
+- No local blockers. Next review PR #60 CI before manual merge.
+
 ### G6.12 Godot pot details — 2026-12-23
 
 Branch `codex/g612-pot-details` from `d973cf39`, implementation

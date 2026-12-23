@@ -7,6 +7,7 @@ var session_id: String
 var hands := []
 var index := 0
 var pot_index := -1
+var showing_cards := false
 var before := 0
 var loading := false
 var failed := false
@@ -98,3 +99,75 @@ func has_pots(hand: Dictionary) -> bool:
 			return false
 		remaining[refund.accountId] -= int(refund.amount)
 	return remaining.values().all(func(amount): return amount == 0)
+
+
+func card_labels(cards: Array, seen: Dictionary) -> String:
+	var labels := PackedStringArray()
+	for code in cards:
+		if not (code is int or code is float) or code != floor(code) or code < 0 or code > 51 or seen.has(int(code)):
+			return ""
+		seen[int(code)] = true
+		labels.append(preload("res://live_table.gd").card_label(int(code)))
+	return "  ".join(labels)
+
+
+# Only committed public reveals belong here, never a live seat's private cards.
+func outcome(hand: Dictionary) -> Dictionary:
+	var detail = hand.get("presentation")
+	var reveals = hand.get("revealedCards")
+	if not detail is Dictionary or detail.get("version") != 1 or not reveals is Array:
+		return {}
+	var board = detail.get("board")
+	var rankings = detail.get("rankings")
+	var players = detail.get("participants")
+	if not board is Array or board.size() not in [0,3,4,5] or not players is Array or not rankings is Array:
+		return {}
+	var showdown: bool = detail.get("outcomeReason") == "showdown"
+	if showdown:
+		if board.size() != 5 or reveals.size() < 2 or rankings.size() != reveals.size():
+			return {}
+	elif detail.get("outcomeReason") != "fold" or not reveals.is_empty() or not rankings.is_empty():
+		return {}
+	var seen := {}
+	var community := "No board" if board.is_empty() else card_labels(board, seen)
+	if community.is_empty():
+		return {}
+	var rows := {}
+	for player in players:
+		if not player is Dictionary or not player.get("folded") is bool or not player.get("accountId") is String or rows.has(player.accountId):
+			return {}
+		rows[player.accountId] = {"cards":"", "folded":player.folded, "result":""}
+	if rows.size() != hand.finalStacks.size():
+		return {}
+	for stack in hand.finalStacks:
+		if not rows.has(stack.accountId):
+			return {}
+	for winner in hand.winners:
+		if not rows.has(winner) or rows[winner].folded:
+			return {}
+	for reveal in reveals:
+		if not reveal is Dictionary or not reveal.get("cards") is Array or reveal.cards.size() != 2:
+			return {}
+		var row = rows.get(reveal.get("accountId"))
+		if not row or row.folded or not row.cards.is_empty():
+			return {}
+		row.cards = card_labels(reveal.cards, seen)
+		if row.cards.is_empty():
+			return {}
+	for ranking in rankings:
+		if not ranking is Dictionary or not ranking.get("handName") is String or ranking.handName.is_empty():
+			return {}
+		var row = rows.get(ranking.get("accountId"))
+		if not row or row.cards.is_empty() or not row.result.is_empty():
+			return {}
+		row.result = ranking.handName
+	for id in rows:
+		if rows[id].folded:
+			rows[id].result = "Folded"
+		elif rows[id].result == "":
+			if showdown or hand.winners != [id]:
+				return {}
+			rows[id].result = "Won"
+		if rows[id].cards.is_empty():
+			rows[id].cards = "—"
+	return {"title":"Showdown" if showdown else "Won by fold", "board":community, "rows":rows}
