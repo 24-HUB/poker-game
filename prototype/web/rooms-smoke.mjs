@@ -458,12 +458,22 @@ async function check(mobile) {
     await tap(640,670,55,600);
     await expect.poll(() => moves().length).toBe(3);
     assert.equal(moves()[2].action.type, mobile ? "fold" : "check");
+    const foldWinner = mobile ? "other" : accountId;
     const amounts = (mine, theirs) => [{ accountId, amount: mine }, { accountId: "other", amount: theirs }];
     game = gameViewSchema.parse({
       ...game, handPhase: "result", actorAccountId: null, deadline: null, snapshotRevision: game.snapshotRevision + 1,
       nextTransition: mobile ? "session-end" : "next-hand",
       nextTransitionAt: new Date(Date.parse(game.serverTime) + 5000).toISOString(),
+      participants: game.participants.map(player => ({ ...player, folded: player.accountId !== foldWinner,
+        stack: player.accountId === foldWinner ? 1020 : 980 })),
       handResult: {
+        presentation: {
+          version: 1, outcomeReason: "fold", board: game.board, rankings: [], uncalledReturns: [],
+          participants: game.participants.map(({ accountId, displayName, seat }) =>
+            ({ accountId, displayName, seat, folded: accountId !== foldWinner })),
+          pots: [{ amount: 40, eligibleAccountIds: [foldWinner], winners: [foldWinner],
+            payouts: [{ accountId: foldWinner, amount: 40 }] }],
+        },
         handId: game.handId, sessionId: game.sessionId, handNumber: game.handNumber,
         completedAt: "2026-01-01T12:00:00Z", completedDateUtc: "2026-01-01", rulesVersion: 1,
         contributions: amounts(20, 20), payouts: mobile ? amounts(0, 40) : amounts(40, 0),
@@ -477,18 +487,24 @@ async function check(mobile) {
     client.emit("game:snapshot", game);
     await wait();
     await capture("reward");
+    const footer = () => page.screenshot({ clip: mobile
+      ? { x: 12, y: 535, width: 336, height: 90 }
+      : { x: 230, y: 622, width: 820, height: 80 } });
+    const resultPanel = await footer();
     const countdown = () => page.screenshot({ clip: mobile
       ? { x: 102, y: 215, width: 156, height: 18 }
       : { x: 541, y: 220, width: 198, height: 24 } });
     const initialTime = await countdown();
     await expect.poll(async () => (await countdown()).equals(initialTime)).toBe(false);
+    assert.ok((await footer()).equals(resultPanel), "Result stays visible during countdown");
     assert.equal(moves().length, 3, "Countdown should never act for the player");
     game = gameViewSchema.parse({ ...game, handId: "second", handNumber: 2, nextTransition: null, nextTransitionAt: null,
       snapshotRevision: game.snapshotRevision + 1, gameVersion: game.gameVersion + 1,
-      participants: game.participants.map(player => ({ ...player, equipment: { avatar: null, cardBack: null } })),
+      participants: game.participants.map(player => ({ ...player, folded: false, equipment: { avatar: null, cardBack: null } })),
     });
     client.emit("game:snapshot", game);
     await expect.poll(async () => (await portrait()).equals(equippedPortrait)).toBe(false);
+    assert.ok(!(await footer()).equals(resultPanel), "Next hand clears the previous result");
     assert.ok(!(await backs()).equals(equippedBacks), "Next hand must restore the default back");
     await tap(640,35,50,30);
     await wait();

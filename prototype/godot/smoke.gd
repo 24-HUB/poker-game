@@ -70,6 +70,7 @@ func check_live_cosmetics():
 		check(seat.hidden_cards and seat.card_back == null and seat.get_node("Portrait").avatar == null,
 			"Absent, unknown or mismatched cosmetics fall back on reused seats")
 	check_live_clocks(live)
+	check_hand_finish(live)
 	live.queue_free()
 
 
@@ -104,6 +105,46 @@ func check_live_clocks(live):
 	live.game.presencePaused = false
 	live.game.handPhase = "paused"
 	check(live.phase_text(live.game, -1) == "RESULT PAUSED", "Paused settlement")
+
+
+func check_hand_finish(live):
+	var view: Dictionary = live.game
+	view.sessionId = "s"
+	var result := {"sessionId":"s", "handId":view.handId, "winners":["0"],
+		"contributions":[{"accountId":"0","amount":30},{"accountId":"1","amount":20}],
+		"payouts":[{"accountId":"0","amount":50},{"accountId":"1","amount":0}],
+		"presentation":{"outcomeReason":"fold","rankings":[],"pots":[{"winners":["0"]}]}}
+	view.handResult = result
+	var hero = live.get_node("Seats").get_child(5)
+	live.refresh_table()
+	var summary: Dictionary = live.result_summary(result, "0")
+	check(hero.winner and summary.title == "You won" and summary.detail == "Everyone else folded", "Paused fold winner")
+	check(summary.net == "+20 chips", "Returned stake is not profit")
+	check(live.result_summary(result, "1").net == "-20 chips", "Losing player sees their own net")
+	check(live.result_summary(result, "2").net == "Not dealt in", "No invented balance")
+	view.handPhase = "result"
+	result.presentation.outcomeReason = "showdown"
+	result.presentation.rankings = [{"accountId":"0","handName":"Pair of aces"}]
+	check(live.result_summary(result, "0").detail == "Pair of aces", "Show winning rank")
+	result.winners.append("1")
+	result.presentation.pots[0].winners.append("1")
+	result.payouts = result.contributions
+	live.refresh_table()
+	check(live.result_summary(result, "0").net == "0 chips" and live.result_summary(result, "0").title == "Split pot", "Even split")
+	check(live.get_node("Seats").get_child(0).winner, "Highlight every winner")
+	result.presentation.pots = [{"winners":["0"]},{"winners":["1"]}]
+	check(live.result_summary(result, "0").title == "2 winners", "Distinct side pots are not a tie")
+	view.sessionId = "other"
+	live.refresh_table()
+	check(not hero.winner and not live.current_result(view), "Clear previous session")
+	view.sessionId = "s"
+	view.handPhase = "settling"
+	live.refresh_table()
+	check(not hero.winner and not live.current_result(view), "No premature winners")
+	view.handPhase = "preflop"
+	view.handId = "next"
+	live.refresh_table()
+	check(not hero.winner and not live.current_result(view), "Reset for next hand")
 
 
 func check_presets(live, state: Dictionary):
