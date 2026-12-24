@@ -227,7 +227,10 @@ stale and unrelated game snapshots, and input gating outside the turn.
 
 When a session ends, participants see the final chip counts in descending
 order. Tied stacks share a place. Blue rows identify the leaders reported
-by the server. Choose **Hand history** to review the completed session
+by the server. **Net chips** shows the change from each player's equal
+starting stack across the entire session, including players who finished
+with zero chips. A dash means the final totals don't give a valid equal
+starting stack. Choose **Hand history** to review the completed session
 or **Room** to return to the waiting room. **Standings** reopens the result.
 
 This view lasts until the next session starts, you leave the room, or the

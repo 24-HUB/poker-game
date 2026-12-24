@@ -630,11 +630,18 @@ async function check(mobile) {
       await expect.poll(() => poker.at(-1).type).toBe("session:end");
       await wait();
     }
+    // Exercise all six rows on mobile, including a tie, a flat stack and a bust.
+    const extra = mobile ? [0, 3, 4, 5].map((seat, i) => ({
+      ...game.participants[1], seat, accountId: "extra-" + seat,
+      displayName: ["Long display name", "Ren", "Mei", "Kai"][i], stack: [1400, 1000, 600, 0][i],
+    })) : [];
     const final = gameViewSchema.parse({ ...game, sessionPhase: "ended", snapshotRevision: game.snapshotRevision + 1,
+      participants: [...game.participants, ...extra],
       sessionResult: { sessionId: room.sessionId, roomId: room.roomId, endedAt: new Date().toISOString(),
         reason: "HOST_ENDED", leaderAccountIds: mobile ? [accountId, "other"] : ["other"],
-        standings: [{ accountId, seat: 1, stack: mobile ? 1000 : 900 },
-          { accountId: "other", seat: 2, stack: mobile ? 1000 : 1100 }] } });
+        standings: [{ accountId, seat: 1, stack: mobile ? 1500 : 900 },
+          { accountId: "other", seat: 2, stack: mobile ? 1500 : 1100 },
+          ...extra.map(({ accountId, seat, stack }) => ({ accountId, seat, stack }))] } });
     if (mobile) client.emit("game:snapshot", final);
     Object.assign(room, { phase: "waiting", sessionId: null, revision: 14 });
     client.emit("room:snapshot", room);
