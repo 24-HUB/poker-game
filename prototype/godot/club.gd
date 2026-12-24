@@ -297,15 +297,21 @@ func open_table():
 	if not table:
 		table = LiveTable.instantiate()
 		add_child(table)
-		table.room_requested.connect(func():
-			managing = true
-			table.hide()
-			canvas.show()
-			page("live", false)
-		)
+		table.room_requested.connect(leave_table_view.bind(false))
+		table.history_requested.connect(leave_table_view.bind(true))
 		table.action_requested.connect(func(kind, total): transport.play("game:action", kind, total))
 	table.show()
 	table.present(live, session.account_id)
+
+
+func leave_table_view(review_hands: bool):
+	managing = true
+	table.hide()
+	canvas.show()
+	if review_hands:
+		open_history()
+	else:
+		page("live", false)
 
 
 func sign_out():

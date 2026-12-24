@@ -1,5 +1,28 @@
 # Checkpoint — Remaining phases through production
 
+## G6.16 Godot table history shortcut — 2026-12-24
+
+Branch `codex/g616-table-history` from `ab5b1ce7`, implementation
+`d3beabfb`, [PR #63](https://github.com/24-HUB/poker-game/pull/63)
+targeting `dev`. No pending code edits. At 12:28 UTC the five-hour window
+had 86% remaining (reset Dec 24 17:17 UTC) and the weekly window 56%
+(reset Dec 27 06:11 UTC).
+
+[Hand history](prototype/web/README.md#hand-history) opens directly
+from the live table or through Room. Both controls wait for sync.
+No backend changes or deployment.
+
+- Frozen install passed. The first check lacked age-keygen on PATH.
+  With the existing age tools on PATH, `pnpm check` passed including
+  typechecks, nine restore checks, 499 package tests and production builds.
+  No lint script. Removed disposable MongoDB services.
+- Godot 4.5.1 import, headless tests, Web export and preparation passed.
+  Chromium passed at 1280×720 and 360×640 with local fixtures, including
+  retry, matching history via both routes and no extra poker actions.
+- Physical devices, hosted games and separate Next.js browser tests
+  skipped for this Godot change. No local blockers.
+- Next review PR #63 CI before manual merge.
+
 ## G6.15 Godot end-of-hand presentation — 2026-12-23
 
 Branch `codex/g615-hand-results` from `504beef3`, implementation
