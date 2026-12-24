@@ -1,6 +1,7 @@
 extends "res://table.gd"
 
 signal room_requested
+signal history_requested
 signal action_requested(kind: String, total: int)
 
 const RANKS := "23456789TJQKA"
@@ -30,6 +31,7 @@ func _ready():
 	for i in 7:
 		$Cards.add_child(Card.instantiate())
 	$Room.pressed.connect(room_requested.emit)
+	$History.pressed.connect(history_requested.emit)
 	dock.enable_presets()
 	dock.selected.connect(choose)
 	get_viewport().size_changed.connect(layout)
@@ -42,6 +44,8 @@ func layout():
 		$Seats.get_child(5).position = Vector2(104,461)
 	$Room.position = Vector2(10,8) if phone else Vector2(584,16)
 	$Room.size = Vector2(84,44) if phone else Vector2(112,46)
+	$History.position = $Room.position + Vector2($Room.size.x + 10, 0)
+	$History.size = $Room.size
 	if game:
 		refresh_table()
 
@@ -56,6 +60,7 @@ func present(state: Dictionary, account_id: String):
 	deadline_ms = state.turn_at
 	transition_ms = state.transition_at
 	$Room.disabled = pending
+	$History.disabled = pending
 	refresh_table()
 	var legal: Dictionary = game.legalActions
 	var limits = legal.raise

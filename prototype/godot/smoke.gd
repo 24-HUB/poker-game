@@ -82,6 +82,12 @@ func check_live_clocks(live):
 		"turn_at":Time.get_ticks_msec()+3000, "transition_at":-1}
 	live.present(state, "0")
 	check(not live.dock.locked and live.actor.seconds_left > 0, "Active turn")
+	state.status = "syncing"
+	live.present(state, "0")
+	check(live.get_node("History").disabled, "History waits for synchronization")
+	state.status = "ready"
+	live.present(state, "0")
+	check(not live.get_node("History").disabled, "History reopens after synchronization")
 	check_presets(live, state)
 	state.turn_at = 0
 	live.present(state, "0")

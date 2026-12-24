@@ -233,7 +233,8 @@ standings and session details for this view. Chips reset next session.
 
 ### Hand history
 
-During a session, choose **Room** then **Hand history** to review completed
+During a session, choose **History** beside **Room** on the table, or
+**Room** then **Hand history**, to review completed
 hands. Winners appear in blue. Net chips are payouts minus contributions.
 Stack is the balance after the hand. The ticket line uses your own receipt.
 Practice hands earn no tickets.
