@@ -1035,8 +1035,10 @@ func show_history():
 	pots.disabled = busy or not history.has_pots(hand)
 	var has_new: bool = history.latest_result > history.hands[0].handNumber
 	var refresh_text := "Retry" if history.refresh_failed else ("New hand" if has_new else "Refresh")
-	button(refresh_text, Rect2(524,479,106,48), Rect2(184,437,74,46), load_history.bind(true),
+	# Apply the caption after the compact font so it doesn't expand into Older.
+	var refresh = button("", Rect2(524,479,106,48), Rect2(184,437,74,46), load_history.bind(true),
 		has_new or history.refresh_failed, 17, 13 if has_new else 14)
+	refresh.text = refresh_text
 	var at_end: bool = history.index + 1 == history.hands.size()
 	var retry: bool = at_end and history.failed and not history.refresh_failed
 	if history.refresh_failed:
