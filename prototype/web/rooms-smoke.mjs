@@ -58,6 +58,7 @@ async function check(mobile) {
   });
   const historyReads = [];
   let completedHand;
+  let thirdHand;
   const http = createServer(async (req, res) => {
     const send = data => {
       res.setHeader("Content-Type", "application/json");
@@ -66,7 +67,10 @@ async function check(mobile) {
     if (req.url.startsWith("/api/rooms/test/hands?")) {
       assert.equal(req.method, "GET");
       historyReads.push(req.url);
-      if (historyReads.length === 1 || historyReads.length === 3) return res.writeHead(503).end();
+      if ([1, 3, 5].includes(historyReads.length)) return res.writeHead(503).end();
+      if (thirdHand && !req.url.includes("beforeHandNumber")) {
+        return send(handHistorySchema.parse({ hands: [thirdHand], nextBeforeHandNumber: 3 }));
+      }
       const earlier = req.url.endsWith("&beforeHandNumber=2");
       const hand = earlier ? { ...completedHand, mode: "practice", rewardReceipts: [] }
         : { ...completedHand, handNumber: 2, handId: "second",
@@ -575,7 +579,7 @@ async function check(mobile) {
     assert.ok(!(await summary()).equals(latest), "Older hand should change the summary");
     const older = await summary();
     await capture("history-older");
-    game = gameViewSchema.parse({ ...game, snapshotRevision: game.snapshotRevision + 1,
+    game = gameViewSchema.parse({ ...game, handId: "third", handNumber: 3, snapshotRevision: game.snapshotRevision + 1,
       gameVersion: game.gameVersion + 1, handPhase: "flop", handResult: null, actorAccountId: accountId,
       deadline: new Date(Date.parse(game.serverTime) + 30000).toISOString(),
       legalActions: { canFold: true, canCheck: true, callAmount: 0, raise: null } });
@@ -590,15 +594,35 @@ async function check(mobile) {
     assert.ok((await summary()).equals(latest), "Newer should restore the latest hand after a live update");
     const olderPath = historyPath + "&beforeHandNumber=2";
     assert.deepEqual(historyReads, [historyPath, historyPath, olderPath, olderPath]);
+    thirdHand = { ...completedHand, handNumber: 3, handId: "third",
+      rewardReceipts: completedHand.rewardReceipts.map(r => ({ ...r, handId: "third" })) };
+    game = gameViewSchema.parse({ ...game, handPhase: "result", handResult: thirdHand,
+      actorAccountId: null, deadline: null, snapshotRevision: game.snapshotRevision + 1 });
+    client.emit("game:snapshot", game);
+    await wait();
+    await capture("history-new");
+    assert.equal(historyReads.length, 4, "A new result should not trigger a history read");
+    assert.ok((await summary()).equals(latest), "A new result keeps the current selection");
+    await tap(575,502,221,460);
+    await expect.poll(() => historyReads.length).toBe(5);
+    await wait();
+    await capture("history-refresh-retry");
+    assert.ok((await summary()).equals(latest), "Failed refresh keeps the loaded hand");
+    await tap(575,502,221,460);
+    await expect.poll(() => historyReads.length).toBe(6);
+    await wait();
+    assert.deepEqual(historyReads.slice(4), [historyPath, historyPath]);
+    const refreshed = await summary();
+    assert.ok(!refreshed.equals(latest), "Retry loads the new hand");
     await tap(630,580,260,540);
     await wait();
     assert.equal(moves().length, 3, "Reviewing a hand must not submit an action");
     await tap(640,35,50,30);
     await wait();
     await tap(518,210,180,164); // Room still offers the same history.
-    await expect.poll(() => historyReads.length).toBe(5);
+    await expect.poll(() => historyReads.length).toBe(7);
     await wait();
-    assert.ok((await summary()).equals(latest), "Room and table open the same hand");
+    assert.ok((await summary()).equals(refreshed), "Room and table open the same hand");
     await tap(400,580,98,540); // Return to Room.
     await wait();
     if (!mobile) {
@@ -619,10 +643,10 @@ async function check(mobile) {
     await capture("standings");
     const standings = await summary();
     await tap(400,535,98,498);
-    await expect.poll(() => historyReads.length).toBe(6);
+    await expect.poll(() => historyReads.length).toBe(8);
     assert.equal(historyReads.at(-1), historyPath);
     await wait();
-    assert.ok((await summary()).equals(latest), "Post-session history must use the completed session");
+    assert.ok((await summary()).equals(refreshed), "Post-session history must use the completed session");
     await tap(630,580,260,540);
     await wait();
     assert.ok((await summary()).equals(standings), "Return to final standings");

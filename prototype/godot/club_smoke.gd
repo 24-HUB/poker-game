@@ -230,13 +230,17 @@ func check_history(fixture: FixtureSession):
 	fixture.replies[path] = {"hands":[], "nextBeforeHandNumber":null}
 	press("Hand history")
 	check(shows("No completed hands"), "Empty session")
+	club.live.game.merge({"handPhase":"result", "sessionId":"s", "handResult":{
+		"handId":"current", "sessionId":"s", "handNumber":2}}, true)
+	club.page("history", false)
+	check(shows("New result available"), "Notify empty history of the first result")
 	var amounts := [{"accountId":"A", "amount":20}, {"accountId":"B", "amount":20}]
 	var hand := {"sessionId":"s", "handId":"h", "handNumber":2, "completedAt":"2026-12-22T10:30:00Z",
 		"contributions":amounts, "finalStacks":amounts, "winners":["A"], "mode":"practice",
 		"payouts":[{"accountId":"A", "amount":40}, {"accountId":"B", "amount":0}]}
 	fixture.replies[path] = {"hands":[hand], "nextBeforeHandNumber":2}
 	fixture.replies["/api/me"] = {"accountId":"A"}
-	press("Refresh")
+	press("New hand")
 	check(shows("unavailable") and not shows("Alice"), "Reject account switch")
 	fixture.replies["/api/me"] = {"accountId":"B"}
 	press("Retry")
@@ -257,14 +261,28 @@ func check_history(fixture: FixtureSession):
 	old.sessionId = "s"
 	press("Retry")
 	check(shows("Hand 1 ") and not shows("unavailable"), "Retry uses older cursor and clears error")
+	fixture.replies[path] = {"hands":[old], "nextBeforeHandNumber":null}
+	press("Refresh")
+	check(shows("Couldn't refresh") and shows("Hand 1 "), "Reject stale refresh without losing selection")
 	press("Newer")
 	check(shows("Hand 2 "), "Return to newer hand")
-	press("Refresh")
+	fixture.replies[path] = {"hands":[hand], "nextBeforeHandNumber":2}
+	press("Retry")
+	check(club.history.before == 2 and not shows("Couldn't refresh"), "Refresh restores the latest cursor")
+	club.live.game.merge({"handPhase":"result", "sessionId":"s", "handResult":{
+		"handId":"current", "sessionId":"s", "handNumber":3}}, true)
+	club.page("history", false)
+	club.live.game.handPhase = "flop"
+	club.live.game.handResult = null
+	club.page("history", false)
+	press("New hand")
+	check(shows("Couldn't refresh") and club.history.before == 2, "Prompt survives next deal and failed refresh keeps cursor")
 	fixture.replies["/api/me"] = {"accountId":"A"}
 	press("Older")
 	check(shows("History unavailable") and club.history.hands.is_empty() and not shows("Alice"),
 		"Discard cached hands if the account changes during pagination")
 	fixture.replies["/api/me"] = {"accountId":"B"}
+	fixture.replies[path] = {"hands":[hand], "nextBeforeHandNumber":2}
 	press("Retry")
 	check(shows("Hand 2 "), "Reverify identity and restart from latest after account change")
 	fixture.hold = path

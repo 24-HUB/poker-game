@@ -520,6 +520,28 @@ Section 19 supplies the detailed M0/M1 implementation plan. Review it before exe
 
 ## 18. Checkpoint and resumption notes
 
+### G6.19 Godot hand history refresh — 2026-12-24
+
+Branch `codex/g619-history-refresh` from `23b5c2b2`, implementation
+`483beb9f`, mobile spacing `1fda1664`, [PR #66](https://github.com/24-HUB/poker-game/pull/66)
+targeting `dev`. No pending edits. At 13:17 UTC the five-hour window
+had 60% remaining (reset Dec 24 17:17 UTC) and the weekly window 52%
+(reset Dec 27 06:11 UTC).
+
+[Hand history](prototype/web/README.md#hand-history) flags new results
+without changing the selected hand. Failed or stale refreshes preserve
+verified hands and the older-page cursor. No backend change or deployment.
+
+- Frozen install and `pnpm check` passed including typechecks, nine
+  restore checks, 499 package tests and production builds. No lint script.
+- Godot 4.5.1 import, both headless suites, Web export and preparation
+  passed. Local Chromium passed at 1280×720 and 360×640 including the
+  new result, failed refresh and retry. Inspected both layouts and reran
+  Godot and browser tests after correcting mobile button spacing.
+- Removed disposable MongoDB services. Physical devices, hosted games
+  and separate Next.js browser tests skipped for this Godot change.
+- No local blockers. Next review PR #66 CI before manual merge.
+
 ### G6.18 Godot hand history retry — 2026-12-24
 
 Branch `codex/g618-history-retry` from `5a0f3753`, implementation
