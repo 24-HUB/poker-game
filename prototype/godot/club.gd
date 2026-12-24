@@ -983,7 +983,7 @@ func show_history():
 	if history.loading:
 		text_line("Loading completed hands…",285,255,21,16,Palette.MUTED)
 		return
-	if history.failed or history.hands.is_empty():
+	if history.hands.is_empty():
 		text_line("History unavailable" if history.failed else "No completed hands yet",241,205,24,19)
 		button("Retry" if history.failed else "Refresh", Rect2(409,310,218,48), Rect2(104,268,152,46), load_history, true)
 		return
@@ -1025,8 +1025,13 @@ func show_history():
 	var pots = button("Pots", Rect2(408,479,106,48), Rect2(103,437,74,46), select_pot.bind(0), false,17,14)
 	pots.disabled = busy or not history.has_pots(hand)
 	button("Refresh", Rect2(524,479,106,48), Rect2(184,437,74,46), open_history, false,17,14)
-	var older = button("Older", Rect2(640,479,106,48), Rect2(265,437,74,46), select_hand.bind(1), false,17,14)
-	older.disabled = busy or (history.index + 1 == history.hands.size() and not history.before)
+	var at_end: bool = history.index + 1 == history.hands.size()
+	var retry: bool = at_end and history.failed
+	if retry:
+		feedback.text = "Older hands unavailable. Try again."
+	var older = button("Retry" if retry else "Older", Rect2(640,479,106,48), Rect2(265,437,74,46),
+		select_hand.bind(1), retry,17,14)
+	older.disabled = busy or (at_end and not history.before)
 
 
 func history_row(row: int, player: String, change: String, stack: String, color: Color, cards := false):

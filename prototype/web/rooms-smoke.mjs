@@ -66,7 +66,7 @@ async function check(mobile) {
     if (req.url.startsWith("/api/rooms/test/hands?")) {
       assert.equal(req.method, "GET");
       historyReads.push(req.url);
-      if (historyReads.length === 1) return res.writeHead(503).end();
+      if (historyReads.length === 1 || historyReads.length === 3) return res.writeHead(503).end();
       const earlier = req.url.endsWith("&beforeHandNumber=2");
       const hand = earlier ? { ...completedHand, mode: "practice", rewardReceipts: [] }
         : { ...completedHand, handNumber: 2, handId: "second",
@@ -567,6 +567,11 @@ async function check(mobile) {
     await tap(672,502,285,460);
     await expect.poll(() => historyReads.length).toBe(3);
     await wait();
+    assert.ok((await summary()).equals(latest), "An unavailable older page keeps the current hand");
+    await capture("history-retry");
+    await tap(672,502,285,460);
+    await expect.poll(() => historyReads.length).toBe(4);
+    await wait();
     assert.ok(!(await summary()).equals(latest), "Older hand should change the summary");
     const older = await summary();
     await capture("history-older");
@@ -583,14 +588,15 @@ async function check(mobile) {
     await tap(355,502,70,460);
     await wait();
     assert.ok((await summary()).equals(latest), "Newer should restore the latest hand after a live update");
-    assert.deepEqual(historyReads, [historyPath, historyPath, historyPath + "&beforeHandNumber=2"]);
+    const olderPath = historyPath + "&beforeHandNumber=2";
+    assert.deepEqual(historyReads, [historyPath, historyPath, olderPath, olderPath]);
     await tap(630,580,260,540);
     await wait();
     assert.equal(moves().length, 3, "Reviewing a hand must not submit an action");
     await tap(640,35,50,30);
     await wait();
     await tap(518,210,180,164); // Room still offers the same history.
-    await expect.poll(() => historyReads.length).toBe(4);
+    await expect.poll(() => historyReads.length).toBe(5);
     await wait();
     assert.ok((await summary()).equals(latest), "Room and table open the same hand");
     await tap(400,580,98,540); // Return to Room.
@@ -613,7 +619,7 @@ async function check(mobile) {
     await capture("standings");
     const standings = await summary();
     await tap(400,535,98,498);
-    await expect.poll(() => historyReads.length).toBe(5);
+    await expect.poll(() => historyReads.length).toBe(6);
     assert.equal(historyReads.at(-1), historyPath);
     await wait();
     assert.ok((await summary()).equals(latest), "Post-session history must use the completed session");

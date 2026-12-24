@@ -263,7 +263,9 @@ without another request. **Pots** stays disabled when the record lacks
 a breakdown or the amounts do not match the committed payouts.
 
 **Older** loads earlier results when needed. **Newer** revisits results
-already loaded. **Refresh** returns to the latest completed hand.
+already loaded. If earlier results are unavailable, you can still review
+verified hands. Choose **Retry** on the oldest loaded hand to request
+the same page again. **Refresh** returns to the latest completed hand.
 Play continues while you browse. Choose **Back to table** (or **Your turn**)
 to resume. Leaving history clears the results. The client checks the
 signed-in account after each read and discards replies for a closed view.
