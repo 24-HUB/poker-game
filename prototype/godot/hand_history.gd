@@ -12,6 +12,8 @@ var winner_index := -1
 var before := 0
 var loading := false
 var failed := false
+var refresh_failed := false
+var latest_result := 0
 
 
 func _init(account: String, room: Dictionary):
@@ -24,16 +26,16 @@ func matches(account: String, room) -> bool:
 	return owner == account and room != null and room.roomId == room_id and room.sessionId == session_id
 
 
-func path() -> String:
+func path(refresh := false) -> String:
 	var url := "/api/rooms/%s/hands?sessionId=%s" % [room_id.uri_encode(), session_id.uri_encode()]
-	return url if before == 0 else url + "&beforeHandNumber=%d" % before
+	return url if refresh or before == 0 else url + "&beforeHandNumber=%d" % before
 
 
-func append_page(data: Dictionary) -> bool:
+func append_page(data: Dictionary, refresh := false) -> bool:
 	var rows = data.get("hands")
 	if not rows is Array or rows.size() > 20 or not data.has("nextBeforeHandNumber"):
 		return false
-	var last := before
+	var last := 0 if refresh else before
 	for hand in rows:
 		if not hand is Dictionary or hand.get("sessionId") != session_id or not hand.get("handId") is String:
 			return false
@@ -58,6 +60,12 @@ func append_page(data: Dictionary) -> bool:
 	var cursor = data.nextBeforeHandNumber
 	if cursor != null and (rows.is_empty() or cursor != last):
 		return false
+	# Validate the entire replacement before dropping the selected hand and cursor.
+	if refresh:
+		var expected := maxi(latest_result, int(hands[0].handNumber) if hands else 0)
+		if expected > 0 and (rows.is_empty() or rows[0].handNumber < expected):
+			return false
+		hands.clear()
 	before = 0 if cursor == null else last
 	if not rows.is_empty():
 		index = hands.size()

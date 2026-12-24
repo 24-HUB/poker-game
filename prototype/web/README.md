@@ -266,6 +266,10 @@ a breakdown or the amounts do not match the committed payouts.
 already loaded. If earlier results are unavailable, you can still review
 verified hands. Choose **Retry** on the oldest loaded hand to request
 the same page again. **Refresh** returns to the latest completed hand.
+When a newer result arrives, **New hand** replaces **Refresh** without
+changing your selection. Choose it to load the latest results. If the
+refresh fails and your account is still verified, **Retry** repeats the
+refresh while keeping the hands you already loaded available for review.
 Play continues while you browse. Choose **Back to table** (or **Your turn**)
 to resume. Leaving history clears the results. The client checks the
 signed-in account after each read and discards replies for a closed view.

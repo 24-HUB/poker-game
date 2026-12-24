@@ -816,11 +816,11 @@ func open_history():
 	load_history()
 
 
-func load_history():
+func load_history(refresh := false):
 	var visit := history
 	visit.loading = true
 	page("history", false)
-	var data: Dictionary = await session.get_data(visit.path())
+	var data: Dictionary = await session.get_data(visit.path(refresh))
 	if history != visit:
 		return
 	var identity: Dictionary = await session.get_data("/api/me")
@@ -830,9 +830,12 @@ func load_history():
 	if identity.get("accountId") != visit.owner or not visit.matches(session.account_id, history_scope()):
 		visit.hands.clear()
 		visit.before = 0
+		visit.latest_result = 0
+		visit.refresh_failed = false
 		visit.failed = true
 	else:
-		visit.failed = not visit.append_page(data)
+		visit.failed = not visit.append_page(data, refresh)
+		visit.refresh_failed = refresh and visit.failed
 	page("history", false)
 
 
@@ -972,6 +975,10 @@ func table_link(desktop: Rect2, mobile: Rect2, callback: Callable):
 
 
 func show_history():
+	if live.game:
+		var result := LiveView.current_result(live.game)
+		if result and result.sessionId == history.session_id:
+			history.latest_result = maxi(history.latest_result, int(result.handNumber))
 	feedback = text_line("",635,588,17,14,Palette.DANGER)
 	if not history.showing_cards:
 		text_line("Pot details" if history.pot_index >= 0 else "Hand history",99,78,30,24)
@@ -984,8 +991,10 @@ func show_history():
 		text_line("Loading completed hands…",285,255,21,16,Palette.MUTED)
 		return
 	if history.hands.is_empty():
-		text_line("History unavailable" if history.failed else "No completed hands yet",241,205,24,19)
-		button("Retry" if history.failed else "Refresh", Rect2(409,310,218,48), Rect2(104,268,152,46), load_history, true)
+		var notice := "New result available" if history.latest_result else "No completed hands yet"
+		var action := "New hand" if history.latest_result else "Refresh"
+		text_line("History unavailable" if history.failed else notice,241,205,24,19)
+		button("Retry" if history.failed else action, Rect2(409,310,218,48), Rect2(104,268,152,46), load_history.bind(true), true)
 		return
 	var hand: Dictionary = history.hands[history.index]
 	var names := {}
@@ -1024,10 +1033,15 @@ func show_history():
 	newer.disabled = busy or history.index == 0
 	var pots = button("Pots", Rect2(408,479,106,48), Rect2(103,437,74,46), select_pot.bind(0), false,17,14)
 	pots.disabled = busy or not history.has_pots(hand)
-	button("Refresh", Rect2(524,479,106,48), Rect2(184,437,74,46), open_history, false,17,14)
+	var has_new: bool = history.latest_result > history.hands[0].handNumber
+	var refresh_text := "Retry" if history.refresh_failed else ("New hand" if has_new else "Refresh")
+	button(refresh_text, Rect2(524,479,106,48), Rect2(184,437,74,46), load_history.bind(true),
+		has_new or history.refresh_failed, 17, 13 if has_new else 14)
 	var at_end: bool = history.index + 1 == history.hands.size()
-	var retry: bool = at_end and history.failed
-	if retry:
+	var retry: bool = at_end and history.failed and not history.refresh_failed
+	if history.refresh_failed:
+		feedback.text = "Couldn't refresh. Showing loaded hands."
+	elif retry:
 		feedback.text = "Older hands unavailable. Try again."
 	var older = button("Retry" if retry else "Older", Rect2(640,479,106,48), Rect2(265,437,74,46),
 		select_hand.bind(1), retry,17,14)
