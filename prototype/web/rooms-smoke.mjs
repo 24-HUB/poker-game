@@ -57,6 +57,7 @@ async function check(mobile) {
     acquiredAt: "2026-01-01T00:00:00Z",
   });
   const historyReads = [];
+  let completedHand;
   const http = createServer(async (req, res) => {
     const send = data => {
       res.setHeader("Content-Type", "application/json");
@@ -67,9 +68,9 @@ async function check(mobile) {
       historyReads.push(req.url);
       if (historyReads.length === 1) return res.writeHead(503).end();
       const earlier = req.url.endsWith("&beforeHandNumber=2");
-      const hand = earlier ? { ...game.handResult, mode: "practice", rewardReceipts: [] }
-        : { ...game.handResult, handNumber: 2, handId: "second",
-            rewardReceipts: game.handResult.rewardReceipts.map(r => ({ ...r, handId: "second" })) };
+      const hand = earlier ? { ...completedHand, mode: "practice", rewardReceipts: [] }
+        : { ...completedHand, handNumber: 2, handId: "second",
+            rewardReceipts: completedHand.rewardReceipts.map(r => ({ ...r, handId: "second" })) };
       if (!earlier) {
         const winner = hand.winners[0];
         hand.presentation = {
@@ -491,6 +492,7 @@ async function check(mobile) {
           requestedBonus: mobile ? 0 : 1, grantedParticipation: mobile ? 0 : 1, grantedBonus: mobile ? 0 : 1 }],
       },
     });
+    completedHand = game.handResult;
     client.emit("game:snapshot", game);
     await wait();
     await capture("reward");
@@ -566,6 +568,7 @@ async function check(mobile) {
     await expect.poll(() => historyReads.length).toBe(3);
     await wait();
     assert.ok(!(await summary()).equals(latest), "Older hand should change the summary");
+    const older = await summary();
     await capture("history-older");
     game = gameViewSchema.parse({ ...game, snapshotRevision: game.snapshotRevision + 1,
       gameVersion: game.gameVersion + 1, handPhase: "flop", handResult: null, actorAccountId: accountId,
@@ -576,6 +579,7 @@ async function check(mobile) {
     const historyTurn = await returnLabel(true);
     await capture("history-turn");
     await expect.poll(async () => (await returnLabel(true)).equals(historyTurn)).toBe(false);
+    assert.ok((await summary()).equals(older), "Turn updates preserve the selected hand");
     await tap(355,502,70,460);
     await wait();
     assert.ok((await summary()).equals(latest), "Newer should restore the latest hand after a live update");
