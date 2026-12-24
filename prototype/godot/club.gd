@@ -10,6 +10,7 @@ const Portrait = preload("res://ui/portrait.tscn")
 const Card = preload("res://ui/playing_card.tscn")
 const Table = preload("res://table.tscn")
 const LiveTable = preload("res://live_table.tscn")
+const LiveView = preload("res://live_table.gd")
 const DEMO_ROOM = "CLUB08"
 
 @onready var session = $Session
@@ -30,6 +31,7 @@ var fan: Array[Node2D] = []
 var transport
 var live := {}
 var managing := false
+var turn_button: Button
 var history: History
 var collection
 var wallet := {}
@@ -66,6 +68,7 @@ func layout():
 
 
 func page(next: String, animate := true):
+	turn_button = null
 	var values := {}
 	if screen == next:
 		for child in content.get_children():
@@ -246,6 +249,8 @@ func open_lobby():
 
 
 func _process(_delta):
+	if turn_button:
+		update_turn_button()
 	if pull_client and not busy:
 		var change: String = pull_client.read()
 		if not change.is_empty():
@@ -292,6 +297,7 @@ func _process(_delta):
 
 
 func open_table():
+	turn_button = null
 	managing = false
 	canvas.hide()
 	if not table:
@@ -946,6 +952,25 @@ func show_outcome(hand: Dictionary, names: Dictionary, outcome: Dictionary):
 	button("Summary", Rect2(409,479,218,48), Rect2(104,437,152,46), toggle_cards, true)
 
 
+static func return_caption(state: Dictionary, account_id: String, now: int) -> String:
+	if state.status != "ready" or not LiveView.has_control(state) or not LiveView.is_turn(state.game, account_id):
+		return "Back to table"
+	if state.turn_at < 0:
+		return "Your turn"
+	if now >= state.turn_at:
+		return "Back to table"
+	return "Your turn · %ds" % ceili((state.turn_at - now) / 1000.0)
+
+
+func update_turn_button():
+	turn_button.text = return_caption(live, session.account_id, Time.get_ticks_msec())
+
+
+func table_link(desktop: Rect2, mobile: Rect2, callback: Callable):
+	turn_button = button("", desktop, mobile, callback, true)
+	update_turn_button()
+
+
 func show_history():
 	feedback = text_line("",635,588,17,14,Palette.DANGER)
 	if not history.showing_cards:
@@ -954,9 +979,7 @@ func show_history():
 	if live.get("results"):
 		button("Standings", Rect2(526,555,218,52), Rect2(186,518,152,48), page.bind("results", false), true)
 	else:
-		var acting: bool = live.game.actorAccountId == session.account_id and live.room.control.isController
-		button("Your turn" if acting else "Back to table", Rect2(526,555,218,52), Rect2(186,518,152,48),
-			return_to_table, true)
+		table_link(Rect2(526,555,218,52), Rect2(186,518,152,48), return_to_table)
 	if history.loading:
 		text_line("Loading completed hands…",285,255,21,16,Palette.MUTED)
 		return
@@ -1118,7 +1141,7 @@ func live_room(view: Dictionary):
 	if controller:
 		button("Leave room", Rect2(292,545,218,52), Rect2(22,455,152,48), send_room.bind("leave"))
 	if live.game:
-		button("Back to table", Rect2(526,545,218,52), Rect2(186,455,152,48), open_table, true)
+		table_link(Rect2(526,545,218,52), Rect2(186,455,152,48), open_table)
 	elif waiting and controller and view.hostAccountId == session.account_id:
 		var start = button("Start game" if bots.is_empty() else "Start practice", Rect2(526,545,218,52), Rect2(186,455,152,48),
 			func(): transport.play("session:start", "", 0), true)

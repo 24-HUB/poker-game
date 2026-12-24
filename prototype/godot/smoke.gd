@@ -82,7 +82,23 @@ func check_live_clocks(live):
 		"turn_at":Time.get_ticks_msec()+3000, "transition_at":-1}
 	live.present(state, "0")
 	check(not live.dock.locked and live.actor.seconds_left > 0, "Active turn")
+	const Club = preload("res://club.gd")
+	var deadline: int = state.turn_at
+	check(Club.return_caption(state, "0", deadline - 1001) == "Your turn · 2s", "Round up on return button")
+	check(Club.return_caption(state, "0", deadline - 1) == "Your turn · 1s", "Show last second")
+	check(Club.return_caption(state, "0", deadline) == "Back to table", "Stop prompting at expiry")
+	check(Club.return_caption(state, "1", deadline - 1) == "Back to table", "No opponent prompt")
+	state.room.control = {"epoch":2, "isController":true}
+	check(Club.return_caption(state, "0", deadline - 1) == "Back to table", "No stale control prompt")
+	state.room.control = control
+	state.game.presencePaused = true
+	check(Club.return_caption(state, "0", deadline - 1) == "Back to table", "No paused prompt")
+	state.game.presencePaused = false
+	state.turn_at = -1
+	check(Club.return_caption(state, "0", deadline) == "Your turn", "No invented deadline")
+	state.turn_at = deadline
 	state.status = "syncing"
+	check(Club.return_caption(state, "0", deadline - 1) == "Back to table", "No prompt during sync")
 	live.present(state, "0")
 	check(live.get_node("History").disabled, "History waits for synchronization")
 	state.status = "ready"

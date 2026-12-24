@@ -50,12 +50,24 @@ func layout():
 		refresh_table()
 
 
+static func has_control(state: Dictionary) -> bool:
+	var room_control: Dictionary = state.room.control
+	var game_control: Dictionary = state.game.control
+	return room_control.isController and game_control.isController and room_control.epoch == game_control.epoch
+
+
+static func is_turn(view: Dictionary, account_id: String) -> bool:
+	return (view.actorAccountId == account_id and view.handId != null
+		and view.sessionPhase in ["playing","ending"] and not view.get("presencePaused", false)
+		and view.handPhase in ["preflop","flop","turn","river"])
+
+
 func present(state: Dictionary, account_id: String):
 	recipient = account_id
 	var same_turn: bool = not game.is_empty() and game.handId == state.game.handId and game.gameVersion == state.game.gameVersion
 	game = state.game
 	pending = state.status != "ready"
-	controlled = state.room.control.isController and game.control.isController and state.room.control.epoch == game.control.epoch
+	controlled = has_control(state)
 	message = state.message
 	deadline_ms = state.turn_at
 	transition_ms = state.transition_at
@@ -68,9 +80,7 @@ func present(state: Dictionary, account_id: String):
 	var low := int(limits.minRaiseTo) if limits and not limits.shortAllInOnly else high
 	var step := int(limits.amountStep) if limits else 1
 	var initial := int(dock.get_node("Stepper").value) if same_turn else low
-	dock.visible = (controlled and game.actorAccountId == recipient and game.handId != null
-		and game.sessionPhase in ["playing","ending"] and not game.get("presencePaused", false)
-		and game.handPhase in ["preflop","flop","turn","river"])
+	dock.visible = controlled and is_turn(game, recipient)
 	dock.begin(int(legal.callAmount), low, high, step, initial, legal.canFold, legal.canCheck or legal.callAmount > 0,
 		int(game.currentBet), int($Pot.amount))
 	dock.set_locked(pending, pending)

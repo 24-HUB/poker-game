@@ -520,6 +520,29 @@ Section 19 supplies the detailed M0/M1 implementation plan. Review it before exe
 
 ## 18. Checkpoint and resumption notes
 
+### G6.17 Godot turn clock in Room and History — 2026-12-24
+
+Branch `codex/g617-away-clock` from `8a45a7e9`, implementation
+`699a3fdc`, browser fixture `64f864e8`, [PR #64](https://github.com/24-HUB/poker-game/pull/64)
+targeting `dev`. No pending edits. At 12:42 UTC the five-hour window
+had 78% remaining (reset Dec 24 17:17 UTC) and the weekly window 54%
+(reset Dec 27 06:11 UTC).
+
+[Live poker](prototype/web/README.md#live-poker) shows the server’s
+remaining turn time on the return button in Room and Hand history.
+No backend changes or deployment.
+
+- Frozen install passed. The first check required a clean commit.
+  The committed rerun of `pnpm check` passed typechecks, nine restore
+  checks, 499 package tests and production builds. No lint script.
+- Godot 4.5.1 import, headless smoke, Web export and preparation passed.
+  Fixed a fixture that read receipts from an active hand. Chromium passed
+  at 1280×720 and 360×640 including expiry and preserving the selected
+  hand during a turn update. Removed disposable MongoDB services.
+- Physical devices, hosted games and separate Next.js browser tests
+  skipped for this Godot change. No local blockers.
+- Next review PR #64 CI before manual merge.
+
 ### G6.16 Godot table history shortcut — 2026-12-24
 
 Branch `codex/g616-table-history` from `ab5b1ce7`, implementation
