@@ -520,6 +520,28 @@ Section 19 supplies the detailed M0/M1 implementation plan. Review it before exe
 
 ## 18. Checkpoint and resumption notes
 
+### G6.18 Godot hand history retry — 2026-12-24
+
+Branch `codex/g618-history-retry` from `5a0f3753`, implementation
+`970a8b55`, [PR #65](https://github.com/24-HUB/poker-game/pull/65)
+targeting `dev`. No pending edits. At 12:52 UTC the five-hour window
+had 70% remaining (reset Dec 24 17:17 UTC) and the weekly window 53%
+(reset Dec 27 06:11 UTC).
+
+[Hand history](prototype/web/README.md#hand-history) keeps verified
+results available when an older page fails. Retry requests the same
+page. Failed identity checks still clear cached hands. No backend
+changes or deployment.
+
+- Frozen install and `pnpm check` passed including typechecks, nine
+  restore checks, 499 package tests and production builds. No lint script.
+- Godot 4.5.1 import, both headless suites, Web export and preparation
+  passed. Local Chromium passed at 1280×720 and 360×640 including
+  failure and retry with the same cursor. Inspected both layouts.
+- Removed disposable MongoDB services. Physical devices, hosted games
+  and separate Next.js browser tests skipped for this Godot change.
+- No local blockers. Next review PR #65 CI before manual merge.
+
 ### G6.17 Godot turn clock in Room and History — 2026-12-24
 
 Branch `codex/g617-away-clock` from `8a45a7e9`, implementation
