@@ -403,10 +403,17 @@ async function check(mobile) {
     await wait();
     // The room should not grant extra time when returning after a turn expires.
     game.snapshotRevision++;
-    client.emit("game:snapshot", { ...game, deadline: new Date(Date.parse(game.serverTime) + 1500).toISOString() });
+    client.emit("game:snapshot", { ...game, deadline: new Date(Date.parse(game.serverTime) + 4000).toISOString() });
     await wait();
     await tap(640,35,50,30);
-    await page.waitForTimeout(1700);
+    await wait();
+    const returnLabel = history => page.screenshot({ clip: mobile
+      ? { x: 190, y: history ? 528 : 465, width: 144, height: 28 }
+      : { x: 535, y: history ? 566 : 556, width: 200, height: 30 } });
+    const roomTurn = await returnLabel(false);
+    await capture("room-turn");
+    await expect.poll(async () => (await returnLabel(false)).equals(roomTurn)).toBe(false);
+    await page.waitForTimeout(3000);
     await tap(630,570,250,480);
     await wait();
     await tap(360,670,55,600);
@@ -560,9 +567,15 @@ async function check(mobile) {
     await wait();
     assert.ok(!(await summary()).equals(latest), "Older hand should change the summary");
     await capture("history-older");
-    game.snapshotRevision++;
+    game = gameViewSchema.parse({ ...game, snapshotRevision: game.snapshotRevision + 1,
+      gameVersion: game.gameVersion + 1, handPhase: "flop", handResult: null, actorAccountId: accountId,
+      deadline: new Date(Date.parse(game.serverTime) + 30000).toISOString(),
+      legalActions: { canFold: true, canCheck: true, callAmount: 0, raise: null } });
     client.emit("game:snapshot", game);
     await wait();
+    const historyTurn = await returnLabel(true);
+    await capture("history-turn");
+    await expect.poll(async () => (await returnLabel(true)).equals(historyTurn)).toBe(false);
     await tap(355,502,70,460);
     await wait();
     assert.ok((await summary()).equals(latest), "Newer should restore the latest hand after a live update");

@@ -194,7 +194,10 @@ or edit it, then choose **Bet** or **Raise to** to submit. Selecting a
 size alone never sends an action.
 
 The turn clock keeps counting while you visit the room or hand history.
-At zero the client locks the controls and waits for the server. It never
+When you control the table and it’s your turn, the return button shows
+**Your turn** with the seconds left if the server supplied a deadline.
+At zero the button reads **Back to table** again. The client locks the
+action controls and waits for the server. It never
 folds locally. Once a result is confirmed, the table shows the server’s
 countdown to the next hand or the end of the session when available.
 A paused result or practice game takes priority over the countdown.
