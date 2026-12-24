@@ -221,9 +221,11 @@ func check_history(fixture: FixtureSession):
 	fixture.live_rooms = true
 	var path := "/api/rooms/r/hands?sessionId=s"
 	var players := [{"accountId":"A", "displayName":"Alice"}, {"accountId":"B", "displayName":"Ben"}]
-	var room := {"roomId":"r", "sessionId":"s", "title":"Tea", "phase":"playing", "control":{"isController":true},
+	var room := {"roomId":"r", "sessionId":"s", "title":"Tea", "phase":"playing", "control":{"isController":true, "epoch":1},
 		"members":[], "hostAccountId":"A"}
-	club.live = {"status":"ready", "room":room, "message":"", "game":{"actorAccountId":"B", "participants":players}}
+	club.live = {"status":"ready", "room":room, "message":"", "turn_at":-1,
+		"game":{"actorAccountId":"B", "participants":players, "control":room.control,
+			"handId":"current", "sessionPhase":"playing", "handPhase":"flop"}}
 	club.page("live", false)
 	fixture.replies[path] = {"hands":[], "nextBeforeHandNumber":null}
 	press("Hand history")
@@ -244,19 +246,27 @@ func check_history(fixture: FixtureSession):
 	var earlier := path + "&beforeHandNumber=2"
 	fixture.replies[earlier] = {"hands":[hand], "nextBeforeHandNumber":null}
 	press("Older")
-	check(shows("unavailable"), "Reject repeated hand number")
+	check(shows("Older hands unavailable") and shows("Hand 2 "), "Keep summary after rejected duplicate")
 	var old := hand.duplicate()
 	old.handNumber = 1
 	old.handId = "old"
 	old.sessionId = "elsewhere"
 	fixture.replies[earlier].hands = [old]
 	press("Retry")
-	check(shows("unavailable"), "Reject another session")
+	check(shows("Older hands unavailable") and shows("Hand 2 "), "Reject another session without replacing summary")
 	old.sessionId = "s"
 	press("Retry")
-	check(shows("Hand 1 "), "Retry uses older cursor")
+	check(shows("Hand 1 ") and not shows("unavailable"), "Retry uses older cursor and clears error")
 	press("Newer")
 	check(shows("Hand 2 "), "Return to newer hand")
+	press("Refresh")
+	fixture.replies["/api/me"] = {"accountId":"A"}
+	press("Older")
+	check(shows("History unavailable") and club.history.hands.is_empty() and not shows("Alice"),
+		"Discard cached hands if the account changes during pagination")
+	fixture.replies["/api/me"] = {"accountId":"B"}
+	press("Retry")
+	check(shows("Hand 2 "), "Reverify identity and restart from latest after account change")
 	fixture.hold = path
 	press("Refresh")
 	press("Room")
