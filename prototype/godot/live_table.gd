@@ -160,8 +160,8 @@ func refresh_table():
 			actor = seat
 			status = "Acting"
 		# The server retains eliminated participants but deals only to funded seats.
-		var out: bool = game.handId != null and player.stack == 0 and not player.allIn \
-			and not player.folded and player.totalContribution == 0
+		var out: bool = (game.handId != null and player.stack == 0 and not player.allIn
+			and not player.folded and player.totalContribution == 0)
 		if out:
 			status = "Out"
 			if player.accountId == recipient:

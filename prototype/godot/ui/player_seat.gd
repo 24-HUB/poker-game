@@ -78,7 +78,7 @@ func _draw():
 		title = title.left(-2) + "…"
 	label(plate - Vector2(0, 8 if compact else 12), title + suffix, points, INK)
 	label(plate + Vector2(0, 8 if compact else 11), message, 12 if compact else 16, BLUE if local else Palette.MUTED)
-	if not compact and chip_side:
+	if not compact and chip_side and stack > 0:
 		var pile := Vector2(chip_side * 68, 22)
 		chips(pile, 4, BLUE)
 		chips(pile + Vector2(chip_side * 16, 4), 3, Color("ce3451"))
