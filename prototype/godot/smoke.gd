@@ -45,7 +45,7 @@ func check_live_cosmetics():
 	live.game = {"handId": "first", "participants": players, "smallBlindSeat": 1, "bigBlindSeat": 2,
 		"buttonSeat": 0, "actorAccountId": "3", "revealedCards": [], "board": [], "pots": [],
 		"holeCards": [0, 51], "handNumber": 1, "smallBlind": 10, "bigBlind": 20,
-		"handPhase": "preflop", "sessionPhase": "playing"}
+		"handPhase": "preflop", "sessionPhase": "playing", "currentBet": 20}
 	live.refresh_table()
 	var seats = live.get_node("Seats")
 	var opponent = seats.get_child(0)
@@ -87,6 +87,7 @@ func check_live_cosmetics():
 		"Eliminated spectator sees the opponent's combined marker")
 	check(live.recipient_out and hero.status == "Out" and not live.get_node("Cards").get_child(5).visible,
 		"Eliminated recipient watches without private cards")
+	check(live.bet_text(live.game) == "Current bet  20", "Spectators see the street bet")
 	players[0].stack = 500
 	live.game.participants = players
 	live.game.actorAccountId = "3"
@@ -124,6 +125,7 @@ func check_live_clocks(live):
 		"turn_at":Time.get_ticks_msec()+3000, "transition_at":-1}
 	live.present(state, "0")
 	check(not live.dock.locked and live.actor.seconds_left > 0, "Active turn")
+	check(live.bet_text(live.game).is_empty(), "No bet label on an unopened street")
 	const Club = preload("res://club.gd")
 	var deadline: int = state.turn_at
 	check(Club.return_caption(state, "0", deadline - 1001) == "Your turn · 2s", "Round up on return button")
@@ -134,6 +136,8 @@ func check_live_clocks(live):
 	check(Club.return_caption(state, "0", deadline - 1) == "Back to table", "No stale control prompt")
 	state.room.control = control
 	state.game.presencePaused = true
+	state.game.currentBet = 20
+	check(live.bet_text(state.game).is_empty(), "Pause hides the street bet")
 	check(Club.return_caption(state, "0", deadline - 1) == "Back to table", "No paused prompt")
 	state.game.presencePaused = false
 	state.turn_at = -1
@@ -158,6 +162,7 @@ func check_live_clocks(live):
 	live.present(state, "0")
 	check(live.transition_seconds == 5 and not live.dock.visible, "Round up the result countdown without an actor")
 	check(live.phase_text(live.game, 5) == "NEXT HAND IN 5s", "Next hand countdown")
+	check(live.bet_text(live.game).is_empty(), "Result hides the previous bet")
 	live.transition_ms = 0
 	live._process(0)
 	check(live.transition_seconds == 0 and live.game.handPhase == "result", "Wait at zero for server")
@@ -223,6 +228,7 @@ func check_presets(live, state: Dictionary):
 	legal.raise = {"minRaiseTo":40, "maxRaiseTo":200, "shortAllInOnly":false, "amountStep":10}
 	live.present(state, "0")
 	check(dock.buttons[2].text == "Raise to 40", "Checking a blind still allows a raise")
+	check(live.bet_text(live.game) == "Current bet  20", "The table bet can be positive with nothing to call")
 	legal.callAmount = 20
 	legal.canCheck = false
 	live.present(state, "0")

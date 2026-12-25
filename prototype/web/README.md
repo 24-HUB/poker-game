@@ -190,6 +190,12 @@ Seat badges identify the dealer (**D**), small blind (**SB**) and big
 blind (**BB**). When two players are dealt in, the dealer posts the
 small blind and wears **D/SB**, even if eliminated players are watching.
 
+During betting, **Current bet** below the pot shows the highest street
+bet, including for spectators. **Call** shows only the extra chips you
+owe. For example, if you posted 10 and the current bet is 20, you can
+call for 10. The label disappears when the street has no bet or play
+pauses or ends.
+
 When several raise totals are legal, **Min**, **½ pot**, **Pot** and
 **Max** fill in the amount. A pot raise adds the call to the combined
 pots before sizing the raise above the current bet. The client rounds

@@ -482,21 +482,27 @@ async function check(mobile) {
     observe([out(hero), { ...rival, stack: 0, allIn: true }, { ...third, stack: 2960 }], null, rival.seat);
     await expect.poll(async () => (await backs()).equals(equippedBacks)).toBe(true);
     await capture("out-watching");
+    const betLabel = () => page.screenshot({ clip: mobile
+      ? { x: 120, y: 362, width: 120, height: 16 }
+      : { x: 550, y: 446, width: 180, height: 24 } });
+    const watchingBet = await betLabel();
     await tap(360,670,55,600);
     await wait();
     assert.equal(moves().length, 2, "Watching after elimination cannot send a poker action");
     game.actorAccountId = accountId;
+    game.currentBet = 0;
     game.legalActions = { canFold: true, canCheck: true, callAmount: 0, raise: null };
     game.snapshotRevision++;
     client.emit("game:snapshot", game);
-    await wait();
+    await expect.poll(async () => (await betLabel()).equals(watchingBet)).toBe(false);
+    const noBet = await betLabel();
     await tap(640,670,55,600);
     await expect.poll(() => moves().length).toBe(3);
     assert.equal(moves()[2].action.type, mobile ? "fold" : "check");
     const foldWinner = mobile ? "other" : accountId;
     const amounts = (mine, theirs) => [{ accountId, amount: mine }, { accountId: "other", amount: theirs }];
     game = gameViewSchema.parse({
-      ...game, handPhase: "result", actorAccountId: null, deadline: null, snapshotRevision: game.snapshotRevision + 1,
+      ...game, handPhase: "result", currentBet: 20, actorAccountId: null, deadline: null, snapshotRevision: game.snapshotRevision + 1,
       nextTransition: mobile ? "session-end" : "next-hand",
       nextTransitionAt: new Date(Date.parse(game.serverTime) + 5000).toISOString(),
       participants: game.participants.map(player => ({ ...player, folded: player.accountId !== foldWinner,
@@ -523,6 +529,7 @@ async function check(mobile) {
     client.emit("game:snapshot", game);
     await wait();
     await capture("reward");
+    assert.ok((await betLabel()).equals(noBet), "Settlement hides even a nonzero street bet");
     const footer = () => page.screenshot({ clip: mobile
       ? { x: 12, y: 535, width: 336, height: 90 }
       : { x: 230, y: 622, width: 820, height: 80 } });
