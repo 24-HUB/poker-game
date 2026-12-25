@@ -141,12 +141,12 @@ func refresh_table():
 		var slot: int = POSITIONS[players.size()][i]
 		var seat = $Seats.get_child(slot)
 		var badge := ""
-		if player.seat == game.smallBlindSeat:
-			badge = "SB"
-		if player.seat == game.bigBlindSeat:
-			badge = "BB"
 		if player.seat == game.buttonSeat:
-			badge = "D"
+			badge = "D/SB" if player.seat == game.smallBlindSeat else "D"
+		elif player.seat == game.smallBlindSeat:
+			badge = "SB"
+		elif player.seat == game.bigBlindSeat:
+			badge = "BB"
 		seat.show()
 		seat.configure(int(player.seat), player.displayName, player.accountId == recipient, badge, phone, 1 if seat.position.x < center.x else -1)
 		var status := "Bet %d" % player.streetContribution if player.streetContribution else "In hand"
