@@ -186,6 +186,10 @@ Fold, Check, Call or Bet/Raise controls. The amount is the total for
 the street. The server supplies legal limits, the action deadline, pot
 amounts, stacks and your private cards.
 
+Seat badges identify the dealer (**D**), small blind (**SB**) and big
+blind (**BB**). When two players are dealt in, the dealer posts the
+small blind and wears **D/SB**, even if eliminated players are watching.
+
 When several raise totals are legal, **Min**, **½ pot**, **Pot** and
 **Max** fill in the amount. A pot raise adds the call to the combined
 pots before sizing the raise above the current bet. The client rounds

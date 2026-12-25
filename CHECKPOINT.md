@@ -1,4 +1,26 @@
 # Checkpoint — Remaining phases through production
+## G6.25 Godot heads-up blinds — 2026-12-25
+
+Branch `codex/g625-heads-up-blinds` from `44f7f190`, implementation
+`cf876916`, [PR #72](https://github.com/24-HUB/poker-game/pull/72)
+targeting `dev`. No pending implementation edits. At 15:00 UTC the
+five-hour window had 15% remaining (reset Dec 25 17:23 UTC) and the
+weekly window 33% (reset Dec 27 06:11 UTC).
+
+[Live poker](prototype/web/README.md#live-poker) shows D/SB when the
+server assigns both roles to one seat, including when eliminated
+players watch. No gameplay changes or deployment.
+
+- Frozen install and `pnpm check` passed including typechecks, nine
+  restore checks, 499 package tests and production builds. No lint script.
+- Godot 4.5.1 import, both headless suites, Web export and preparation
+  passed. Local Chromium room tests and visual checks passed at
+  1280×720 and 360×640. Removed disposable MongoDB services.
+- Skipped physical devices, hosted play and separate Next.js browser
+  tests for this Godot change.
+- No local blockers. Based on #71 while GitHub still showed #70 open.
+  Next review PR #72 CI before manual merge.
+
 ## G6.24 Godot eliminated seats — 2026-12-25
 
 Branch `codex/g624-eliminated-seats` from `c4ffe111`, implementation

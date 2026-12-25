@@ -50,6 +50,20 @@ func check_live_cosmetics():
 	var seats = live.get_node("Seats")
 	var opponent = seats.get_child(0)
 	var hero = seats.get_child(5)
+	check(hero.marker == "D" and opponent.marker == "SB" and seats.get_child(1).marker == "BB",
+		"Multiway seats show three distinct roles")
+	live.game.participants = players.slice(0, 2)
+	live.game.actorAccountId = "0"
+	live.game.smallBlindSeat = 0
+	live.game.bigBlindSeat = 1
+	live.refresh_table()
+	check(hero.marker == "D/SB" and seats.get_child(1).marker == "BB", "Heads-up dealer posts small blind")
+	live.game.participants = players
+	live.game.actorAccountId = "3"
+	live.game.smallBlindSeat = 1
+	live.game.bigBlindSeat = 2
+	live.refresh_table()
+	check(hero.marker == "D", "Reused seat clears combined marker")
 	check(hero.get_node("Portrait").avatar != null and not hero.hidden_cards, "Local avatar with private faces")
 	check(opponent.hidden_cards and opponent.card_back != null, "Equipped opponent back")
 	players[1].stack = 0
@@ -65,10 +79,18 @@ func check_live_cosmetics():
 	players[1].stack = 500
 	players[0].stack = 0
 	live.game.holeCards = null
+	live.game.participants = players.slice(0, 3)
+	live.game.actorAccountId = "2"
+	live.game.buttonSeat = 1
 	live.refresh_table()
+	check(hero.marker.is_empty() and seats.get_child(1).marker == "D/SB",
+		"Eliminated spectator sees the opponent's combined marker")
 	check(live.recipient_out and hero.status == "Out" and not live.get_node("Cards").get_child(5).visible,
 		"Eliminated recipient watches without private cards")
 	players[0].stack = 500
+	live.game.participants = players
+	live.game.actorAccountId = "3"
+	live.game.buttonSeat = 0
 	live.game.holeCards = [0, 51]
 	live.refresh_table()
 	check(not live.recipient_out and opponent.hidden_cards, "Reused seats clear elimination state")

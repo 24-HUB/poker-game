@@ -88,5 +88,9 @@ func _draw():
 		var badge := Vector2(-28 if compact else -50, -9)
 		if hidden_cards and chip_side < 0:
 			badge.x *= -1
-		draw_circle(badge, 11 if compact else 16, IVORY, true, -1, true)
+		if marker == "D/SB":
+			var bounds := Vector2(32, 22) if compact else Vector2(48, 32)
+			panel(Rect2(badge - bounds / 2, bounds), IVORY, IVORY, int(bounds.y / 2))
+		else:
+			draw_circle(badge, 11 if compact else 16, IVORY, true, -1, true)
 		label(badge, marker, 11 if compact else 14, INK)
