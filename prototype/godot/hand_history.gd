@@ -14,6 +14,7 @@ var loading := false
 var failed := false
 var refresh_failed := false
 var latest_result := 0
+var highlight := {}
 
 
 func _init(account: String, room: Dictionary):
@@ -28,6 +29,9 @@ func matches(account: String, room) -> bool:
 
 func path(refresh := false) -> String:
 	var url := "/api/rooms/%s/hands?sessionId=%s" % [room_id.uri_encode(), session_id.uri_encode()]
+	if highlight:
+		# The history cursor is exclusive. Start at the highlighted hand.
+		return url + "&beforeHandNumber=%d" % (highlight.number + 1)
 	return url if refresh or before == 0 else url + "&beforeHandNumber=%d" % before
 
 
@@ -60,12 +64,15 @@ func append_page(data: Dictionary, refresh := false) -> bool:
 	var cursor = data.nextBeforeHandNumber
 	if cursor != null and (rows.is_empty() or cursor != last):
 		return false
+	if highlight and (rows.is_empty() or rows[0].handNumber != highlight.number or rows[0].handId != highlight.id):
+		return false
 	# Validate the entire replacement before dropping the selected hand and cursor.
 	if refresh:
 		var expected := maxi(latest_result, int(hands[0].handNumber) if hands else 0)
 		if expected > 0 and (rows.is_empty() or rows[0].handNumber < expected):
 			return false
 		hands.clear()
+	highlight = {}
 	before = 0 if cursor == null else last
 	if not rows.is_empty():
 		index = hands.size()
@@ -85,8 +92,8 @@ func session_recap(practice: bool) -> Dictionary:
 	var bonus := 0
 	var gain := 0
 	var loss := 0
-	var gain_hand := 0
-	var loss_hand := 0
+	var gain_hand := {}
+	var loss_hand := {}
 	var confirmed := true
 	for hand in hands:
 		if seen.has(hand.handId):
@@ -106,10 +113,10 @@ func session_recap(practice: bool) -> Dictionary:
 		# Pages are newest first. Keep the latest hand when amounts tie.
 		if net > gain:
 			gain = net
-			gain_hand = int(hand.handNumber)
+			gain_hand = {"number":int(hand.handNumber), "id":hand.handId, "net":net}
 		if net < loss:
 			loss = net
-			loss_hand = int(hand.handNumber)
+			loss_hand = {"number":int(hand.handNumber), "id":hand.handId, "net":net}
 		if not practice:
 			var grant := ticket_grant(hand)
 			if grant.is_empty():
@@ -126,8 +133,7 @@ func session_recap(practice: bool) -> Dictionary:
 	var recap := {
 		"summary":"%d hand%s · You won %d · %s" % [hands.size(), "" if hands.size() == 1 else "s", wins, reward],
 		"solo":wins - shared, "shared":shared,
-		"gain":"Hand %d · +%d" % [gain_hand, gain] if gain else "None",
-		"loss":"Hand %d · %d" % [loss_hand, loss] if loss else "None",
+		"gain":gain_hand, "loss":loss_hand,
 		"reward":reward,
 	}
 	if confirmed and not practice:

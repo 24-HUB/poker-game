@@ -854,19 +854,29 @@ func toggle_recap():
 	page("results", false)
 
 
+func show_highlight(row: int, title: String, highlight: Dictionary, edges: Array):
+	draw_result_row(row, [title, "" if highlight else "None"], edges, Palette.INK)
+	if not highlight:
+		return
+	var desktop := Rect2(537,216 + row * 31,203,46)
+	var mobile := Rect2(190,173 + row * 30,146,44)
+	var link = button("", desktop, mobile, open_history.bind(highlight), false,17,14)
+	link.text = "Hand %d · %+d" % [highlight.number, highlight.net]
+
+
 func show_recap_details():
 	text_line("Your session",99,78,30,24)
 	text_line(recap.summary,149,119,19,14,Palette.BLUE)
 	var edges := [24,186,336] if compact else [296,520,740]
 	draw_result_row(0, ["Sole wins", str(recap.solo)], edges, Palette.INK)
 	draw_result_row(1, ["Wins with others", str(recap.shared)], edges, Palette.INK)
-	draw_result_row(3, ["Biggest chip gain", recap.gain], edges, Palette.INK)
-	draw_result_row(4, ["Biggest chip loss", recap.loss], edges, Palette.INK)
+	show_highlight(3, "Biggest chip gain", recap.gain, edges)
+	show_highlight(5, "Biggest chip loss", recap.loss, edges)
 	if recap.has("participation"):
-		draw_result_row(6, ["Participation tickets", str(recap.participation)], edges, Palette.INK)
-		draw_result_row(7, ["Bonus tickets", str(recap.bonus)], edges, Palette.INK)
+		draw_result_row(7, ["Participation tickets", str(recap.participation)], edges, Palette.INK)
+		draw_result_row(8, ["Bonus tickets", str(recap.bonus)], edges, Palette.INK)
 	else:
-		text_line(recap.reward,419,362,18,14,Palette.MUTED)
+		text_line(recap.reward,440,392,18,14,Palette.MUTED)
 	button("Hand history", Rect2(292,511,218,52), Rect2(22,475,152,48), open_history)
 	button("Standings", Rect2(526,511,218,52), Rect2(186,475,152,48), toggle_recap, true)
 
@@ -901,8 +911,9 @@ func history_scope():
 	return live.get("results") if live.get("results") else live.room
 
 
-func open_history():
+func open_history(highlight := {}):
 	history = History.new(session.account_id, history_scope())
+	history.highlight = highlight
 	load_history()
 
 
