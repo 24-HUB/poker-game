@@ -33,6 +33,8 @@ var live := {}
 var managing := false
 var turn_button: Button
 var history: History
+var recap_visit: History
+var recap_text := ""
 var collection
 var wallet := {}
 var wallet_visit := 0
@@ -82,6 +84,9 @@ func page(next: String, animate := true):
 		child.queue_free()
 	if next != "history":
 		history = null
+	if next != "results":
+		recap_visit = null
+		recap_text = ""
 	if next != "collection":
 		collection = null
 	if next != "tickets" and screen == "tickets":
@@ -826,6 +831,41 @@ func show_results():
 	text_line("Practice · No tickets" if practice else "Chips reset next session",435,388,18,14,Palette.MUTED)
 	button("Hand history", Rect2(292,511,218,52), Rect2(22,475,152,48), open_history)
 	button("Room", Rect2(526,511,218,52), Rect2(186,475,152,48), page.bind("live", false), true)
+	if recap_text:
+		text_line(recap_text,583,538,18,14,Palette.BLUE)
+	elif recap_visit and recap_visit.loading:
+		text_line("Loading your recap…",583,538,18,14,Palette.MUTED)
+	else:
+		button("Retry recap" if recap_visit else "Session recap", Rect2(409,577,218,46),
+			Rect2(104,536,152,44), load_recap, false,17,15)
+		if recap_visit:
+			feedback.text = "Session recap unavailable."
+
+
+func load_recap():
+	var visit := History.new(session.account_id, live.results)
+	recap_visit = visit
+	visit.loading = true
+	page("results", false)
+	while true:
+		var data: Dictionary = await session.get_data(visit.path())
+		if recap_visit != visit:
+			return
+		var previous_count := visit.hands.size()
+		if not visit.matches(session.account_id, live.get("results")) or not visit.append_page(data):
+			break
+		if previous_count and visit.hands.size() == previous_count:
+			break
+		if not visit.before:
+			var identity: Dictionary = await session.get_data("/api/me")
+			if recap_visit != visit:
+				return
+			if identity.get("accountId") == visit.owner and visit.matches(session.account_id, live.get("results")):
+				recap_text = visit.session_recap(live.results.get("mode") == "practice")
+			break
+	visit.hands.clear()
+	visit.loading = false
+	page("results", false)
 
 
 func history_scope():

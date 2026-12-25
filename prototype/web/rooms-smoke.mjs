@@ -72,6 +72,9 @@ async function check(mobile) {
         return send(handHistorySchema.parse({ hands: [thirdHand], nextBeforeHandNumber: 3 }));
       }
       const earlier = req.url.endsWith("&beforeHandNumber=2");
+      if (thirdHand && earlier) {
+        return send(handHistorySchema.parse({ hands: [completedHand], nextBeforeHandNumber: null }));
+      }
       const hand = earlier ? { ...completedHand, mode: "practice", rewardReceipts: [] }
         : { ...completedHand, handNumber: 2, handId: "second",
             rewardReceipts: completedHand.rewardReceipts.map(r => ({ ...r, handId: "second" })) };
@@ -649,8 +652,15 @@ async function check(mobile) {
     await wait();
     await capture("standings");
     const standings = await summary();
+    assert.equal(historyReads.length, 7, "Standings wait for a recap request");
+    await tap(518,600,180,558);
+    await expect.poll(() => historyReads.length).toBe(10);
+    assert.deepEqual(historyReads.slice(7), [historyPath, historyPath + "&beforeHandNumber=3", olderPath]);
+    await wait();
+    await capture("recap");
+    assert.ok((await summary()).equals(standings), "Recap keeps the final standings visible");
     await tap(400,535,98,498);
-    await expect.poll(() => historyReads.length).toBe(8);
+    await expect.poll(() => historyReads.length).toBe(11);
     assert.equal(historyReads.at(-1), historyPath);
     await wait();
     assert.ok((await summary()).equals(refreshed), "Post-session history must use the completed session");
