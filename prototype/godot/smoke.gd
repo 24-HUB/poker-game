@@ -39,7 +39,7 @@ func check_live_cosmetics():
 	var players := []
 	for i in 6:
 		players.append({"accountId": str(i), "seat": i, "displayName": "Seat", "stack": 500,
-			"connected": true, "folded": false, "allIn": false, "streetContribution": 0,
+			"connected": true, "folded": false, "allIn": false, "streetContribution": 0, "totalContribution": 0,
 			"equipment": {"avatar": avatar, "cardBack": back}})
 	live.recipient = "0"
 	live.game = {"handId": "first", "participants": players, "smallBlindSeat": 1, "bigBlindSeat": 2,
@@ -52,6 +52,26 @@ func check_live_cosmetics():
 	var hero = seats.get_child(5)
 	check(hero.get_node("Portrait").avatar != null and not hero.hidden_cards, "Local avatar with private faces")
 	check(opponent.hidden_cards and opponent.card_back != null, "Equipped opponent back")
+	players[1].stack = 0
+	players[1].allIn = true
+	players[1].totalContribution = 10
+	live.refresh_table()
+	check(opponent.hidden_cards and opponent.status == "All-in", "A short blind stays in the hand")
+	players[1].allIn = false
+	players[1].totalContribution = 0
+	live.refresh_table()
+	check(opponent.status == "Out" and not opponent.hidden_cards and opponent.card_back == null,
+		"Eliminated seats have no card backs")
+	players[1].stack = 500
+	players[0].stack = 0
+	live.game.holeCards = null
+	live.refresh_table()
+	check(live.recipient_out and hero.status == "Out" and not live.get_node("Cards").get_child(5).visible,
+		"Eliminated recipient watches without private cards")
+	players[0].stack = 500
+	live.game.holeCards = [0, 51]
+	live.refresh_table()
+	check(not live.recipient_out and opponent.hidden_cards, "Reused seats clear elimination state")
 	check(live.get_node("Cards").get_child(5).rank == "2", "Equipment must preserve private faces")
 	players[1].folded = true
 	live.game.revealedCards = [{"accountId": "2", "cards": [1, 2]}]

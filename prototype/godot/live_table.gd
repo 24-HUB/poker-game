@@ -20,6 +20,7 @@ var transition_seconds := -1
 var actor
 var controlled := false
 var pending := false
+var recipient_out := false
 
 
 func _ready():
@@ -125,6 +126,7 @@ func cosmetic(equipment: Dictionary, slot: String) -> Texture2D:
 
 func refresh_table():
 	actor = null
+	recipient_out = false
 	var result := current_result(game)
 	for seat in $Seats.get_children():
 		seat.hide()
@@ -157,7 +159,14 @@ func refresh_table():
 		if player.accountId == game.actorAccountId:
 			actor = seat
 			status = "Acting"
-		var concealed: bool = game.handId != null and player.accountId != recipient and not player.folded
+		# The server retains eliminated participants but deals only to funded seats.
+		var out: bool = game.handId != null and player.stack == 0 and not player.allIn \
+			and not player.folded and player.totalContribution == 0
+		if out:
+			status = "Out"
+			if player.accountId == recipient:
+				recipient_out = true
+		var concealed: bool = game.handId != null and player.accountId != recipient and not player.folded and not out
 		for reveal in game.revealedCards:
 			if reveal.accountId == player.accountId:
 				concealed = false
@@ -331,6 +340,8 @@ func _draw():
 		return
 	if note.is_empty() and not controlled:
 		note = "Watching · Use Room to take control"
+	if note.is_empty() and recipient_out:
+		note = "Out of chips · Watching this session"
 	if note.is_empty() and not dock.visible:
 		note = "Waiting for the next action"
 	if note and dock.visible:

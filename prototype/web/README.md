@@ -208,6 +208,11 @@ contribution) and your ticket receipt. A split pot and separate side-pot
 winners have distinct labels. The panel clears on the next hand.
 The server advances hands and settles the session.
 
+Players who ran out of chips in an earlier hand stay at the table marked
+**Out**, without card backs. They can watch the session and open history.
+An **All-in** player with zero chips is still in the current hand and
+keeps their cards until the hand ends.
+
 Each seat uses the avatar in the server's hand snapshot. Opponents still
 in the hand show two card backs until their cards are revealed. Equipment
 changes take effect on the next hand. Reconnecting restores the same hand

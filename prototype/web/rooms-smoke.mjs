@@ -466,6 +466,25 @@ async function check(mobile) {
     await tap(360,670,55,600);
     await wait();
     assert.equal(moves().length, 2);
+    // A zero stack can mean either an all-in bet or elimination in a prior hand.
+    const [hero, rival] = game.participants;
+    const third = { ...rival, accountId: "third", displayName: "Ren", seat: 3, stack: 1980 };
+    const out = player => ({ ...player, stack: 0, totalContribution: 0 });
+    const observe = (participants, holeCards, smallBlindSeat) => client.emit("game:snapshot", gameViewSchema.parse({
+      ...game, snapshotRevision: ++game.snapshotRevision, participants, holeCards,
+      actorAccountId: "third", buttonSeat: smallBlindSeat, smallBlindSeat, bigBlindSeat: 3,
+      pots: [{ amount: 40, eligibleAccountIds: participants.filter(p => p.totalContribution).map(p => p.accountId) }],
+      legalActions: { canFold: false, canCheck: false, callAmount: 0, raise: null },
+    }));
+    observe([hero, out(rival), third], game.holeCards, hero.seat);
+    await expect.poll(async () => (await backs()).equals(equippedBacks)).toBe(false);
+    await capture("out-opponent");
+    observe([out(hero), { ...rival, stack: 0, allIn: true }, { ...third, stack: 2960 }], null, rival.seat);
+    await expect.poll(async () => (await backs()).equals(equippedBacks)).toBe(true);
+    await capture("out-watching");
+    await tap(360,670,55,600);
+    await wait();
+    assert.equal(moves().length, 2, "Watching after elimination cannot send a poker action");
     game.actorAccountId = accountId;
     game.legalActions = { canFold: true, canCheck: true, callAmount: 0, raise: null };
     game.snapshotRevision++;
