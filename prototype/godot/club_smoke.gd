@@ -303,6 +303,14 @@ func check_history(fixture: FixtureSession):
 	press("Standings")
 	check(shows("Final standings") and shows("You") and shows("Bot 1") and shows("No tickets"), "Practice standings")
 	check(shows("#1") and not shows("#2") and shows("#3"), "Tied leaders share first place")
+	check(shows("Net chips") and shows("+500") and shows("-1000"), "Include tied and eliminated players in session net")
+	check(club.session_start_stack([{"stack":125}, {"stack":375}]) == 250, "Derive the start from all stacks")
+	check(club.session_start_stack([{"stack":124}, {"stack":375}]) == -1, "Never round an inconsistent total")
+	club.live.results.participants[0].stack = 1501
+	club.page("results", false)
+	check(shows("—") and not shows("+500"), "Keep standings without inventing net chips")
+	club.live.results.participants[0].stack = 1500
+	club.page("results", false)
 	press("Hand history")
 	check(shows("Hand 2 ") and shows("Alice"), "Use the completed session for history")
 	press("Standings")

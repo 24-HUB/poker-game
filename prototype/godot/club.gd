@@ -779,6 +779,24 @@ func lobby():
 			back()
 
 
+static func session_start_stack(players: Array) -> int:
+	# Membership is fixed and all chips remain in the equal-stack session.
+	if players.size() < 2:
+		return -1
+	var total := 0
+	for player in players:
+		total += int(player.stack)
+	if total <= 0 or total % players.size() != 0:
+		return -1
+	@warning_ignore("integer_division")
+	return total / players.size()
+
+
+func standings_row(row: int, player: String, place: String, chips: String, net: String, color: Color):
+	var edges := [24,145,194,254,336] if compact else [296,472,535,624,740]
+	draw_result_row(row, [player, place, chips, net], edges, color)
+
+
 func show_results():
 	var result: Dictionary = live.results
 	feedback = text_line("",635,588,17,14,Palette.DANGER)
@@ -791,7 +809,8 @@ func show_results():
 		"RESTARTED": "The server restarted",
 	}
 	text_line(reasons.get(result.reason, "Session complete"),149,119,19,15,Palette.MUTED)
-	history_row(-1, "Player", "Place", "Chips", Palette.MUTED)
+	var start := session_start_stack(result.participants)
+	standings_row(-1, "Player", "Place", "Chips", "Net chips", Palette.MUTED)
 	var place_number := 0
 	var previous_stack := -1
 	for i in result.participants.size():
@@ -800,7 +819,9 @@ func show_results():
 			place_number = i + 1
 			previous_stack = int(player.stack)
 		var title: String = "You" if player.accountId == session.account_id else player.displayName
-		history_row(i, title, "#%d" % place_number, str(int(player.stack)), Palette.BLUE if player.leader else Palette.INK)
+		var stack := int(player.stack)
+		var net := "—" if start < 0 else ("0" if stack == start else "%+d" % (stack - start))
+		standings_row(i, title, "#%d" % place_number, str(stack), net, Palette.BLUE if player.leader else Palette.INK)
 	var practice: bool = result.mode == "practice"
 	text_line("Practice · No tickets" if practice else "Chips reset next session",435,388,18,14,Palette.MUTED)
 	button("Hand history", Rect2(292,511,218,52), Rect2(22,475,152,48), open_history)
@@ -1054,8 +1075,12 @@ func history_row(row: int, player: String, change: String, stack: String, color:
 	var edges := [24,173,260,336] if compact else [296,506,630,740]
 	if cards:
 		edges = [24,116,172,336] if compact else [296,448,522,740]
-	for i in 3:
-		var cell := text_line([player, change, stack][i], 223+row*31, 182+row*30, 18,14,color)
+	draw_result_row(row, [player, change, stack], edges, color, cards)
+
+
+func draw_result_row(row: int, values: Array, edges: Array, color: Color, cards := false):
+	for i in values.size():
+		var cell := text_line(values[i], 223+row*31, 182+row*30, 18,14,color)
 		if cards and row >= 0:
 			cell.position.y = (180 if compact else 222) + row * (41 if compact else 42)
 			cell.size.y = 41
