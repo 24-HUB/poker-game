@@ -57,10 +57,20 @@ static func has_control(state: Dictionary) -> bool:
 	return room_control.isController and game_control.isController and room_control.epoch == game_control.epoch
 
 
-static func is_turn(view: Dictionary, account_id: String) -> bool:
-	return (view.actorAccountId == account_id and view.handId != null
+static func betting_active(view: Dictionary) -> bool:
+	return (view.handId != null
 		and view.sessionPhase in ["playing","ending"] and not view.get("presencePaused", false)
 		and view.handPhase in ["preflop","flop","turn","river"])
+
+
+static func is_turn(view: Dictionary, account_id: String) -> bool:
+	return view.actorAccountId == account_id and betting_active(view)
+
+
+static func bet_text(view: Dictionary) -> String:
+	if not betting_active(view) or view.currentBet == 0:
+		return ""
+	return "Current bet  %d" % view.currentBet
 
 
 func present(state: Dictionary, account_id: String):
@@ -333,6 +343,9 @@ func _draw():
 		return
 	backdrop("#%d    /    %d · %d" % [game.handNumber, game.smallBlind, game.bigBlind])
 	label(Vector2(180,224) if phone else Vector2(640,232), phase_text(game, transition_seconds), 13 if phone else 17, IVORY)
+	var bet := bet_text(game)
+	if bet:
+		label($Pot.position + Vector2(0, 23 if phone else 34), bet, 13 if phone else 18, IVORY)
 	var note := message
 	var result := current_result(game)
 	if result and not dock.visible and note.is_empty():
