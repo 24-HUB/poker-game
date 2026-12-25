@@ -1,4 +1,25 @@
 # Checkpoint — Remaining phases through production
+## G6.26 Godot current street bet — 2026-12-25
+
+Branch `codex/g626-current-bet` from `915c194b`, implementation
+`23b6e568`, [PR #73](https://github.com/24-HUB/poker-game/pull/73)
+targeting `dev`. No pending implementation edits. At 15:27 UTC the
+five-hour window had 10% remaining (reset Dec 25 17:23 UTC) and the
+weekly window 32% (reset Dec 27 06:11 UTC).
+
+[Live poker](prototype/web/README.md#live-poker) shows the server's
+current street bet below the pot during betting. Zero bets, pauses and
+results clear the label. No changes to game rules or deployment.
+
+- Frozen install and `pnpm check` passed including typechecks, nine
+  restore checks, 499 package tests and production builds. No lint script.
+- Godot 4.5.1 import, both headless suites, Web export and preparation
+  passed. Local Chromium room tests and visual checks passed at
+  1280×720 and 360×640. Removed disposable MongoDB services.
+- Skipped physical devices, hosted play and separate Next.js browser
+  tests for this Godot change.
+- No local blockers. Next review PR #73 CI before manual merge.
+
 ## G6.25 Godot heads-up blinds — 2026-12-25
 
 Branch `codex/g625-heads-up-blinds` from `44f7f190`, implementation
