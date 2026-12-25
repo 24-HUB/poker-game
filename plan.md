@@ -519,6 +519,28 @@ Implementation prerequisites are concrete: prove the Cloudflare frontend/runtime
 Section 19 supplies the detailed M0/M1 implementation plan. Review it before execution. Build subsequent milestones sequentially, each with a usable frontend slice and its acceptance evidence. Keep all future implementation on a separate development branch so this planning branch retains its single-file purpose. This design task creates no application code, provider accounts, deployed resources, or paid subscriptions.
 
 ## 18. Checkpoint and resumption notes
+### G6.24 Godot eliminated seats — 2026-12-25
+
+Branch `codex/g624-eliminated-seats` from `c4ffe111`, implementation
+`d6023b57`, chip display `c36716b2`, [PR #71](https://github.com/24-HUB/poker-game/pull/71)
+targeting `dev`. No pending edits. At 14:15 UTC the five-hour window
+had 24% remaining (reset Dec 25 17:23 UTC) and the weekly window 34%
+(reset Dec 27 06:11 UTC).
+
+[Live poker](prototype/web/README.md#live-poker) marks previously
+eliminated seats Out without card backs. All-in players keep their
+cards. Zero stacks have no decorative chips. No backend change or
+deployment.
+
+- Frozen install and `pnpm check` passed including typechecks, nine
+  restore checks, 499 package tests and production builds. No lint script.
+- Godot 4.5.1 import, both headless suites, Web export and preparation
+  passed. Inspected local Chromium at 1280×720 and 360×640. Reran
+  Godot and browser checks after removing chips from empty stacks.
+- Removed disposable MongoDB services. Physical devices, hosted games
+  and separate Next.js browser tests skipped for this Godot change.
+- Tested independently on latest dev at #69. GitHub still reported #70
+  open during verification. Next review PR #71 CI before manual merge.
 
 ### G6.22 Godot session recap details — 2026-12-25
 
