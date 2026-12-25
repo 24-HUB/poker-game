@@ -672,7 +672,7 @@ async function check(mobile) {
     await tap(518,647,180,596);
     await wait();
     assert.ok((await summary()).equals(details), "Reopen the same recap details");
-    await tap(640,332,263,345); // Desktop gain and mobile loss both occurred on hand 3.
+    await tap(640,301,263,345); // Desktop gain and mobile loss both occurred on hand 3.
     await expect.poll(() => historyReads.length).toBe(11);
     assert.equal(historyReads.at(-1), historyPath + "&beforeHandNumber=4");
     await wait();

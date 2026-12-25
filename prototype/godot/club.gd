@@ -868,13 +868,15 @@ func show_recap_details():
 	text_line("Your session",99,78,30,24)
 	text_line(recap.summary,149,119,19,14,Palette.BLUE)
 	var edges := [24,186,336] if compact else [296,520,740]
-	draw_result_row(0, ["Sole wins", str(recap.solo)], edges, Palette.INK)
-	draw_result_row(1, ["Wins with others", str(recap.shared)], edges, Palette.INK)
-	show_highlight(3, "Biggest chip gain", recap.gain, edges)
-	show_highlight(5, "Biggest chip loss", recap.loss, edges)
+	# Leave the desktop divider above the navigation buttons clear.
+	var first := 0 if compact else -1
+	draw_result_row(first, ["Sole wins", str(recap.solo)], edges, Palette.INK)
+	draw_result_row(first + 1, ["Wins with others", str(recap.shared)], edges, Palette.INK)
+	show_highlight(first + 3, "Biggest chip gain", recap.gain, edges)
+	show_highlight(first + 5, "Biggest chip loss", recap.loss, edges)
 	if recap.has("participation"):
-		draw_result_row(7, ["Participation tickets", str(recap.participation)], edges, Palette.INK)
-		draw_result_row(8, ["Bonus tickets", str(recap.bonus)], edges, Palette.INK)
+		draw_result_row(first + 7, ["Participation tickets", str(recap.participation)], edges, Palette.INK)
+		draw_result_row(first + 8, ["Bonus tickets", str(recap.bonus)], edges, Palette.INK)
 	else:
 		text_line(recap.reward,440,392,18,14,Palette.MUTED)
 	button("Hand history", Rect2(292,511,218,52), Rect2(22,475,152,48), open_history)
