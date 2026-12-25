@@ -311,6 +311,43 @@ func check_history(fixture: FixtureSession):
 	check(shows("—") and not shows("+500"), "Keep standings without inventing net chips")
 	club.live.results.participants[0].stack = 1500
 	club.page("results", false)
+	fixture.replies[earlier] = {}
+	press("Session recap")
+	check(shows("recap unavailable") and not shows("You won"), "Never show a partial recap")
+	fixture.replies[earlier] = {"hands":[old], "nextBeforeHandNumber":null}
+	press("Retry recap")
+	check(shows("2 hands · You won 0 · No tickets"), "Practice recap follows the older cursor")
+	press("Room")
+	press("Standings")
+	club.live.results.mode = "standard"
+	hand.mode = "standard"
+	old.mode = "standard"
+	old.winners = ["A", "B"]
+	hand.rewardReceipts = [{"handId":"h", "accountId":"B", "reason":"AWARDED",
+		"requestedBonus":0, "grantedParticipation":1, "grantedBonus":0}]
+	old.rewardReceipts = [{"handId":"old", "accountId":"B", "reason":"AWARDED",
+		"requestedBonus":1, "grantedParticipation":1, "grantedBonus":1}]
+	fixture.replies["/api/me"] = {"accountId":"A"}
+	press("Session recap")
+	check(shows("recap unavailable") and not shows("You won"), "Account switch hides recap")
+	fixture.replies["/api/me"] = {"accountId":"B"}
+	press("Retry recap")
+	check(shows("2 hands · You won 1 · 3 tickets"), "Count shared wins and committed grants")
+	check(club.recap_visit.hands.is_empty(), "Discard hand details after recap")
+	press("Room")
+	press("Standings")
+	old.rewardReceipts[0].accountId = "A"
+	press("Session recap")
+	check(shows("Tickets unconfirmed"), "Do not count another player's receipt or show a partial total")
+	press("Room")
+	press("Standings")
+	fixture.hold = earlier
+	press("Session recap")
+	press("Room")
+	fixture.hold = ""
+	fixture.released.emit()
+	check(club.screen == "live" and club.recap_visit == null, "Ignore late recap after navigation")
+	press("Standings")
 	press("Hand history")
 	check(shows("Hand 2 ") and shows("Alice"), "Use the completed session for history")
 	press("Standings")

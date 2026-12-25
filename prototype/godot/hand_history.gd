@@ -73,6 +73,51 @@ func append_page(data: Dictionary, refresh := false) -> bool:
 	return true
 
 
+func session_recap(practice: bool) -> String:
+	if before:
+		return ""
+	if hands.is_empty():
+		return "No completed hands"
+	var seen := {}
+	var wins := 0
+	var tickets := 0
+	var confirmed := true
+	for hand in hands:
+		if seen.has(hand.handId):
+			return ""
+		seen[hand.handId] = true
+		if owner in hand.winners:
+			wins += 1
+		if not practice:
+			var grant := ticket_grant(hand)
+			if grant < 0:
+				confirmed = false
+			else:
+				tickets += grant
+	var reward := "Tickets unconfirmed"
+	if practice:
+		reward = "No tickets"
+	elif confirmed:
+		reward = "%d ticket%s" % [tickets, "" if tickets == 1 else "s"]
+	return "%d hand%s · You won %d · %s" % [hands.size(), "" if hands.size() == 1 else "s", wins, reward]
+
+
+func ticket_grant(hand: Dictionary) -> int:
+	var receipts = hand.get("rewardReceipts")
+	if not receipts is Array or receipts.size() != 1 or not receipts[0] is Dictionary:
+		return -1
+	var receipt: Dictionary = receipts[0]
+	if receipt.get("accountId") != owner or receipt.get("handId") != hand.handId:
+		return -1
+	var total := 0
+	for field in ["grantedParticipation", "grantedBonus"]:
+		var amount = receipt.get(field)
+		if not (amount is float or amount is int) or amount < 0 or amount != floor(amount):
+			return -1
+		total += int(amount)
+	return total
+
+
 func valid_entry(entry) -> bool:
 	if not entry is Dictionary or not entry.get("accountId") is String:
 		return false

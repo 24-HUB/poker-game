@@ -233,6 +233,13 @@ with zero chips. A dash means the final totals don't give a valid equal
 starting stack. Choose **Hand history** to review the completed session
 or **Room** to return to the waiting room. **Standings** reopens the result.
 
+Choose **Session recap** to see the number of completed hands, how many
+you won (including shared wins), and the tickets you earned. It reads
+all pages of the completed session and checks the signed-in account
+before displaying totals. Missing or mismatched receipts show **Tickets
+unconfirmed**. Practice awards no tickets. **Retry recap** starts over
+after a failed read. Leaving standings clears the recap.
+
 This view lasts until the next session starts, you leave the room, or the
 connection closes. Reloading clears the summary. The client keeps only the
 standings and session details for this view. Chips reset next session.

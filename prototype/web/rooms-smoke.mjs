@@ -72,6 +72,9 @@ async function check(mobile) {
         return send(handHistorySchema.parse({ hands: [thirdHand], nextBeforeHandNumber: 3 }));
       }
       const earlier = req.url.endsWith("&beforeHandNumber=2");
+      if (thirdHand && earlier) {
+        return send(handHistorySchema.parse({ hands: [completedHand], nextBeforeHandNumber: null }));
+      }
       const hand = earlier ? { ...completedHand, mode: "practice", rewardReceipts: [] }
         : { ...completedHand, handNumber: 2, handId: "second",
             rewardReceipts: completedHand.rewardReceipts.map(r => ({ ...r, handId: "second" })) };
@@ -104,6 +107,7 @@ async function check(mobile) {
           detail.board = [8, 9, 10, 11, 12];
           hand.revealedCards[1].cards = [21, 22];
           hand.winners = [accountId, "other"];
+          hand.rewardReceipts = hand.rewardReceipts.map(r => ({ ...r, requestedBonus: 0, grantedBonus: 0 }));
           hand.payouts = hand.winners.map(accountId => ({ accountId, amount: 20 }));
           hand.finalStacks = hand.winners.map(accountId => ({ accountId, amount: 1000 }));
           detail.pots[0].winners = hand.winners;
@@ -630,17 +634,17 @@ async function check(mobile) {
       await expect.poll(() => poker.at(-1).type).toBe("session:end");
       await wait();
     }
-    // Exercise all six rows on mobile, including a tie, a flat stack and a bust.
+    // Two won folds and a split on desktop, three lost hands on mobile.
     const extra = mobile ? [0, 3, 4, 5].map((seat, i) => ({
       ...game.participants[1], seat, accountId: "extra-" + seat,
-      displayName: ["Long display name", "Ren", "Mei", "Kai"][i], stack: [1400, 1000, 600, 0][i],
+      displayName: ["Long display name", "Ren", "Mei", "Kai"][i], stack: 1000,
     })) : [];
     const final = gameViewSchema.parse({ ...game, sessionPhase: "ended", snapshotRevision: game.snapshotRevision + 1,
       participants: [...game.participants, ...extra],
       sessionResult: { sessionId: room.sessionId, roomId: room.roomId, endedAt: new Date().toISOString(),
-        reason: "HOST_ENDED", leaderAccountIds: mobile ? [accountId, "other"] : ["other"],
-        standings: [{ accountId, seat: 1, stack: mobile ? 1500 : 900 },
-          { accountId: "other", seat: 2, stack: mobile ? 1500 : 1100 },
+        reason: "HOST_ENDED", leaderAccountIds: [mobile ? "other" : accountId],
+        standings: [{ accountId, seat: 1, stack: mobile ? 940 : 1040 },
+          { accountId: "other", seat: 2, stack: mobile ? 1060 : 960 },
           ...extra.map(({ accountId, seat, stack }) => ({ accountId, seat, stack }))] } });
     if (mobile) client.emit("game:snapshot", final);
     Object.assign(room, { phase: "waiting", sessionId: null, revision: 14 });
@@ -649,8 +653,15 @@ async function check(mobile) {
     await wait();
     await capture("standings");
     const standings = await summary();
+    assert.equal(historyReads.length, 7, "Standings wait for a recap request");
+    await tap(518,600,180,558);
+    await expect.poll(() => historyReads.length).toBe(10);
+    assert.deepEqual(historyReads.slice(7), [historyPath, historyPath + "&beforeHandNumber=3", olderPath]);
+    await wait();
+    await capture("recap");
+    assert.ok((await summary()).equals(standings), "Recap keeps the final standings visible");
     await tap(400,535,98,498);
-    await expect.poll(() => historyReads.length).toBe(8);
+    await expect.poll(() => historyReads.length).toBe(11);
     assert.equal(historyReads.at(-1), historyPath);
     await wait();
     assert.ok((await summary()).equals(refreshed), "Post-session history must use the completed session");
