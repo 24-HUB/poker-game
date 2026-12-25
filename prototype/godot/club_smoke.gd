@@ -317,12 +317,17 @@ func check_history(fixture: FixtureSession):
 	fixture.replies[earlier] = {"hands":[old], "nextBeforeHandNumber":null}
 	press("Retry recap")
 	check(shows("2 hands · You won 0 · No tickets"), "Practice recap follows the older cursor")
+	press("Details")
+	check(shows("Hand 2 · -20") and shows("None"), "Use most recent tied loss and no invented gain")
+	check(not shows("Bonus tickets"), "No ticket breakdown in practice")
+	press("Standings")
 	press("Room")
 	press("Standings")
 	club.live.results.mode = "standard"
 	hand.mode = "standard"
 	old.mode = "standard"
 	old.winners = ["A", "B"]
+	old.payouts = [{"accountId":"A", "amount":10}, {"accountId":"B", "amount":30}]
 	hand.rewardReceipts = [{"handId":"h", "accountId":"B", "reason":"AWARDED",
 		"requestedBonus":0, "grantedParticipation":1, "grantedBonus":0}]
 	old.rewardReceipts = [{"handId":"old", "accountId":"B", "reason":"AWARDED",
@@ -334,12 +339,23 @@ func check_history(fixture: FixtureSession):
 	press("Retry recap")
 	check(shows("2 hands · You won 1 · 3 tickets"), "Count shared wins and committed grants")
 	check(club.recap_visit.hands.is_empty(), "Discard hand details after recap")
+	var reads := fixture.paths.size()
+	press("Details")
+	check(club.recap.solo == 0 and club.recap.shared == 1, "Separate wins with other players")
+	check(shows("Hand 1 · +10") and shows("Hand 2 · -20"), "Use payouts minus contributions across pages")
+	check(club.recap.participation == 2 and club.recap.bonus == 1, "Sum granted participation and bonuses")
+	press("Standings")
+	check(fixture.paths.size() == reads and shows("You won 1"), "Return without fetching history again")
 	press("Room")
+	check(club.recap.is_empty(), "Leaving standings drops personal totals")
 	press("Standings")
 	old.rewardReceipts[0].accountId = "A"
 	press("Session recap")
 	check(shows("Tickets unconfirmed"), "Do not count another player's receipt or show a partial total")
-	press("Room")
+	press("Details")
+	check(not shows("Participation tickets") and not club.recap.has("bonus"), "Never expose partial grants")
+	press("Hand history")
+	check(club.recap.is_empty() and not club.recap_details, "Opening history clears recap details")
 	press("Standings")
 	fixture.hold = earlier
 	press("Session recap")

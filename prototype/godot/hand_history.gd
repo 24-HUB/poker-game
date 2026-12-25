@@ -73,49 +73,81 @@ func append_page(data: Dictionary, refresh := false) -> bool:
 	return true
 
 
-func session_recap(practice: bool) -> String:
+func session_recap(practice: bool) -> Dictionary:
 	if before:
-		return ""
+		return {}
 	if hands.is_empty():
-		return "No completed hands"
+		return {"summary":"No completed hands"}
 	var seen := {}
 	var wins := 0
-	var tickets := 0
+	var shared := 0
+	var participation := 0
+	var bonus := 0
+	var gain := 0
+	var loss := 0
+	var gain_hand := 0
+	var loss_hand := 0
 	var confirmed := true
 	for hand in hands:
 		if seen.has(hand.handId):
-			return ""
+			return {}
 		seen[hand.handId] = true
 		if owner in hand.winners:
 			wins += 1
+			if hand.winners.size() > 1:
+				shared += 1
+		var net := 0
+		for entry in hand.payouts:
+			if entry.accountId == owner:
+				net += int(entry.amount)
+		for entry in hand.contributions:
+			if entry.accountId == owner:
+				net -= int(entry.amount)
+		# Pages are newest first. Keep the latest hand when amounts tie.
+		if net > gain:
+			gain = net
+			gain_hand = int(hand.handNumber)
+		if net < loss:
+			loss = net
+			loss_hand = int(hand.handNumber)
 		if not practice:
 			var grant := ticket_grant(hand)
-			if grant < 0:
+			if grant.is_empty():
 				confirmed = false
 			else:
-				tickets += grant
+				participation += int(grant.grantedParticipation)
+				bonus += int(grant.grantedBonus)
 	var reward := "Tickets unconfirmed"
 	if practice:
 		reward = "No tickets"
 	elif confirmed:
+		var tickets := participation + bonus
 		reward = "%d ticket%s" % [tickets, "" if tickets == 1 else "s"]
-	return "%d hand%s · You won %d · %s" % [hands.size(), "" if hands.size() == 1 else "s", wins, reward]
+	var recap := {
+		"summary":"%d hand%s · You won %d · %s" % [hands.size(), "" if hands.size() == 1 else "s", wins, reward],
+		"solo":wins - shared, "shared":shared,
+		"gain":"Hand %d · +%d" % [gain_hand, gain] if gain else "None",
+		"loss":"Hand %d · %d" % [loss_hand, loss] if loss else "None",
+		"reward":reward,
+	}
+	if confirmed and not practice:
+		recap.participation = participation
+		recap.bonus = bonus
+	return recap
 
 
-func ticket_grant(hand: Dictionary) -> int:
+func ticket_grant(hand: Dictionary) -> Dictionary:
 	var receipts = hand.get("rewardReceipts")
 	if not receipts is Array or receipts.size() != 1 or not receipts[0] is Dictionary:
-		return -1
+		return {}
 	var receipt: Dictionary = receipts[0]
 	if receipt.get("accountId") != owner or receipt.get("handId") != hand.handId:
-		return -1
-	var total := 0
+		return {}
 	for field in ["grantedParticipation", "grantedBonus"]:
 		var amount = receipt.get(field)
 		if not (amount is float or amount is int) or amount < 0 or amount != floor(amount):
-			return -1
-		total += int(amount)
-	return total
+			return {}
+	return receipt
 
 
 func valid_entry(entry) -> bool:

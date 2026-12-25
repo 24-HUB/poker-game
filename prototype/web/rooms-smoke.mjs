@@ -660,6 +660,18 @@ async function check(mobile) {
     await wait();
     await capture("recap");
     assert.ok((await summary()).equals(standings), "Recap keeps the final standings visible");
+    await tap(518,647,180,596);
+    await wait();
+    await capture("recap-details");
+    const details = await summary();
+    assert.ok(!details.equals(standings), "Details opens the personal session breakdown");
+    await tap(635,535,260,498);
+    await wait();
+    assert.ok((await summary()).equals(standings), "Details returns to the same standings");
+    assert.equal(historyReads.length, 10, "Inspecting recap details needs no additional reads");
+    await tap(518,647,180,596);
+    await wait();
+    assert.ok((await summary()).equals(details), "Reopen the same recap details");
     await tap(400,535,98,498);
     await expect.poll(() => historyReads.length).toBe(11);
     assert.equal(historyReads.at(-1), historyPath);
