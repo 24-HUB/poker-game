@@ -240,6 +240,14 @@ before displaying totals. Missing or mismatched receipts show **Tickets
 unconfirmed**. Practice awards no tickets. **Retry recap** starts over
 after a failed read. Leaving standings clears the recap.
 
+Choose **Details** to separate sole wins from hands where you and another
+player both won chips, including separate side pots. The largest gain
+and loss use payouts minus contributions and show the most recent hand
+when amounts tie. Break-even hands count toward neither. Participation
+and bonus tickets appear separately only when all receipts are verified.
+**Standings** returns without fetching history again. **Hand history**
+opens the completed session and clears the recap.
+
 This view lasts until the next session starts, you leave the room, or the
 connection closes. Reloading clears the summary. The client keeps only the
 standings and session details for this view. Chips reset next session.

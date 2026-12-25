@@ -1,5 +1,27 @@
 # Checkpoint — Remaining phases through production
 
+## G6.22 Godot session recap details — 2026-12-25
+
+Branch `codex/g622-recap-details` from `71b44692`, implementation
+`6397e090`, [PR #69](https://github.com/24-HUB/poker-game/pull/69)
+targeting `dev`. No pending edits. At 13:55 UTC the five-hour window
+had 61% remaining (reset Dec 25 17:23 UTC) and the weekly window 40%
+(reset Dec 27 06:11 UTC).
+
+[Session recap details](prototype/web/README.md#final-standings) show
+sole and shared wins, largest chip gain and loss by hand, and verified
+participation and bonus tickets. No extra history reads, backend changes
+or deployment.
+
+- Frozen install and `pnpm check` passed including typechecks, nine
+  restore checks, 499 package tests and production builds. No lint script.
+- Godot 4.5.1 import, both headless suites, Web export and preparation
+  passed. Local Chromium passed at 1280×720 and 360×640 including
+  return navigation and request counts. Inspected both layouts.
+- Removed disposable MongoDB services. Physical devices, hosted games
+  and separate Next.js browser tests skipped for this Godot change.
+- No local blockers. Next review PR #69 CI before manual merge.
+
 ## G6.21 Godot personal session recap — 2026-12-25
 
 Branch `codex/g621-session-recap` from `2b16a67c`, implementation

@@ -34,7 +34,8 @@ var managing := false
 var turn_button: Button
 var history: History
 var recap_visit: History
-var recap_text := ""
+var recap := {}
+var recap_details := false
 var collection
 var wallet := {}
 var wallet_visit := 0
@@ -86,7 +87,8 @@ func page(next: String, animate := true):
 		history = null
 	if next != "results":
 		recap_visit = null
-		recap_text = ""
+		recap = {}
+		recap_details = false
 	if next != "collection":
 		collection = null
 	if next != "tickets" and screen == "tickets":
@@ -805,6 +807,9 @@ func standings_row(row: int, player: String, place: String, chips: String, net: 
 func show_results():
 	var result: Dictionary = live.results
 	feedback = text_line("",635,588,17,14,Palette.DANGER)
+	if recap_details:
+		show_recap_details()
+		return
 	text_line("Final standings",99,78,30,24)
 	var reasons := {
 		"HOST_ENDED": "The host ended the session",
@@ -831,8 +836,10 @@ func show_results():
 	text_line("Practice · No tickets" if practice else "Chips reset next session",435,388,18,14,Palette.MUTED)
 	button("Hand history", Rect2(292,511,218,52), Rect2(22,475,152,48), open_history)
 	button("Room", Rect2(526,511,218,52), Rect2(186,475,152,48), page.bind("live", false), true)
-	if recap_text:
-		text_line(recap_text,583,538,18,14,Palette.BLUE)
+	if recap:
+		text_line(recap.summary,583,538,18,14,Palette.BLUE)
+		if recap.has("solo"):
+			button("Details", Rect2(409,624,218,46), Rect2(104,574,152,44), toggle_recap, false,17,15)
 	elif recap_visit and recap_visit.loading:
 		text_line("Loading your recap…",583,538,18,14,Palette.MUTED)
 	else:
@@ -840,6 +847,28 @@ func show_results():
 			Rect2(104,536,152,44), load_recap, false,17,15)
 		if recap_visit:
 			feedback.text = "Session recap unavailable."
+
+
+func toggle_recap():
+	recap_details = not recap_details
+	page("results", false)
+
+
+func show_recap_details():
+	text_line("Your session",99,78,30,24)
+	text_line(recap.summary,149,119,19,14,Palette.BLUE)
+	var edges := [24,186,336] if compact else [296,520,740]
+	draw_result_row(0, ["Sole wins", str(recap.solo)], edges, Palette.INK)
+	draw_result_row(1, ["Wins with others", str(recap.shared)], edges, Palette.INK)
+	draw_result_row(3, ["Biggest chip gain", recap.gain], edges, Palette.INK)
+	draw_result_row(4, ["Biggest chip loss", recap.loss], edges, Palette.INK)
+	if recap.has("participation"):
+		draw_result_row(6, ["Participation tickets", str(recap.participation)], edges, Palette.INK)
+		draw_result_row(7, ["Bonus tickets", str(recap.bonus)], edges, Palette.INK)
+	else:
+		text_line(recap.reward,419,362,18,14,Palette.MUTED)
+	button("Hand history", Rect2(292,511,218,52), Rect2(22,475,152,48), open_history)
+	button("Standings", Rect2(526,511,218,52), Rect2(186,475,152,48), toggle_recap, true)
 
 
 func load_recap():
@@ -861,7 +890,7 @@ func load_recap():
 			if recap_visit != visit:
 				return
 			if identity.get("accountId") == visit.owner and visit.matches(session.account_id, live.get("results")):
-				recap_text = visit.session_recap(live.results.get("mode") == "practice")
+				recap = visit.session_recap(live.results.get("mode") == "practice")
 			break
 	visit.hands.clear()
 	visit.loading = false
