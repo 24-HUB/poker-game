@@ -520,6 +520,29 @@ Section 19 supplies the detailed M0/M1 implementation plan. Review it before exe
 
 ## 18. Checkpoint and resumption notes
 
+### G6.21 Godot personal session recap — 2026-12-25
+
+Branch `codex/g621-session-recap` from `2b16a67c`, implementation
+`d9f8b38b`, fixture adjustment `6eadc565`, [PR #68](https://github.com/24-HUB/poker-game/pull/68)
+targeting `dev`. No pending edits. At 13:47 UTC the five-hour window
+had 72% remaining (reset Dec 25 17:23 UTC) and the weekly window 42%
+(reset Dec 27 06:11 UTC).
+
+[Final standings](prototype/web/README.md#final-standings) offer an
+optional recap of completed hands, personal wins including shared wins,
+and verified tickets. Reads every history page on request and clears
+the recap on navigation. No backend changes or deployment.
+
+- Frozen install and `pnpm check` passed including typechecks, nine
+  restore checks, 499 package tests and production builds. No lint script.
+- Godot 4.5.1 import, both headless suites, Web export and preparation
+  passed after correcting an incomplete receipt fixture. Local Chromium
+  passed at 1280×720 and 360×640 with three history pages. Inspected
+  both layouts after aligning sample chip and ticket totals.
+- Removed disposable MongoDB services. Physical devices, hosted games
+  and separate Next.js browser tests skipped for this Godot change.
+- No local blockers. Next review PR #68 CI before manual merge.
+
 ### G6.20 Godot session net chips — 2026-12-24
 
 Branch `codex/g620-session-net` from `3b9f6667`, implementation
