@@ -519,6 +519,27 @@ Implementation prerequisites are concrete: prove the Cloudflare frontend/runtime
 Section 19 supplies the detailed M0/M1 implementation plan. Review it before execution. Build subsequent milestones sequentially, each with a usable frontend slice and its acceptance evidence. Keep all future implementation on a separate development branch so this planning branch retains its single-file purpose. This design task creates no application code, provider accounts, deployed resources, or paid subscriptions.
 
 ## 18. Checkpoint and resumption notes
+### G7.1 Godot playtest audit — 2026-12-26
+
+Branch `codex/g71-playtest-audit` from `9467b86d`, audit `421f4f1c`,
+[PR #74](https://github.com/24-HUB/poker-game/pull/74) targeting `dev`.
+No pending implementation edits. At 02:12 UTC the five-hour window had
+85% remaining (reset Dec 26 06:59 UTC) and the weekly window 98%
+(reset Jan 2 01:59 UTC).
+
+G6 closed at G6.26. The [G7.1 audit](docs/releases/2026-12-26-godot-playtest-audit.md)
+records local coverage and gaps. Fixture room play and seeded purchases
+passed separately. Friends play remains on hold.
+
+- Frozen install and `pnpm check` passed after Docker recovered, including
+  typechecks, nine restore checks, 499 package tests and production builds.
+- Godot import, headless suites, Web export, preparation, eight bridge
+  tests, local demo and room flows at both sizes, mock auth, real NestJS
+  purchase recovery and Wrangler dry run passed. Local services cleaned up.
+- No deployment or live accounts used. No local blockers. Next review
+  PR #74 CI before manual merge. Start G7.2 with a loopback HTTP and
+  Socket.IO harness for two independent Godot clients against NestJS.
+
 ### G6.26 Godot current street bet — 2026-12-25
 
 Branch `codex/g626-current-bet` from `915c194b`, implementation
