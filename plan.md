@@ -519,6 +519,26 @@ Implementation prerequisites are concrete: prove the Cloudflare frontend/runtime
 Section 19 supplies the detailed M0/M1 implementation plan. Review it before execution. Build subsequent milestones sequentially, each with a usable frontend slice and its acceptance evidence. Keep all future implementation on a separate development branch so this planning branch retains its single-file purpose. This design task creates no application code, provider accounts, deployed resources, or paid subscriptions.
 
 ## 18. Checkpoint and resumption notes
+### G7.4 Godot recovery drills — 2026-12-26
+
+Branch `codex/g74-recovery-drills` from `4b3aebd9`, tests `01b5b642`,
+[PR #77](https://github.com/24-HUB/poker-game/pull/77) targeting `dev`.
+No pending edits. At 03:15 UTC the five-hour window had 6% remaining
+(reset Dec 26 06:59 UTC) and the weekly window 85% (reset Jan 2 01:59 UTC).
+
+The [local drill](prototype/web/README.md#local-reconnect-and-restart-drill)
+passed with the #76 Web export. The guest recovered its seat, stack,
+private cards and deadline. Restarting NestJS within one Node process
+aborted the next hand without rewards, preserved committed results and
+equipment, and allowed a fresh session. No gameplay changes.
+
+- Frozen install, purchase recovery and `pnpm check` passed including
+  typechecks, nine restore checks, 499 package tests and production builds.
+  Removed disposable services. No local blockers.
+- Physical phones, process crashes and hosted sleep remain unverified.
+  Next review PR #77 CI before manual merge. Recheck usage and read the
+  plan before G7.5 hosted preparation. No deployment authorized.
+
 ### G7.3 Godot mobile compatibility — 2026-12-26
 
 Branch `codex/g73-mobile-compatibility` from `bd387874`, implementation

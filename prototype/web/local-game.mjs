@@ -19,6 +19,7 @@ export async function withGame({ rooms = false, loseFirstPurchase = false }, run
   let posts = 0;
   const proxy = createServer(async (req, res) => {
     if (req.url.startsWith("/api/")) {
+      if (!app) return res.writeHead(503).end();
       const purchase = req.url === "/api/pulls" && req.method === "POST";
       if (purchase) posts++;
       const upstream = request({
@@ -85,10 +86,18 @@ export async function withGame({ rooms = false, loseFirstPurchase = false }, run
     await server("./dist/database/migrate").applyMigrations(db);
     const { publishCatalogue, CELESTIAL_BANNER } = server("./dist/modules/gacha/catalogue");
     await publishCatalogue(db, CELESTIAL_BANNER);
-    app = await server("./dist/main").createApplication();
-    await app.listen(0, "127.0.0.1");
+    // Keep the browser origin and database stable across application boots.
+    async function restart() {
+      const previous = app;
+      app = null;
+      await previous?.close();
+      const next = await server("./dist/main").createApplication();
+      await next.listen(0, "127.0.0.1");
+      app = next;
+    }
+    await restart();
     browser = await chromium.launch({ args: ["--enable-unsafe-swiftshader"] });
-    await run({ browser, origin, registrationCode, db, banner: CELESTIAL_BANNER, postCount: () => posts });
+    await run({ browser, origin, registrationCode, db, banner: CELESTIAL_BANNER, postCount: () => posts, restart });
   } finally {
     await browser?.close();
     proxy.close();

@@ -223,6 +223,22 @@ device scale for seat changes and betting. Other players use desktop
 Chromium. Physical phones,
 hosted services and server restart drills need separate checks.
 
+### Local reconnect and restart drill
+
+With the same export, server build and disposable replica set, run
+`node prototype/web/multiplayer-integration.mjs --recovery`. This shorter
+scenario earns and spends tickets, then closes the touch guest's live
+WebSocket. It checks that reconnect preserves the hand, private cards,
+seats, stacks and original turn deadline. The guest reclaims control.
+
+After one committed hand the harness closes the NestJS application
+during the next deal and starts a new instance against the same test
+database. Both browsers stay open. The test checks that startup closes
+the stale room, aborts the unfinished hand without receipts or credits,
+preserves the committed hand, wallets and equipment, and permits a fresh
+session under a new authority. This exercises application restart within
+one Node process. Hosted process crashes and provider sleep remain untested.
+
 ## Private rooms
 
 On a secure host with the session API, `GET /api/rooms/current` and WebSocket

@@ -39,8 +39,15 @@ async function until(player, description, matches) {
   throw new Error("Timed out waiting for " + description + " (status, room, control, phase, results): " + diagnostic);
 }
 
-async function openPage(context, origin, errors) {
+async function openPage(context, origin, errors, connection) {
   const page = await context.newPage();
+  if (connection) await page.routeWebSocket("**/socket.io/**", socket => {
+    const upstream = socket.connectToServer();
+    connection.drop = async () => {
+      await upstream.close();
+      await socket.close();
+    };
+  });
   page.on("pageerror", () => errors.push("browser error"));
   page.on("console", m => { if (/SCRIPT ERROR|^ERROR:/.test(m.text())) errors.push("Godot error"); });
   await page.route("**/rooms.js", async route => {
@@ -72,7 +79,7 @@ async function register(env, index) {
     return (await response.json()).data;
   };
   const { accountId } = await get("me");
-  const page = await openPage(context, origin, errors);
+  const page = await openPage(context, origin, errors, mobile ? env.connection : undefined);
   return { page, accountId, get, mobile, async signInAgain() {
     await post("auth/sign-out", {});
     await post("auth/sign-in/email", { email, password });
@@ -190,8 +197,7 @@ async function session(players, count, equipment) {
       const legal = turn.game.legalActions;
       const fold = n === 1 || (n > 2 && actions > 0);
       assert.ok(fold ? legal.canFold : legal.canCheck || legal.callAmount > 0);
-      if (actor.mobile) await actor.page.touchscreen.tap(fold ? 64 : 180, 604);
-      else await actor.page.mouse.click(fold ? 360 : 640, 670);
+      await playAction(actor, fold);
       actions++;
       ({ game } = await until(host, "action " + actions, s => s.game?.gameVersion > version));
     }
@@ -217,6 +223,7 @@ async function session(players, count, equipment) {
     console.log("Settled hand", n, "with", actions, actions === 1 ? "action" : "actions");
   }
   await verifySession(players, initial, roomId, sessionId, results);
+  return first[0].game.authorityBootId;
 }
 
 async function verifySession(players, initial, roomId, sessionId, results) {
@@ -298,18 +305,91 @@ async function practice(host) {
   console.log("Practice balance unchanged");
 }
 
+async function recovery(env, host, guest, item) {
+  const players = [host, guest];
+  await join(guest, 1, await copyInvite(host));
+  await all(players, "both seats", s => s.room?.members.length === 2);
+  await play(host, "session:start");
+  const deals = await all(players, "live deal", s => s.game?.handPhase === "preflop");
+  checkDeal(deals);
+  const before = deals[1].game;
+  await env.connection.drop();
+  await until(host, "guest disconnected", s => member(guest, s.room)?.connected === false);
+  const restored = await until(guest, "reconnected hand", s =>
+    s.game?.handId === before.handId && s.game.snapshotRevision > before.snapshotRevision);
+  const after = restored.game;
+  assert.ok(after.authorityBootId === before.authorityBootId && after.sessionId === before.sessionId);
+  assert.ok(isDeepStrictEqual(after.holeCards, before.holeCards), "Private cards changed");
+  assert.ok(isDeepStrictEqual(after.participants, before.participants), "Seats or stacks changed");
+  assert.equal(after.deadline, before.deadline);
+  assert.equal(after.gameVersion, before.gameVersion);
+  assert.ok(restored.turnMs > 0 && restored.turnMs < deals[1].turnMs);
+  await command(guest, "claimControl");
+  await until(guest, "control after reconnect", s => s.game?.control.isController);
+  console.log("Live reconnect preserved seat, stack, cards and deadline");
+
+  const actor = players.find(p => p.accountId === after.actorAccountId);
+  await playAction(actor, true);
+  const next = await all(players, "second hand", s => s.game?.handNumber === 2 && s.game.handPhase === "preflop");
+  const interrupted = next[0].game;
+  assert.ok(interrupted.handResult.handId === before.handId);
+  const wallets = await Promise.all(players.map(p => p.get("wallet")));
+  const { db } = env;
+  assert.equal(await db.collection("hands").countDocuments({ _id: interrupted.handId, status: "PENDING" }), 1);
+  await env.restart();
+  await all(players, "clean lobby after restart", s => !s.room && !s.game && !s.results && !s.invite);
+  assert.equal(await db.collection("rooms").countDocuments({ _id: before.roomId, status: "CLOSED" }), 1);
+  assert.equal(await db.collection("gameSessions").countDocuments({
+    _id: before.sessionId, status: "ABORTED", abortReason: "RESTARTED",
+  }), 1);
+  assert.equal(await db.collection("activeParticipants").countDocuments({ sessionId: before.sessionId }), 0);
+  assert.equal(await db.collection("hands").countDocuments({ _id: interrupted.handId, status: "ABORTED" }), 1);
+  assert.equal(await db.collection("rewardReceipts").countDocuments({ handId: interrupted.handId }), 0);
+  assert.equal(await db.collection("ticketLedger").countDocuments({ sourceId: interrupted.handId }), 0);
+  assert.equal(await db.collection("hands").countDocuments({ _id: before.handId, status: "COMPLETED" }), 1);
+  assert.equal(await db.collection("rewardReceipts").countDocuments({ handId: before.handId }), 2);
+  for (const [i, player] of players.entries()) {
+    assert.equal(await player.get("rooms/current"), null);
+    assert.ok(isDeepStrictEqual(await player.get("wallet"), wallets[i]), "Wallet changed during restart");
+  }
+  assert.equal((await host.get("collection")).equipment[item.slot].itemId, item.id);
+  console.log("Restart aborted only the interrupted hand and preserved receipts, wallets and equipment");
+  await command(host, "create", "Fresh");
+  const fresh = await until(host, "fresh room", s => s.invite);
+  assert.ok(fresh.room.roomId !== before.roomId);
+  await join(guest, 1, await copyInvite(host));
+  const boot = await session(players, 2, item);
+  assert.ok(boot && boot !== before.authorityBootId, "Expected a new authority after restart");
+  await leave(guest);
+  await leave(host);
+}
+
+async function playAction(actor, fold) {
+  if (actor.mobile) await actor.page.touchscreen.tap(fold ? 64 : 180, 604);
+  else await actor.page.mouse.click(fold ? 360 : 640, 670);
+}
+
 await withGame({ rooms: true }, async env => {
   env.errors = [];
+  const drill = process.argv.includes("--recovery");
+  if (drill) env.connection = {};
   const host = await register(env, 0);
   const guest = await register(env, 1);
   await enter(env, host, guest);
-  await session([host, guest], capHands);
-  console.log("Both accounts reached the daily cap through play");
+  // Five hands fund a purchase while leaving room for more rewards.
+  await session([host, guest], drill ? 5 : capHands);
+  if (!drill) console.log("Both accounts reached the daily cap through play");
   await leave(guest);
   await leave(host);
   const item = await purchase(host, env.banner.prices.single);
   await command(host, "create", "Six");
   await until(host, "second room", s => s.invite);
+  if (drill) {
+    await recovery(env, host, guest, item);
+    assert.deepEqual(env.errors, []);
+    console.log("Fresh session after restart passed");
+    return;
+  }
   await practice(host);
   // Reload to leave the practice scoreboard and exercise room restoration.
   await host.page.reload();
