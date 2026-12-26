@@ -1,4 +1,21 @@
 # Checkpoint — Remaining phases through production
+## G7.6 Godot feedback kit — 2026-12-26
+
+Branch `codex/g76-feedback` from `2f4910c7`, kit `acd450dc`,
+[PR #79](https://github.com/24-HUB/poker-game/pull/79) targeting `dev`.
+At 15:15 UTC the five-hour window had 79% remaining (reset Dec 26
+18:36 UTC) and weekly 82% (reset Jan 2 01:59 UTC).
+
+The [operator worksheet](docs/releases/g76-friends-session.md) and
+[player questionnaire](docs/releases/g76-player-feedback.md) are prepared.
+Reviewed rules, plan, links, six empty participant rows, ten unrun checks
+and `git diff --check`. Documentation only. No application tests needed.
+
+No pending kit edits. Live acceptance remains pending by request. No
+deployment, invitations or responses. Next review PR #79 for manual merge.
+Before collecting feedback, verify current P1 through R4 passes and obtain
+separate approval for the six-person window. F1 and X1 remain unrun.
+
 ## G7.5 Godot hosted preparation — 2026-12-26
 
 Branch `codex/g75` from `218c6d11`, implementation `dad37a65`,
