@@ -1,4 +1,24 @@
 # Checkpoint — Remaining phases through production
+## A1 pre-send checkpoint — 2026-12-26
+
+Branch `codex/a1-account-verification` from `f3eb6cf7`, evidence `1a0c015b`,
+[draft PR #81](https://github.com/24-HUB/poker-game/pull/81) targeting `dev`.
+At 16:16 UTC five-hour remaining 8% (reset Dec 26 18:36 UTC), weekly
+71% (reset Jan 2 01:59 UTC). Saved before a multi-step timed window.
+
+[A1 entry record](docs/releases/2026-10-19-m5-completion.md#a1-account-verification-and-recovery--2026-12-26-bangkok).
+User confirmed private inbox and credential access and approved 90 attended
+minutes, new Verification Probe C and A/B resets, 3 planned sends plus
+1 justified retry each, 12 total. No sends, signup, password changes or
+gameplay. Window not started. All live A1 outcomes pending. No pending edits.
+
+Merged CI, deployment, sender, quota, projected A/B and public smoke passed.
+Documentation checks only locally. Resume on this branch, recheck limits,
+fetch, refresh time-sensitive host, quota and projected entry evidence and
+run `node scripts/smoke-deployment.mjs` with the P1 public origin. Record
+start and cutoff with the operator present. Hand off C signup for private
+entry. Its first message starts the real expiry test. Update #81.
+
 ## P1 hosted refresh — 2026-12-26
 
 Branch `codex/p1-hosted-preflight` from `cdc88f66`, initial inventory
