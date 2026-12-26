@@ -4,6 +4,9 @@ This isolated Worker serves the Godot sign-in demo, lobby and scripted table. It
 API bindings, account data or connection to the live application. The web
 client uses the single-threaded Compatibility renderer and needs WebGL 2.
 
+See the [G7.1 playtest audit](../../docs/releases/2026-12-26-godot-playtest-audit.md)
+for the last local regression run and the remaining multiplayer checks.
+
 ## Build and test
 
 Use Godot 4.5.1 with matching export templates, Node 22.16 and pnpm 10.33.0.
@@ -15,12 +18,15 @@ pnpm --dir apps/web exec playwright install chromium
 New-Item -ItemType Directory -Force prototype/web/dist
 node prototype/web/stage-cosmetics.mjs
 godot --headless --path prototype/godot --import
+godot --headless --path prototype/godot --script res://smoke.gd
+godot --headless --path prototype/godot --script res://club_smoke.gd
 godot --headless --path prototype/godot --export-release Web
 node prototype/web/prepare.mjs
 pnpm --dir apps/web exec wrangler dev --local --config ../../prototype/web/wrangler.jsonc --port 8791
 ```
 
-Stop if any build step fails. In another terminal at the repository root run
+Stop if any step fails or Godot reports script errors. Check for zero
+failures in both headless suites. In another terminal at the repository root run
 
 ```powershell
 node prototype/web/smoke.mjs
