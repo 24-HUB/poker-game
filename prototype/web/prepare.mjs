@@ -26,9 +26,11 @@ for (const [i, name] of [...files, ...Object.keys(scripts)].entries()) {
   let raw = await readFile(scripts[name] ? new URL(scripts[name], import.meta.url) : join(dist, name));
   if (name === "index.html") {
     const html = raw.toString();
-    if (!html.includes("</head>")) throw new Error("Missing export head");
+    const engine = "const engine = new Engine(GODOT_CONFIG);";
+    if (!html.includes("</head>") || !html.includes(engine)) throw new Error("Unexpected Godot export shell");
+    const mobile = await readFile(new URL("./mobile-canvas.js", import.meta.url), "utf8");
     const tags = Object.keys(scripts).map(src => `<script src="${src}"></script>`).join("");
-    raw = Buffer.from(html.replace("</head>", tags + "</head>"));
+    raw = Buffer.from(html.replace("</head>", tags + "</head>").replace(engine, mobile + "\n" + engine));
   }
   const data = name === "index.wasm" ? gzipSync(raw, { level: 9 }) : raw;
   if (!data.length || data.length > 25 * 1024 ** 2) throw new Error("Invalid asset size: " + name);

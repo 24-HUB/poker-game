@@ -54,7 +54,11 @@ async function openPage(context, origin, errors) {
 
 async function register(env, index) {
   const { browser, origin, registrationCode, errors } = env;
-  const context = await browser.newContext({ viewport: { width: 1280, height: 720 }, reducedMotion: "reduce" });
+  const mobile = index === 1;
+  const context = await browser.newContext({
+    viewport: mobile ? { width: 360, height: 640 } : { width: 1280, height: 720 },
+    isMobile: mobile, hasTouch: mobile, deviceScaleFactor: mobile ? 3 : 1, reducedMotion: "reduce",
+  });
   const email = "player" + index + "@example.com";
   const password = randomUUID();
   const post = async (path, data) => {
@@ -69,7 +73,7 @@ async function register(env, index) {
   };
   const { accountId } = await get("me");
   const page = await openPage(context, origin, errors);
-  return { page, accountId, get, async signInAgain() {
+  return { page, accountId, get, mobile, async signInAgain() {
     await post("auth/sign-out", {});
     await post("auth/sign-in/email", { email, password });
     await page.reload();
@@ -117,7 +121,7 @@ async function enter(env, host, guest) {
   await until(guest, "rejection of old invite", s => !s.room && s.message === "invitation invalid");
   await join(guest, 1, token);
   for (const index of [2, 1]) {
-    await guest.page.mouse.click(400 + (index % 2) * 234, 272 + Math.floor(index / 2) * 68);
+    await guest.page.touchscreen.tap(98 + (index % 2) * 164, 217 + Math.floor(index / 2) * 59);
     await until(guest, "seat change", s => member(guest, s.room)?.seat === index);
   }
   const tab = { page: await openPage(guest.page.context(), env.origin, env.errors) };
@@ -186,7 +190,8 @@ async function session(players, count, equipment) {
       const legal = turn.game.legalActions;
       const fold = n === 1 || (n > 2 && actions > 0);
       assert.ok(fold ? legal.canFold : legal.canCheck || legal.callAmount > 0);
-      await actor.page.mouse.click(fold ? 360 : 640, 670);
+      if (actor.mobile) await actor.page.touchscreen.tap(fold ? 64 : 180, 604);
+      else await actor.page.mouse.click(fold ? 360 : 640, 670);
       actions++;
       ({ game } = await until(host, "action " + actions, s => s.game?.gameVersion > version));
     }

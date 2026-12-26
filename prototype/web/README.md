@@ -14,7 +14,7 @@ From the repository root in PowerShell, with Godot on PATH, run
 
 ```powershell
 pnpm install --frozen-lockfile
-pnpm --dir apps/web exec playwright install chromium
+pnpm --dir apps/web exec playwright install chromium webkit
 New-Item -ItemType Directory -Force prototype/web/dist
 node prototype/web/stage-cosmetics.mjs
 godot --headless --path prototype/godot --import
@@ -30,6 +30,7 @@ failures in both headless suites. In another terminal at the repository root run
 
 ```powershell
 node prototype/web/smoke.mjs
+node prototype/web/mobile-smoke.mjs
 node prototype/web/auth-smoke.mjs
 node prototype/web/pulls.test.mjs
 node prototype/web/rooms.test.mjs
@@ -44,6 +45,34 @@ raises, replays and signs out using mouse and emulated touch. Inspect screenshot
 `prototype/web/dist`. The control timing includes browser polling and the
 initial deal takes another 1.3 seconds. Local timing cannot predict network
 performance or physical phone compatibility.
+
+### Mobile checks
+
+With the local preview running on port 8791, `mobile-smoke.mjs` uses
+Playwright's iPhone 13 (WebKit) and Pixel 5 (Chromium) profiles. It checks
+the displayed controls during a portrait deal, a landscape call and a
+return to portrait for replay and sign-out. An invisible canvas, a missed
+tap or a WebGL error fails the run. Inspect the portrait and landscape
+screenshots in `prototype/web/dist`.
+
+The test reports milliseconds to the first visible sign-in action,
+CSS and drawing dimensions, device pixel ratio and a two-second sample
+of browser animation callbacks during play. The p95 is the 95th percentile
+gap between callbacks in milliseconds. These timings include local machine
+load and browser emulation. They cannot establish GPU frame rate on a phone.
+
+The prepared page limits high-density touch rendering to 2× per axis.
+Mobile WebKit uses antialiasing and a fixed square drawing buffer with a
+pixel budget equivalent to at most 1.5× per axis at startup. Resizing the
+WebGL buffer made the table disappear in Playwright WebKit on Windows.
+Godot instead tracks the displayed canvas dimensions so touches follow
+the layout through rotation. This trades some sharpness for fewer pixels.
+
+Before mobile sign-off, repeat on physical iOS Safari and Android Chrome.
+Record the device, OS, browser, network and cold load time. Check keyboard
+entry, tap targets near screen edges, rotation during a hand, background
+and resume, and a second hand without a reload. Keep private cards,
+invites and credentials out of the record.
 
 ## Session integration
 
@@ -189,7 +218,9 @@ random test database on exit. It requires no Wrangler server.
 Poker actions, purchases and equipment changes use Godot controls. The
 test also calls the game's room bridge for setup and session commands,
 observes updates as Godot reads them and checks history and wallets over
-authenticated HTTP. It uses desktop Chromium throughout. Physical phones,
+authenticated HTTP. The first guest uses a 360×640 touch viewport at 3×
+device scale for seat changes and betting. Other players use desktop
+Chromium. Physical phones,
 hosted services and server restart drills need separate checks.
 
 ## Private rooms

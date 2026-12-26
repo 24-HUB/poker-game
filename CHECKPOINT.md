@@ -1,4 +1,30 @@
 # Checkpoint — Remaining phases through production
+## G7.3 Godot mobile compatibility — 2026-12-26
+
+Branch `codex/g73-mobile-compatibility` from `bd387874`, implementation
+`a5926113`, [draft PR #76](https://github.com/24-HUB/poker-game/pull/76)
+targeting `dev`. No pending code edits. At 03:04 UTC the five-hour window
+had 24% remaining (reset Dec 26 06:59 UTC) and the weekly window 88%
+(reset Jan 2 01:59 UTC).
+
+[Mobile checks](prototype/web/README.md#mobile-checks) reproduced WebKit
+framebuffer errors and a black table after rotation. A fixed WebKit
+buffer, antialiasing and logical viewport resizing passed rotation, call,
+replay and sign-out. Local iPhone 13 WebKit and Pixel 5 Chromium profiles
+showed controls after 1,838 and 1,392 ms respectively. Two-second browser
+callback samples had p95 gaps of 33 and 50 ms. These are emulation results.
+
+- Mixed touch and desktop NestJS multiplayer passed through the daily cap,
+  equipment, practice and six-player showdown. Godot headless suites, Web
+  export, eight bridge tests, demo, mock auth, room fixtures at both sizes
+  and Wrangler dry run passed. Disposable services removed.
+- Frozen install and `pnpm check` passed with typechecks, nine restore
+  checks, 499 package tests and production builds. No deployment or
+  separate Next.js browser run.
+- Blocked on physical devices. No phones connected. Next run the linked
+  checklist on iOS Safari and Android Chrome, record results in #76 and
+  review CI before manual merge. G7.4 covers reconnect and restart drills.
+
 ## G7.2 Godot multiplayer verification — 2026-12-26
 
 Branch `codex/g72-multiplayer` from `32cdb91d`, implementation `133b4b3a`,
