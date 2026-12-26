@@ -4,8 +4,8 @@ This isolated Worker serves the Godot sign-in demo, lobby and scripted table. It
 API bindings, account data or connection to the live application. The web
 client uses the single-threaded Compatibility renderer and needs WebGL 2.
 
-See the [G7.1 playtest audit](../../docs/releases/2026-12-26-godot-playtest-audit.md)
-for the last local regression run and the remaining multiplayer checks.
+The [G7.1 playtest audit](../../docs/releases/2026-12-26-godot-playtest-audit.md)
+records the baseline before the [local multiplayer test](#local-multiplayer-test).
 
 ## Build and test
 
@@ -153,6 +153,44 @@ errors and list navigation. The room smoke exercises a failed wallet read,
 retry, two contract-checked inventory pages, a revision conflict, manual
 retry, a default reset and return to multiplayer with
 mouse and emulated touch.
+
+## Local multiplayer test
+
+Prepare the Web export as above and install Playwright Chromium. From
+the repository root, start the disposable replica set on loopback port
+27018. Skip the Compose startup if that service is already running.
+
+```powershell
+docker compose up -d --wait mongodb
+pnpm db:init
+pnpm build:server
+node prototype/web/multiplayer-integration.mjs
+```
+
+Allow several minutes and enough memory for six Godot Web clients.
+Run within one UTC day for the daily cap check. If you started the
+database for this test, stop it with `docker compose stop mongodb`.
+
+The test serves the export on a random loopback port and forwards
+HTTP and Socket.IO to one NestJS application. Each player uses a separate
+Chromium context. The script creates disposable accounts through the
+local auth API, keeps invites off the system clipboard and drops its
+random test database on exit. It requires no Wrangler server.
+
+- Create a room, reject a rotated invite, move seats and transfer control
+  between tabs. Play 17 heads-up hands to reach the daily ticket cap
+  without seeding either wallet.
+- Spend earned tickets on a single pull, equip the item and sign in again.
+  Play a bot session and verify it creates no reward receipt or wallet change.
+- Restore room membership and take control if needed. Play a fold and a
+  showdown with six accounts. Check distinct private cards, showdown
+  reveals, equipment, chip totals, standings, history, receipts and wallets.
+
+Poker actions, purchases and equipment changes use Godot controls. The
+test also calls the game's room bridge for setup and session commands,
+observes updates as Godot reads them and checks history and wallets over
+authenticated HTTP. It uses desktop Chromium throughout. Physical phones,
+hosted services and server restart drills need separate checks.
 
 ## Private rooms
 
