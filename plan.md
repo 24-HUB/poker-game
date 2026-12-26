@@ -519,6 +519,25 @@ Implementation prerequisites are concrete: prove the Cloudflare frontend/runtime
 Section 19 supplies the detailed M0/M1 implementation plan. Review it before execution. Build subsequent milestones sequentially, each with a usable frontend slice and its acceptance evidence. Keep all future implementation on a separate development branch so this planning branch retains its single-file purpose. This design task creates no application code, provider accounts, deployed resources, or paid subscriptions.
 
 ## 18. Checkpoint and resumption notes
+### P1 hosted refresh — 2026-12-26
+
+Branch `codex/p1-hosted-preflight` from `cdc88f66`, initial inventory
+`05181d30`, [draft PR #80](https://github.com/24-HUB/poker-game/pull/80)
+targeting `dev`. At 15:47 UTC the five-hour window had 32% remaining
+(reset Dec 26 18:36 UTC) and weekly 74% (reset Jan 2 01:59 UTC).
+
+[Hosted inventory and five proposed windows](docs/releases/2026-10-19-m5-completion.md#p1-hosted-refresh--2026-12-26-bangkok).
+Merged CI passed. After three failed readiness checks, Atlas became active
+and Render automatically deployed #79. Shell 200 and readiness ready.
+Projected A/B baseline unchanged, one live authority, Brevo sender matched.
+Godot still returns 404. No provider changes by the agent, mail or gameplay.
+Checked local links and whitespace. Documentation only, no local app suite.
+
+No pending edits. Hold live execution. Next confirm A/B inbox ownership,
+C disposition and a separately approved A1 window, then refresh entry
+checks. Resolve Godot target and release approval separately. Three R2/R3
+methods remain blocked before friends play.
+
 ### G7.6 Godot feedback kit — 2026-12-26
 
 Branch `codex/g76-feedback` from `2f4910c7`, kit `acd450dc`,
