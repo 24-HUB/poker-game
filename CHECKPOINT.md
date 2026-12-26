@@ -1,4 +1,29 @@
 # Checkpoint — Remaining phases through production
+## G7.2 Godot multiplayer verification — 2026-12-26
+
+Branch `codex/g72-multiplayer` from `32cdb91d`, implementation `133b4b3a`,
+[PR #75](https://github.com/24-HUB/poker-game/pull/75) targeting `dev`.
+No pending edits. At 02:37 UTC the five-hour window had 60% remaining
+(reset Dec 26 06:59 UTC) and the weekly window 94% (reset Jan 2 01:59 UTC).
+
+The [local multiplayer test](prototype/web/README.md#local-multiplayer-test)
+passed against NestJS and a disposable replica set. Independent desktop
+Chromium clients played 17 heads-up hands through the ticket cap, one
+unrewarded bot hand and two six-player hands. Verified invite rotation,
+control takeover, private deals, reveals, stack continuity, standings,
+history, wallets and earned equipment after sign-in. Fixed an initial test
+timeout by claiming control when a restored seat is in observer mode.
+
+- Frozen install and `pnpm check` passed including typechecks, nine
+  restore checks, 499 package tests and production builds. No lint script.
+- Godot import, both headless suites, Web export and preparation, eight
+  bridge checks, purchase recovery and fixture room flows at 1280×720
+  and 360×640 passed. Removed disposable services.
+- Separate Next.js browser tests, physical devices, server restart drills
+  and hosted play were outside this local Godot run. No local blockers.
+  Next review PR #75 CI before manual merge, then begin G7.3 mobile
+  compatibility and performance checks.
+
 ## G7.1 Godot playtest audit — 2026-12-26
 
 Branch `codex/g71-playtest-audit` from `9467b86d`, audit `421f4f1c`,
