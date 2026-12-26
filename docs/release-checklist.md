@@ -1,5 +1,11 @@
 # Private release checklist
 
+**P1 on hold · 2026-12-26 Bangkok.** See the [hosted inventory and recovery sequence](releases/2026-10-19-m5-completion.md#p1-hosted-refresh--2026-12-26-bangkok).
+Atlas reported an inactivity pause. Render failed MongoDB DNS resolution
+during startup, public readiness failed and the live Worker did not serve
+Godot. Recheck health, artifacts and projected data before any live window.
+No hosted gate advances on public shell or CI success alone.
+
 **G7.6 Godot friends session · pending.** The [operator worksheet](releases/g76-friends-session.md)
 and [player questionnaire](releases/g76-player-feedback.md) are ready for
 an approved six-person window after P1 through R4 pass. No responses or
