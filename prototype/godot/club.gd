@@ -45,9 +45,18 @@ var pulls := {}
 var cosmetics := {}
 var result_index := 0
 var reveal_pending := false
+var resize_callback
 
 
 func _ready():
+	if OS.has_feature("web"):
+		var browser = JavaScriptBridge.get_interface("window")
+		if browser.document.getElementById("canvas").hasAttribute("data-fixed-buffer"):
+			get_window().content_scale_mode = Window.CONTENT_SCALE_MODE_CANVAS_ITEMS
+			get_window().content_scale_aspect = Window.CONTENT_SCALE_ASPECT_IGNORE
+			resize_callback = JavaScriptBridge.create_callback(resize_browser)
+			browser.addEventListener("resize", resize_callback)
+			resize_browser([])
 	if ResourceLoader.exists("res://cosmetics/catalogue.gd"):
 		cosmetics = load("res://cosmetics/catalogue.gd").TEXTURES
 	get_viewport().size_changed.connect(layout)
@@ -56,6 +65,17 @@ func _ready():
 		restore()
 	else:
 		page("login")
+
+
+func _exit_tree():
+	if resize_callback:
+		JavaScriptBridge.get_interface("window").removeEventListener("resize", resize_callback)
+
+
+func resize_browser(_args):
+	var browser = JavaScriptBridge.get_interface("window")
+	var surface = browser.document.getElementById("canvas")
+	get_window().content_scale_size = Vector2i(surface.clientWidth, surface.clientHeight)
 
 
 func layout():
