@@ -68,7 +68,7 @@ async function check(mobile) {
       assert.equal(req.method, "GET");
       historyReads.push(req.url);
       if ([1, 3, 5].includes(historyReads.length)) return res.writeHead(503).end();
-      if (thirdHand && !req.url.includes("beforeHandNumber")) {
+      if (thirdHand && (!req.url.includes("beforeHandNumber") || req.url.endsWith("&beforeHandNumber=4"))) {
         return send(handHistorySchema.parse({ hands: [thirdHand], nextBeforeHandNumber: 3 }));
       }
       const earlier = req.url.endsWith("&beforeHandNumber=2");
@@ -698,11 +698,15 @@ async function check(mobile) {
     await tap(518,647,180,596);
     await wait();
     assert.ok((await summary()).equals(details), "Reopen the same recap details");
-    await tap(400,535,98,498);
+    await tap(640,301,263,345); // Desktop gain and mobile loss both occurred on hand 3.
     await expect.poll(() => historyReads.length).toBe(11);
+    assert.equal(historyReads.at(-1), historyPath + "&beforeHandNumber=4");
+    await wait();
+    assert.ok((await summary()).equals(refreshed), "Highlight opens hand 3 in the completed session");
+    await tap(575,502,221,460);
+    await expect.poll(() => historyReads.length).toBe(12);
     assert.equal(historyReads.at(-1), historyPath);
     await wait();
-    assert.ok((await summary()).equals(refreshed), "Post-session history must use the completed session");
     await tap(630,580,260,540);
     await wait();
     assert.ok((await summary()).equals(standings), "Return to final standings");

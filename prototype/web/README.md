@@ -304,6 +304,9 @@ player both won chips, including separate side pots. The largest gain
 and loss use payouts minus contributions and show the most recent hand
 when amounts tie. Break-even hands count toward neither. Participation
 and bonus tickets appear separately only when all receipts are verified.
+Select a gain or loss by hand number to review that exact hand. **Retry**
+requests the same hand if it was unavailable. **Older** continues from
+that hand and **Refresh** returns to the latest result.
 **Standings** returns without fetching history again. **Hand history**
 opens the completed session and clears the recap.
 

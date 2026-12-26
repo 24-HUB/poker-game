@@ -631,6 +631,28 @@ deployment.
 - Tested independently on latest dev at #69. GitHub still reported #70
   open during verification. Next review PR #71 CI before manual merge.
 
+### G6.23 Godot recap hand links — 2026-12-25
+
+Branch `codex/g623-review-highlights` from `c4ffe111`, implementation
+`40ddcf2f`, desktop spacing `0e7847b1`, [PR #70](https://github.com/24-HUB/poker-game/pull/70)
+targeting `dev`. No pending edits. At 14:05 UTC the five-hour window
+had 46% remaining (reset Dec 25 17:23 UTC) and the weekly window 38%
+(reset Dec 27 06:11 UTC).
+
+[Recap details](prototype/web/README.md#final-standings) link the biggest
+gain and loss to the exact hand in history. Retry preserves the target
+and Refresh returns to the latest hand. No backend changes or deployment.
+
+- Frozen install and `pnpm check` passed including typechecks, nine
+  restore checks, 499 package tests and production builds. No lint script.
+- Godot 4.5.1 import, both headless suites, Web export and preparation
+  passed. Local Chromium passed at 1280×720 and 360×640. Inspected
+  both layouts and reran Godot and browser checks after correcting the
+  desktop divider spacing.
+- Removed disposable MongoDB services. Physical devices, hosted games
+  and separate Next.js browser tests skipped for this Godot change.
+- No local blockers. Next review PR #70 CI before manual merge.
+
 ### G6.22 Godot session recap details — 2026-12-25
 
 Branch `codex/g622-recap-details` from `71b44692`, implementation

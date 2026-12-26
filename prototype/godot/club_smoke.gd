@@ -318,8 +318,22 @@ func check_history(fixture: FixtureSession):
 	press("Retry recap")
 	check(shows("2 hands · You won 0 · No tickets"), "Practice recap follows the older cursor")
 	press("Details")
-	check(shows("Hand 2 · -20") and shows("None"), "Use most recent tied loss and no invented gain")
+	check(shows("None") and club.recap.gain.is_empty(), "No invented gain")
 	check(not shows("Bonus tickets"), "No ticket breakdown in practice")
+	var loss_path := path + "&beforeHandNumber=3"
+	fixture.replies[loss_path] = {"hands":[old], "nextBeforeHandNumber":null}
+	press("Hand 2 · -20")
+	check(shows("History unavailable") and not shows("Hand 1 "), "Do not substitute the next older hand")
+	var wrong := hand.duplicate()
+	wrong.handId = "different"
+	fixture.replies[loss_path].hands = [wrong]
+	press("Retry")
+	check(shows("History unavailable"), "Reject the wrong hand ID at the same number")
+	fixture.replies[loss_path] = fixture.replies[path]
+	press("Retry")
+	check(shows("Hand 2 ") and fixture.paths[-2][0] == loss_path, "Retry the most recent tied loss")
+	press("Older")
+	check(shows("Hand 1 "), "Continue paging after a highlight")
 	press("Standings")
 	press("Room")
 	press("Standings")
@@ -342,12 +356,16 @@ func check_history(fixture: FixtureSession):
 	var reads := fixture.paths.size()
 	press("Details")
 	check(club.recap.solo == 0 and club.recap.shared == 1, "Separate wins with other players")
-	check(shows("Hand 1 · +10") and shows("Hand 2 · -20"), "Use payouts minus contributions across pages")
+	check(club.recap.gain.net == 10 and club.recap.loss.net == -20, "Use payouts minus contributions across pages")
 	check(club.recap.participation == 2 and club.recap.bonus == 1, "Sum granted participation and bonuses")
 	press("Standings")
 	check(fixture.paths.size() == reads and shows("You won 1"), "Return without fetching history again")
-	press("Room")
+	press("Details")
+	press("Hand 1 · +10")
+	check(shows("Hand 1 ") and fixture.paths[-2][0] == earlier, "Open a gain on an earlier page")
 	check(club.recap.is_empty(), "Leaving standings drops personal totals")
+	press("Refresh")
+	check(shows("Hand 2 ") and fixture.paths[-2][0] == path, "Refresh goes back to the latest hand")
 	press("Standings")
 	old.rewardReceipts[0].accountId = "A"
 	press("Session recap")
