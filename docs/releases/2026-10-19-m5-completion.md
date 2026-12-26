@@ -1,5 +1,106 @@
 # Remaining M5 execution — 2026-10-19
 
+## P1 hosted refresh — 2026-12-26 Bangkok
+
+**Hold admission to testing.** Read-only inspection requested after #79.
+Operator for these observations is Codex with user-completed provider sign-in.
+Target is merged `dev` `cdc88f66a1e3490074b2c8692715b60f52150376`.
+The following rows share that candidate, the existing hosted playtest environment
+and Bangkok date above. Times identify observation windows. No mail, gameplay,
+access renewal, deployment, configuration change or database write by the agent.
+
+| ID / gate | Time | Precondition and check | Result and sanitized evidence | Next action |
+| --- | --- | --- | --- | --- |
+| DEC-CI / P1 | 22:44 | Inspect exact [merged run](https://github.com/24-HUB/poker-game/actions/runs/51968438373/job/160677561989) | **pass**. All steps including aggregate check, encrypted backup rehearsal, default Worker build and Chromium passed. | Recheck for a new executable candidate. |
+| DEC-DB / P1 | 22:34–22:37 | Inspect Atlas project `poker_g`, Free `Cluster0`, database `poker_playtest` | **blocked**. Atlas reports automatic pause for prolonged inactivity, MongoDB 8.0.39, backups and autoscaling off. Storage headroom unavailable. Three database users and three access-list entries visible, no prior temporary provisioning entry identified, current IP absent. Exact historical expiry not displayed. | See recovery sequence below. Do not add an IP or database user. |
+| DEC-AB / P1 | 22:37 | An active cluster is required for projected A/B reads | **blocked**. [Atlas disallows reads while paused](https://www.mongodb.com/docs/atlas/pause-terminate-cluster/). No current identity, UTC allowance, wallet revision, progress, membership, migration, catalogue, authority or C baseline. October values are historical. | Recheck through Data Explorer after recovery. |
+| DEC-BE / P1 | 22:34–22:37 | Inspect Render Free Singapore service `srv-db6dl0ss728c7384lhq0` and Blueprint `exs-db6ddjnlot8c739prvmg` | **fail**. Dashboard listed `dep-dbdnmb8u01pc73cv89q0` at `adca8ab0` as last successful. [#78 deploy](https://dashboard.render.com/web/srv-db6dl0ss728c7384lhq0/deploys/dep-dcntolvb9u1s73ebk3bg) at `2f4910c7` exited 1 with MongoDB SRV lookup `ENOTFOUND`, consistent with the pause. The Live label does not establish readiness. | Recheck newest event after CI and verify DNS and readiness before considering a release. |
+| DEC-CONFIG / P1 | 22:35–22:37 | Compare dashboard controls with `render.yaml` | **pass** for configured values. Auto Sync Yes on `dev`, deploy after CI checks pass, new sessions true, economy writes false. Monthly workspace usage 7.75/750 instance hours, 5 MB/5 GB bandwidth, 24/500 pipeline minutes. | Recheck applied flags after recovery. A later merge may automatically trigger deployment. |
+| DEC-WEB / P1 | 22:34–22:36 | Check Worker version and routing | **pass** for inventory. `poker-game` serves `e4cfba62` at 100% (code lineage `0d4ae28a`). Public and backend origins match the named pair, proxy secret encrypted. Compatibility 2026-09-26, builds disabled on dev, no deploy hooks, cron or queue consumers. 8/100,000 requests in the UTC day at inspection. | Preserve the rollback version and confirm exact target before any approved upload. |
+| DEC-HTTP / P1 | 22:31–22:38 | Run repository smoke on the public Worker and check the Godot entry | **fail**. Shell 200 on three runs, readiness unavailable within the normal 15-second budget. Separate readiness probe timed out. `/club/` redirected (308) to `/club` which returned 404 without either game flag. | Recheck app readiness after recovery. Godot requires a separately approved release. |
+| DEC-MAIL / P1 | 22:34–22:36 | Compare configured sender privately to Brevo | **pass** for inventory only. One verified matching sender, 300/300 daily sends remaining. Freemail and sender compliance warning remains. No delivery or inbox ownership proof. | Operator confirms inboxes and C disposition privately before requesting A1. |
+
+### Compatibility and recovery
+
+No source diff from `adca8ab0` to the candidate in `apps/server`, shared
+packages, root manifest, lockfile or Blueprint. No diff from `0d4ae28a` in
+`apps/web/src`, `apps/web/worker` or shared packages. This supports source
+compatibility for the existing app only. Neither deployed bytes nor current
+schema compatibility are certified. Do not roll back or redeploy a docs SHA
+to fix database availability. The opt-in config names `poker-anime-gacha-web`
+while the existing Worker is `poker-game`. Confirm an explicit target and
+rollback in a separate approval before publishing. The G1 preview is separate.
+
+### Recovery observed during P1
+
+The cluster became available during inspection. The agent did not resume
+it or trigger a deployment. The observations below supersede the earlier
+pause, startup and readiness results for current status only.
+
+- **DEC-BE2 / P1 · 22:46 · pass.** After merged CI, Render marked
+  [deploy #79](https://dashboard.render.com/web/srv-db6dl0ss728c7384lhq0/deploys/dep-dcnu1ntckfvc739bpia0)
+  live at `cdc88f66`. Dashboard flags still showed admission enabled and
+  economy writes disabled. Preserve the previous deployment ID above as a
+  rollback candidate only. Check health and compatibility before any use.
+- **DEC-DB2 / P1 · 22:45–22:47 · pass for access.** Active AWS Singapore
+  Free replica set, 7/500 connections at overview inspection. Playtest
+  database 62.16 kB data, 25 collections and 47 indexes. The cluster also
+  contains sample data. The chart showed a 512 MB limit without a reliable
+  current total. Verify aggregate headroom before a write window.
+- **DEC-AB2 / P1 · 22:46:19 · pass for projected baseline.** An unsaved
+  Data Explorer aggregation returned exactly A and B verified, each with
+  one wallet at 0 tickets and revision 0. No earnings row for UTC Dec 26,
+  so 20 tickets of allowance each. No owned items, equipment, banner
+  progress, ledger, reward or purchase receipts, active participants,
+  active memberships or non-left room memberships for either. No global
+  active participants or active memberships. No exact-name Verification
+  Probe C. No other accounts classified for reuse. Migrations 1–7,
+  `celestial-v1` hash matches the October record, one unexpired authority
+  at epoch 44. No observed A/B progression delta. This point-in-time
+  projection does not certify a full audit or replace authenticated tests.
+  Recheck at entry with the then-current UTC day.
+- **DEC-HTTP2 / P1 · 22:47 · pass for app, blocked for Godot.**
+  `scripts/smoke-deployment.mjs` returned shell 200 and readiness ready.
+  `/club/` still ended at 404. No cold-wake timing claim. Before A1
+  confirm inbox ownership and C disposition, bind a window and recheck
+  controls. Godot needs separate target confirmation and release approval.
+
+### Five proposed windows — none authorized
+
+All use the operator (user), targets and controls above. Require fresh exact
+CI, active configuration and artifact IDs, rollback compatibility, approval
+reference, actual Bangkok start/end, verified account baseline and no unrelated
+participants at entry. Rebind any changed deployment before approval. Times
+are proposed attended limits. No packet inherits permission from this read.
+Stop on drift, privacy, authorization, recovery or accounting discrepancies.
+Drain safely, preserve evidence and keep uncertain writes closed. Restore and
+read back original flags and triggers under the approved exit procedure,
+then smoke and audit. Do not reset accounts or compensate manually.
+
+| Packet | Scope, proposed limits and persistent effects | Entry blockers and exit |
+| --- | --- | --- |
+| A1 account/mail | 90 minutes, A/B/C, max 12 sends (3 planned and 1 justified retry each), no pulls. Use the October sequence below for C verification and A/B resets, revocation and switching. At most one new C, auth/challenge records only plus normal C initialization. | Resolve recovery, ownership, C choice and sender risk. Stop on delivery failure. Retain old probes through revocation check, then sign out and verify unchanged A/B progression. |
+| G1–G3 play | 180 minutes, A/B, zero sends, one five-ticket earned single per account (two total). Standard hands, privacy, upgrade, cap, timeout and practice checks, one controlled pull reply loss, equip and return. Hands, ledger, receipts and inventory persist. | Require A1, headroom, approved global economy deployment and human-run recovery tool. Stop on uncertain receipt. Reconcile once, drain and restore controls. |
+| R1–R3 recovery | 180 minutes, A/B, zero sends or pulls. Natural idle/wake and authenticated reconnect, separately approved unfinished and committed hand replacements. Retain committed results and audit aborted hands. | Require gameplay evidence and scoped recovery approval. Stop on loss of containment or ambiguous commits. Verify one authority before reopening. Blocked variants below excluded. |
+| R4 backup | One attended operator day, A/B, no sends or purchases. Quiesce all writers, audit, create encrypted dump and manifest, restore only to isolated local runner, check auth and receipt replay. | Requires writer-stop approval, purchased content, private key/storage and isolation proof. Preserve prior good archive on failure. Verify cleanup before approved reopening. |
+| F1/X1 friends | 180 minutes, six consenting humans, zero sends, one earned single across group. Use five verified earned tickets or play more qualifying hands within the window. Two hands from zero cannot fund a pull. Use [G7.6 worksheet](g76-friends-session.md) for phones, desktop, two hands, reconnect and saved progression. | Require P1–R4, hosted Godot, named attendees, free-tier acceptance and a separate approved global economy deployment after drain. Read back enabled before play. Drain again, restore and verify writes disabled, smoke, audit and certify post-session backup. |
+
+**Method decisions.** The [Render Free limitations](https://render.com/docs/free)
+and observed configuration supply no approved process-specific control.
+Keep three separate blockers. The operator must obtain a contained method
+and approve its restoration before scheduling each. Abort on any unrelated
+impact or missing commit proof.
+
+- R2 overlap needs an identified old writer held across a new lease, a
+  rejected stale commit and independent lease/ledger evidence. Release
+  the hold and verify one writer. Rolling deployment alone cannot prove it.
+- R2 lost acknowledgement needs selective suppression on one settlement
+  after independent receipt proof. Restore delivery and reconcile the same
+  command once. The G3 purchase runner exercises a different operation.
+- R3 needs reversible isolation of one running backend's database path,
+  followed by lease, receipt and ledger checks after reconnection. A paused
+  shared cluster and startup DNS failure do not satisfy this test.
+
 ## Task 1 preflight started — 2026-10-23 Bangkok
 
 User requested execution after the named read-only Render/Cloudflare/Atlas/Brevo
