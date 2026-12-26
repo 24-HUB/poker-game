@@ -1,4 +1,26 @@
 # Checkpoint — Remaining phases through production
+## G7.5 Godot hosted preparation — 2026-12-26
+
+Branch `codex/g75` from `218c6d11`, implementation `dad37a65`,
+[PR #78](https://github.com/24-HUB/poker-game/pull/78) targeting `dev`.
+At 13:49 UTC the five-hour window had 88% remaining (reset Dec 26
+18:36 UTC) and weekly 83% (reset Jan 2 01:59 UTC). No pending code edits.
+
+The [opt-in candidate](prototype/web/README.md#hosted-playtest-candidate)
+adds `/club/` beside the existing account pages and reuses the Worker proxy.
+No deployment. The isolated demo still rejects API and socket paths.
+
+- Frozen install and `pnpm check` passed with age on PATH after an initial
+  restore failure. Nine restore checks, 499 package tests and builds passed.
+  The separate local two-player recovery drill passed. Stopped test services.
+- Windows denied symlinks. Linux OpenNext packaging and Wrangler dry run
+  passed with the existing Web export. Local Chromium verified both sizes
+  with mocked signed-out auth, account routes, origin guards and matching
+  engine and pack bytes. Local workerd required August 27 compatibility.
+  The configured September 26 date and physical phones remain untested live.
+- Next review PR #78 CI before manual merge. Obtain separate authorization
+  for hosted verification before G7.6 feedback.
+
 ## G7.4 Godot recovery drills — 2026-12-26
 
 Branch `codex/g74-recovery-drills` from `4b3aebd9`, tests `01b5b642`,
