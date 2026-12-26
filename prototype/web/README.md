@@ -413,6 +413,64 @@ the WebAssembly MIME type and gzip encoding. This request invokes the Worker
 and counts against its request quota. All other game files are static.
 Keep the raw export, screenshots and generated site out of Git.
 
+## Hosted playtest candidate
+
+G7.5 adds an opt-in build at `/club/` on the same origin as the account
+pages. Use `/` for invite-only account setup and `/reset-password` for
+recovery, then open `/club/` to play. The existing app Worker still handles
+`/api/`, `/socket.io/` and Next.js pages. Only the candidate sets both
+same-origin flags. The regular build and isolated G1 preview stay separate.
+
+### Local rehearsal
+
+Use a fresh Web export from the steps above. On Linux with the pinned
+workspace installed and shared packages built, run from the repository root.
+
+```sh
+pnpm --filter @poker/web build:worker
+node prototype/web/prepare.mjs --club
+pnpm --dir apps/web exec wrangler deploy --dry-run --config wrangler.club.jsonc
+pnpm --dir apps/web exec wrangler dev --local --config wrangler.club.jsonc \
+  --port 8795 --compatibility-date 2026-08-27 \
+  --var BACKEND_ORIGIN:https://backend.invalid --var PUBLIC_ORIGIN:https://club.invalid \
+  --var PROXY_SECRET:local-fixture
+```
+
+Start Wrangler after staging. Repeat from the OpenNext build for each new
+export so the static asset index is fresh. Preparation copies the app assets
+and adds only the allowlisted game files in `.open-next/club-assets`.
+The pinned local runtime needs the August date override. The candidate
+keeps the app's September 26 compatibility date.
+
+In a second terminal run `node prototype/web/club-smoke.mjs`. This checks
+account routes, rejection of foreign origins, decoded engine and pack bytes,
+the directory redirect and desktop/mobile Chromium startup with a mocked
+signed-out response. Use the separate [multiplayer test](#local-multiplayer-test)
+for real local sessions and sockets.
+
+### Before inviting friends
+
+**Stop after rehearsal.** The candidate configuration targets the existing
+app Worker. Publishing replaces its active version. Obtain separate approval
+for provider access, deployment and any disruptive drills. Follow the
+[deployment guide](../../docs/deployment.md) and
+[M5 gates](../../docs/releases/2026-10-19-m5-completion.md#gate-status).
+
+1. Record the approved commit, export checksums, active rollback version,
+   matching backend revision and free-tier headroom. Verify the public
+   and backend HTTPS origins, encrypted proxy secret, registration controls,
+   mail delivery and backup readiness privately. Keep credentials out of assets.
+2. After an authorized release, verify root sign-in, recovery, logout and
+   cached reload. Check the engine and pack against the candidate and test
+   physical phones. Use two approved accounts in isolated contexts to verify
+   HttpOnly session restore, WebSocket upgrades, invite rotation, takeover,
+   private hands, reward totals, one purchase and equipment after reconnect.
+3. Check cold wake and recovery under the agreed drill window. Record only
+   sanitized results. Stop invitations on origin, privacy, balance, recovery
+   or quota failures. Drain play and restore the recorded Worker version
+   under the approved rollback procedure. Recheck account and session paths.
+   Keep G7.6 feedback on hold until the hosted gates pass.
+
 ## Hosted verification
 
 The [G1 preview](https://looking-glass-g1-preview.nearyou1474.workers.dev/)
