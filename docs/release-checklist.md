@@ -1,5 +1,10 @@
 # Private release checklist
 
+**G7.6 Godot friends session · pending.** The [operator worksheet](releases/g76-friends-session.md)
+and [player questionnaire](releases/g76-player-feedback.md) are ready for
+an approved six-person window after P1 through R4 pass. No responses or
+hosted acceptance results have been recorded for this candidate.
+
 The current forward sequence after merged PR #35 is the
 [post-merge M5/private-release plan](superpowers/plans/2026-10-21-post-merge-release.md).
 It retains the approved contracts in the

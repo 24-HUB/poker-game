@@ -469,7 +469,9 @@ for provider access, deployment and any disruptive drills. Follow the
    sanitized results. Stop invitations on origin, privacy, balance, recovery
    or quota failures. Drain play and restore the recorded Worker version
    under the approved rollback procedure. Recheck account and session paths.
-   Keep G7.6 feedback on hold until the hosted gates pass.
+   Keep G7.6 feedback on hold until the hosted gates pass. For the separately
+   approved friends window, use the [operator worksheet](../../docs/releases/g76-friends-session.md)
+   and [player questionnaire](../../docs/releases/g76-player-feedback.md).
 
 ## Hosted verification
 
