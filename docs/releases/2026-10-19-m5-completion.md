@@ -1,5 +1,68 @@
 # Remaining M5 execution — 2026-10-19
 
+## A1 account verification and recovery — 2026-12-26 Bangkok
+
+**Entry checks passed at 23:15 Bangkok. No sends or account changes yet.**
+The user confirmed
+control of Playtest A and B, access to the registration invite and a fresh
+owned alias for Verification Probe C. The user approved one attended
+90-minute window starting after entry checks, one new C via normal signup
+and password resets that revoke A/B sessions. No game, purchase,
+deployment, provider edit or direct account modification is in scope.
+
+Candidate `f3eb6cf7cce7405415b4d86858643de97f75c460` merges #80.
+Only the release notes, checklist and checkpoints changed from #79.
+[Exact candidate CI](https://github.com/24-HUB/poker-game/actions/runs/51971771135/job/160688106273)
+passed including restore, Worker and Chromium. Render automatically
+deployed `dep-dcnuf3p42hec73cler3g` at `f3eb6cf7` and marked it live.
+Use the existing public Worker account UI at `/`. Godot is outside A1.
+
+### A1 entry evidence
+
+Read-only checks by Codex on the P1 playtest targets, 23:13–23:15 Bangkok.
+
+- **A1-host · pass.** Worker `poker-game` version `e4cfba62` at 100%,
+  builds disabled, encrypted proxy secret and matching origins. Render
+  admission true, economy writes false. Public smoke shell 200, readiness ready.
+- **A1-mail · pass for inventory.** Configured sender matched Brevo's
+  verified sender privately. 300/300 sends available. Freemail warning
+  remains. Delivery has not been tested.
+- **A1-data · pass for baseline.** Atlas projection at 23:15:19 Bangkok
+  matched the P1 baseline for A/B, both verified with one zero-balance,
+  revision-zero wallet each, no earnings for UTC Dec 26, 20 tickets of
+  allowance each and no progression or non-left memberships. No global
+  active participants or memberships. No exact-name Verification Probe C.
+  Schema 1–7, same celestial-v1 hash and one live lease at epoch 45.
+
+At the pre-send checkpoint the attended window has not begun. Refresh
+time-sensitive checks if delayed. Record actual start and cutoff before
+the first registration, including the date if the window crosses midnight.
+
+### Attended evidence
+
+The operator enters all passwords, invite and email codes privately.
+Limit mail to three planned sends and at most one justified delivery retry
+per alias, 12 overall including unexpected messages. Registration sends
+C's first code. Record provider sends separately from delivery. Stop on
+delivery, target, quota, privacy, revocation or progression discrepancies.
+Do not create replacement accounts or adjust stored data.
+
+| Check | Expected evidence | Result | Provider sends |
+| --- | --- | --- | --- |
+| A1-C | Normal signup, real expiry, supersession, one use, rejection on reuse, no automatic session, password login | not run | 0/4 |
+| A1-A | Reset sequence, old password rejected, pre-reset HTTP and socket revoked, new login and progress intact | not run | 0/4 |
+| A1-B | Same independent recovery evidence for B | not run | 0/4 |
+| A1-switch | Sign out, sign back in and switch A/B in one context without retaining wallet, collection, pending pull or private room state | not run | — |
+| A1-exit | Sign out after revocation checks, compare projected baseline and UI, confirm controls, health and send count | not run | — |
+
+For each sequence, wait beyond ten real minutes before testing code one.
+Request code two, wait at least 60 seconds, then request code three.
+Reject two while three is live, accept three once and reject reuse.
+Follow the [A1 contract](../superpowers/specs/2026-10-19-m5-completion-design.md#a1-code-and-session-sequence).
+Keep the original authenticated Collection view open for the account
+socket and preserve the old HTTP session. Reset in a separate browser
+context. A changed screen alone does not prove both revocations.
+
 ## P1 hosted refresh — 2026-12-26 Bangkok
 
 **Hold admission to testing.** Read-only inspection requested after #79.

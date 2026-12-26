@@ -1,5 +1,9 @@
 # Private release checklist
 
+**A1 entry checked · 2026-12-26 Bangkok.** [Approved scope and baseline](releases/2026-10-19-m5-completion.md#a1-account-verification-and-recovery--2026-12-26-bangkok).
+Live verification, resets, session isolation and exit checks remain pending.
+The approval covers only the account window on the existing Worker.
+
 **P1 on hold · 2026-12-26 Bangkok.** See the [hosted inventory and recovery sequence](releases/2026-10-19-m5-completion.md#p1-hosted-refresh--2026-12-26-bangkok).
 Atlas recovered from an inactivity pause. Render deployed #79 automatically
 after CI and public readiness recovered. Godot still returns 404. Recheck
