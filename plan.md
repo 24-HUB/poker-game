@@ -519,24 +519,25 @@ Implementation prerequisites are concrete: prove the Cloudflare frontend/runtime
 Section 19 supplies the detailed M0/M1 implementation plan. Review it before execution. Build subsequent milestones sequentially, each with a usable frontend slice and its acceptance evidence. Keep all future implementation on a separate development branch so this planning branch retains its single-file purpose. This design task creates no application code, provider accounts, deployed resources, or paid subscriptions.
 
 ## 18. Checkpoint and resumption notes
-### A1 paused before sending — 2026-12-27
+### A1 Probe C signup handoff — 2026-12-27
 
 Branch `codex/a1-attended-verification` from `05440b27`, entry evidence
-`6ec8681b`, [draft PR #83](https://github.com/24-HUB/poker-game/pull/83)
-targeting `dev`. At 02:30 UTC five-hour remaining 72% (reset Dec 27
-07:12 UTC), weekly 66% (reset Jan 2 01:59 UTC).
+`6ec8681b`, mock address correction `6efea453`,
+[draft PR #83](https://github.com/24-HUB/poker-game/pull/83) targeting
+`dev`. At 02:38 UTC five-hour remaining 58% (reset Dec 27 07:12 UTC),
+weekly 64% (reset Jan 2 01:59 UTC).
 
 [Entry refresh](docs/releases/2026-10-19-m5-completion.md#a1-attended-verification--2026-12-27-utc).
-Public smoke, sender, quota, flags and projected baseline passed on the
-previous live revision. Merged #82 CI still running at pause. Diff and
-whitespace reviewed. Documentation only, no local application suite.
+Sender, quota and projected baseline checked. Merged #82 CI passed,
+Render live at `05440b27`, standard public smoke passed after deploy.
+Documentation diff checked. No local application suite.
 
-User paused before any mail. Window unstarted, zero sends, no account
-changes or pending code edits. Keep G7.5 on hold. Resume only when the
-operator is ready and has identified the A/B inboxes and fresh C address.
-Recheck usage, fetch, verify CI and Render, refresh sender, quota and
-projected baseline, then run `node scripts/smoke-deployment.mjs` with
-the P1 public origin. Record start and cutoff before private C signup.
+Probe C only, 02:39–04:09 UTC. Operator approved an unused alias for
+the second inbox. Zero sends before handoff. On return recheck usage,
+fetch and confirm signup status, delivery time and Brevo count before
+any further action. Do not repeat signup. Test expiry beyond ten real
+minutes from send one. A/B addresses are mock. No resets to them.
+Keep G7.5 on hold. No pending code edits.
 
 ### G7.5 Worker preflight — 2026-12-27
 

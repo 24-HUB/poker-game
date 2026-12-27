@@ -2,12 +2,14 @@
 
 ## A1 attended verification — 2026-12-27 UTC
 
-**Signup blocked before the first send.** After the 02:30 UTC pause the
+**Probe C only.** After the 02:30 UTC pause the
 operator clarified that A and B use mock addresses. This supersedes the
 earlier inbox assumption. Leave both accounts intact and do not send
 resets to them. Recovery needs separately agreed deliverable test accounts.
-The initial C address was unavailable for new signup. Use only a fresh
-operator-approved address. Keep credentials and codes out of evidence.
+The two proposed base addresses were unavailable for new signup.
+The operator chose a fresh alias delivered to the second inbox. At 02:35
+UTC neither the alias nor the display name matched an existing user.
+Keep addresses, credentials and codes out of evidence.
 
 At 02:32–02:33 UTC public smoke passed, Brevo showed 300/300 remaining,
 the sender was verified and the projected A/B baseline was unchanged.
@@ -33,8 +35,14 @@ entry checks.
   Schema 1–7, matching October catalogue hash, one live authority at epoch 47.
   No exact-name Verification Probe C.
 - [Merged #82 CI](https://github.com/24-HUB/poker-game/actions/runs/52044071586)
-  for `05440b27` was running at entry. Only documentation changed since
-  `2785cc4c`. Check the automatic deployment before starting the clock.
+  for `05440b27` passed. Only documentation changed since `2785cc4c`.
+- At 02:38 UTC Render showed `dep-dco7jabbc2fs7382rukg` live on
+  `05440b27`. Standard smoke returned shell 200 and readiness ready.
+
+**Attended C window 02:39–04:09 UTC (09:39–11:09 Bangkok).**
+Zero sends before private signup handoff. Registration supplies code one.
+Check delivery and provider counts before proceeding. Maximum three
+planned sends plus one justified retry for C. Do not use A/B budgets.
 
 ## G7.5 Worker preflight — 2026-12-27 UTC
 
