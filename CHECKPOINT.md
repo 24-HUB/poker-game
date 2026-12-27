@@ -1,21 +1,23 @@
 # Checkpoint — Remaining phases through production
 ## A1 recovery with C and D — 2026-12-27
 
-Branch `codex/a1-attended-verification`, previous checkpoint `7dc35c73`,
+Branch `codex/a1-attended-verification`, previous checkpoint `d78c463f`,
 [draft PR #83](https://github.com/24-HUB/poker-game/pull/83) to `dev`.
-At 05:38 UTC five-hour remaining 40% (reset Dec 27 09:46 UTC),
-weekly 91% (reset Jan 3 04:46 UTC).
+At 05:42 UTC five-hour remaining 36% (reset Dec 27 09:46 UTC),
+weekly 90% (reset Jan 3 04:46 UTC).
 
 [Recovery entry](docs/releases/2026-10-19-m5-completion.md#a1-recovery-with-c-and-d--2026-12-27-utc).
 Approved window 04:50–06:20 UTC. CI, health, Worker, Render, sender,
-quota and projected baseline passed. Four of nine sends used, all delivered.
+quota and projected baseline passed. Five of nine sends used, all delivered.
 D expiry, replacement, password change, reuse rejection and HTTP revocation
 passed. Chrome Collection shows signed out. Socket revocation unverified.
 Operator confirmed D's old password failed, new login showed avatars and
 they signed out. Atlas confirmed unchanged progression and zero live sessions.
-Next, sign in as C in the in-app Collection and check identity and HTTP
-access. Keep that session open during C recovery in separate Chrome.
-C recovery, socket evidence, switching and exit checks pending. No A/B resets.
+In-app Collection and HTTP identified C. Preserve this session. Chrome
+requested C reset one at 05:43 UTC and the operator confirmed receipt.
+Next, at or after 05:54 UTC test expiry privately in Chrome before any
+resend. C recovery, socket evidence, remaining switching and exit checks
+pending. No A/B resets.
 No pending code edits. Documentation diff checked.
 G7.5 remains on hold.
 

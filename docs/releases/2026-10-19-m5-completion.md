@@ -66,6 +66,16 @@ Operator enters credentials, invite and codes privately. No gameplay.
   banner progress, ledger entries, reward or pull receipts or active
   memberships. No further mail sent. Socket revocation remains unverified.
 
+### C recovery
+
+- 05:42 UTC. After D signed out, the in-app Collection showed C, zero
+  tickets, 20 available today and the free Alice avatar equipped. A fresh
+  `/api/me` request in that browser identified C and did not show D.
+  Preserved the Collection tab for the recovery check. Four sends so far.
+- 05:43 UTC. Requested C reset one from signed-out Chrome. Brevo showed
+  one reset sent and delivered to C. Operator confirmed receipt. Five of
+  nine window sends used, no retries. Leave the code unused until 05:54 UTC.
+
 ## A1 attended verification — 2026-12-27 UTC
 
 **Probe C only.** After the 02:30 UTC pause the
