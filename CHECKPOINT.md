@@ -1,9 +1,9 @@
 # Checkpoint — Remaining phases through production
 ## A1 recovery with C and D — 2026-12-27
 
-Branch `codex/a1-attended-verification`, previous checkpoint `ecbbc6c4`,
+Branch `codex/a1-attended-verification`, previous checkpoint `bade4cdc`,
 [draft PR #83](https://github.com/24-HUB/poker-game/pull/83) to `dev`.
-At 05:23 UTC five-hour remaining 50% (reset Dec 27 09:46 UTC),
+At 05:24 UTC five-hour remaining 48% (reset Dec 27 09:46 UTC),
 weekly 92% (reset Jan 3 04:46 UTC).
 
 [Recovery entry](docs/releases/2026-10-19-m5-completion.md#a1-recovery-with-c-and-d--2026-12-27-utc).
@@ -11,8 +11,10 @@ Approved window 04:50–06:20 UTC. CI, health, Worker, Render, sender,
 quota and projected baseline passed. Four of nine sends used, all delivered.
 D expiry, replacement, password change, reuse rejection and HTTP revocation
 passed. Chrome Collection shows signed out. Socket revocation unverified.
-Next, privately try D's old password once in the in-app sign-in form.
-Only after rejection, sign in with the new password and check progression.
+Operator reported old password rejected and new login successful, but
+fresh Collection pages required sign-in in both browsers. Next, sign in
+with D's new password on in-app Collection and verify identity and progress.
+Do not repeat the old password attempt or start C before resolving this.
 C recovery, socket evidence, switching and exit checks pending. No A/B resets.
 No pending code edits. Documentation diff checked.
 G7.5 remains on hold.

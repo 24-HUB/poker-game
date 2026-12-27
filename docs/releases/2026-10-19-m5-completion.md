@@ -54,6 +54,10 @@ Operator enters credentials, invite and codes privately. No gameplay.
   expiry. The reset form showed the invalid-code alert. The original
   Chrome Collection now required sign-in. Neither observation proves
   Socket.IO revocation. No additional reset requested.
+- 05:24–05:25 UTC. Operator reported rejection of D's old password and
+  successful login with the new one. Fresh Collection pages in both
+  browsers required sign-in. Post-login identity and progression remain
+  unconfirmed. Paused before C recovery to check D on Collection.
 
 ## A1 attended verification — 2026-12-27 UTC
 
