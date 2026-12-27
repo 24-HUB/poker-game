@@ -24,6 +24,22 @@ Operator enters credentials, invite and codes privately. No gameplay.
   in isolated contexts. Preserve the original signed-in context. Record
   HTTP and Socket.IO evidence separately. A screen change alone is insufficient.
 
+### D recovery
+
+- 04:53 UTC. Brevo recorded one D signup message sent and delivered.
+  The operator confirmed verification. Chrome showed D signed in with
+  zero tickets and 20 available to earn. Kept Collection open.
+- 04:55:12 UTC. Both aliases and names matched verified users in a
+  read-only projection. D had one live session, C zero. Each had one
+  wallet at zero balance and revision, no daily earnings, progression
+  or non-left memberships. No global active participants or memberships.
+  Authority epoch 49. No session identifiers collected.
+- 04:56 UTC. Requested D reset one in the signed-out in-app browser.
+  Brevo recorded one reset send and delivery. Operator confirmed receipt.
+  Window total two of nine,
+  including signup. No retries. Keep Chrome signed in and use the
+  separate reset form for the real expiry test at or after 05:07 UTC.
+
 ## A1 attended verification — 2026-12-27 UTC
 
 **Probe C only.** After the 02:30 UTC pause the
