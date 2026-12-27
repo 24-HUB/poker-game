@@ -1,22 +1,23 @@
 # Checkpoint — Remaining phases through production
-## A1 Probe C signup handoff — 2026-12-27
+## A1 Probe C first delivery — 2026-12-27
 
-Branch `codex/a1-attended-verification` from `05440b27`, entry evidence
-`6ec8681b`, mock address correction `6efea453`,
+Branch `codex/a1-attended-verification` from `05440b27`, delivery evidence
+`d7897980`,
 [draft PR #83](https://github.com/24-HUB/poker-game/pull/83) targeting
-`dev`. At 02:38 UTC five-hour remaining 58% (reset Dec 27 07:12 UTC),
-weekly 64% (reset Jan 2 01:59 UTC).
+`dev`. At 02:50 UTC five-hour remaining 34% (reset Dec 27 07:12 UTC),
+weekly 60% (reset Jan 2 01:59 UTC).
 
 [Entry refresh](docs/releases/2026-10-19-m5-completion.md#a1-attended-verification--2026-12-27-utc).
 Sender, quota and projected baseline checked. Merged #82 CI passed,
 Render live at `05440b27`, standard public smoke passed after deploy.
 Documentation diff checked. No local application suite.
 
-Probe C only, 02:39–04:09 UTC. Operator approved an unused alias for
-the second inbox. Zero sends before handoff. On return recheck usage,
-fetch and confirm signup status, delivery time and Brevo count before
-any further action. Do not repeat signup. Test expiry beyond ten real
-minutes from send one. A/B addresses are mock. No resets to them.
+Probe C only, 02:39–04:09 UTC. Signup succeeded at 02:48:22 UTC with
+the normal invite requirement. One provider send, delivered and confirmed
+by the operator. Account still unverified at the check. Do not repeat
+signup. At or after 02:59 UTC the operator privately submits code one
+to test expiry before requesting code two. On return recheck usage,
+fetch and confirm the result. A/B addresses are mock. No resets to them.
 Keep G7.5 on hold. No pending code edits.
 
 ## G7.5 Worker preflight — 2026-12-27

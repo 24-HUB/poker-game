@@ -51,7 +51,8 @@ verification send and one delivered event for the same alias at 09:48
 Bangkok, 299/300 remaining. Count one message, not two events. C 1/4,
 A and B zero. The stale signup form must not be submitted again.
 Opened verification without resending. Wait until 02:59 UTC or later
-to submit the first code privately for expiry rejection.
+to submit the first code privately for expiry rejection. The operator
+confirmed receipt in the intended inbox. Expiry and verification pending.
 
 ## G7.5 Worker preflight — 2026-12-27 UTC
 
