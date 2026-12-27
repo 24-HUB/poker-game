@@ -39,6 +39,13 @@ Operator enters credentials, invite and codes privately. No gameplay.
   Window total two of nine,
   including signup. No retries. Keep Chrome signed in and use the
   separate reset form for the real expiry test at or after 05:07 UTC.
+- 05:17–05:18 UTC. Operator confirmed rejection of the expired first
+  reset code and the form displayed the invalid-code alert. Brevo recorded
+  reset two sent and delivered at 05:18. Operator confirmed receipt.
+  A separate Chrome request to `/api/me` still identified D before reset.
+- 05:20 UTC. Requested reset three over 60 seconds after reset two.
+  Brevo recorded send and delivery. Four sends in this window including
+  signup, no retries. Replacement and reuse checks pending.
 
 ## A1 attended verification — 2026-12-27 UTC
 
