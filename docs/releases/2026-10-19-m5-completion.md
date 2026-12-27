@@ -82,6 +82,15 @@ Operator enters credentials, invite and codes privately. No gameplay.
 - 05:57 UTC. Requested reset three 78 seconds after reset two. Brevo
   recorded send and delivery. Seven planned emails sent, no retries.
   The original in-app HTTP session still identified C before password change.
+- 05:59–06:00 UTC. Operator reported rejection of reset two and clarified
+  that reset three also returned the invalid-code message. This supersedes
+  the initial success report. Chrome showed the alert and two fresh
+  in-app `/api/me` reads still identified C. No confirmed password change.
+  These observations do not establish a revocation failure or its cause.
+- Stopped at operator request before running the follow-up Atlas projection.
+  No additional mail, reset submission or sign-out by the assistant.
+  Reconcile account update and session times when resumed. Reuse, password
+  login, revocation and exit checks remain open.
 
 ## A1 attended verification — 2026-12-27 UTC
 
