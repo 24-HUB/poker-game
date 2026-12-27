@@ -92,6 +92,23 @@ Operator enters credentials, invite and codes privately. No gameplay.
   Reconcile account update and session times when resumed. Reuse, password
   login, revocation and exit checks remain open.
 
+### Probe C recovery resumed — 2026-12-27 UTC
+
+- 13:44 UTC. The read-only Atlas check showed C's credential timestamp
+  still at 02:48 UTC and one live session created at 05:42 UTC. The prior
+  challenge had expired at 06:07 UTC with one recorded failure. No password
+  change committed. The cause of the rejected submission remains unknown.
+  Wallet balance and revision were zero with no progression or membership.
+- Operator approved C only, carrying forward the earlier expiry result.
+  The 60-minute window runs 13:47–14:47 UTC. Two planned reset emails.
+  CI passed on `05440b27`, shell and readiness returned 200, Brevo showed
+  290 sends left. In-app Collection showed C with Alice equipped, zero
+  tickets and 20 available. A fresh HTTP identity check confirmed C.
+  Keep Collection open and enter credentials privately in separate Chrome.
+- Brevo confirmed both sends and deliveries at 13:47 and 13:49 UTC.
+  Operator confirmed first receipt. Requests were 75 seconds apart.
+  The original HTTP session still identified C before password change.
+
 ## A1 attended verification — 2026-12-27 UTC
 
 **Probe C only.** After the 02:30 UTC pause the

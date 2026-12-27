@@ -1,14 +1,13 @@
 # Checkpoint — Remaining phases through production
 ## A1 recovery with C and D — 2026-12-27
 
-Paused by operator at 06:00 UTC. Branch `codex/a1-attended-verification`,
-last delivery evidence `bce6b75b`,
+Resumed C only on `codex/a1-attended-verification` from `24aa8991`,
 [draft PR #83](https://github.com/24-HUB/poker-game/pull/83) to `dev`.
-At 06:00 UTC five-hour remaining 15% (reset Dec 27 09:46 UTC),
-weekly 87% (reset Jan 3 04:46 UTC).
+At 13:46 UTC five-hour remaining 85% (reset Dec 27 18:43 UTC),
+weekly 84% (reset Jan 3 04:46 UTC).
 
 [Recovery entry](docs/releases/2026-10-19-m5-completion.md#a1-recovery-with-c-and-d--2026-12-27-utc).
-Approved window 04:50–06:20 UTC. CI, health, Worker, Render, sender,
+Prior window 04:50–06:20 UTC. CI, health, Worker, Render, sender,
 quota and projected baseline passed. Seven of nine sends used, all delivered.
 D expiry, replacement, password change, reuse rejection and HTTP revocation
 passed. D socket revocation remains unverified.
@@ -18,11 +17,12 @@ In-app Collection and HTTP identified C. Operator reported expired and
 superseded codes rejected, then clarified that reset three also failed.
 Chrome showed an invalid-code alert and the old HTTP session still
 identified C. No confirmed password change or revocation result for C.
-Next, only after operator resumes, recheck usage, fetch origin and check
-window scope (ends 06:20 UTC). Reconcile C's last update and active
-session times using an approved read-only projection before any retry.
-No automatic resend. C recovery, socket evidence, remaining switching
-and exit checks pending. No A/B resets. Documentation diff checked.
+Atlas confirmed no credential change and one live pre-reset session.
+New C-only window 13:47–14:47 UTC. Carry forward expiry per operator.
+Two fresh sends delivered. Next, in Chrome privately test the earlier
+code once, then the latest only after rejection. Preserve in-app Collection.
+Check HTTP revocation, reuse and login. Socket evidence remains open.
+No automatic resend. Documentation diff checked.
 No pending code edits. Keep PR draft for manual review.
 G7.5 remains on hold.
 
