@@ -58,6 +58,13 @@ Operator enters credentials, invite and codes privately. No gameplay.
   successful login with the new one. Fresh Collection pages in both
   browsers required sign-in. Post-login identity and progression remain
   unconfirmed. Paused before C recovery to check D on Collection.
+- 05:38 UTC. Operator confirmed D's new password opened the avatars and
+  they signed out afterward. Both browsers showed signed-out Collection.
+  The signed-in view was operator-reported. Atlas at 05:38:19 UTC showed
+  both probes verified with zero live sessions, one wallet each at balance
+  and revision zero, no daily earnings, collection or equipment records,
+  banner progress, ledger entries, reward or pull receipts or active
+  memberships. No further mail sent. Socket revocation remains unverified.
 
 ## A1 attended verification — 2026-12-27 UTC
 
