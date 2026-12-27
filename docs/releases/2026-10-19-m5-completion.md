@@ -45,7 +45,15 @@ Operator enters credentials, invite and codes privately. No gameplay.
   A separate Chrome request to `/api/me` still identified D before reset.
 - 05:20 UTC. Requested reset three over 60 seconds after reset two.
   Brevo recorded send and delivery. Four sends in this window including
-  signup, no retries. Replacement and reuse checks pending.
+  signup, no retries.
+- By 05:22 UTC the operator confirmed rejection of reset two and a
+  successful password change with reset three. Chrome's original
+  `/api/me` request now returned `UNAUTHENTICATED`. The separate in-app
+  browser showed D in the lobby and was signed out for the reuse check.
+- 05:23 UTC. Operator confirmed reuse of reset three was rejected before
+  expiry. The reset form showed the invalid-code alert. The original
+  Chrome Collection now required sign-in. Neither observation proves
+  Socket.IO revocation. No additional reset requested.
 
 ## A1 attended verification — 2026-12-27 UTC
 

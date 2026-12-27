@@ -1,20 +1,20 @@
 # Checkpoint — Remaining phases through production
 ## A1 recovery with C and D — 2026-12-27
 
-Branch `codex/a1-attended-verification`, previous checkpoint `10ff78fc`,
+Branch `codex/a1-attended-verification`, previous checkpoint `ecbbc6c4`,
 [draft PR #83](https://github.com/24-HUB/poker-game/pull/83) to `dev`.
-At 05:19 UTC five-hour remaining 54% (reset Dec 27 09:46 UTC),
-weekly 93% (reset Jan 3 04:46 UTC).
+At 05:23 UTC five-hour remaining 50% (reset Dec 27 09:46 UTC),
+weekly 92% (reset Jan 3 04:46 UTC).
 
 [Recovery entry](docs/releases/2026-10-19-m5-completion.md#a1-recovery-with-c-and-d--2026-12-27-utc).
 Approved window 04:50–06:20 UTC. CI, health, Worker, Render, sender,
-quota and projected baseline passed. D verified and signed in. Expired
-reset rejected. Four of nine sends used, all delivered by provider.
-Preserve Chrome Collection. Confirm receipt of reset three, then privately
-test rejection of reset two, acceptance of three and rejection on reuse
-in the separate browser before expiry. No duplicate signup or retries.
-No pending code edits. Documentation diff checked. Both password changes,
-HTTP and socket revocation, switching and exit checks pending. No A/B resets.
+quota and projected baseline passed. Four of nine sends used, all delivered.
+D expiry, replacement, password change, reuse rejection and HTTP revocation
+passed. Chrome Collection shows signed out. Socket revocation unverified.
+Next, privately try D's old password once in the in-app sign-in form.
+Only after rejection, sign in with the new password and check progression.
+C recovery, socket evidence, switching and exit checks pending. No A/B resets.
+No pending code edits. Documentation diff checked.
 G7.5 remains on hold.
 
 ## A1 Probe C passed — 2026-12-27
