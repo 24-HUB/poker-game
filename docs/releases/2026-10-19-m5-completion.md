@@ -2,10 +2,16 @@
 
 ## A1 attended verification — 2026-12-27 UTC
 
-**Paused by the operator before any email at 02:30 UTC.** The 90-minute
-window has not started. Zero sends for A, B and C. No signup, reset or
-session changes. Confirm inbox access and availability before resuming.
-The operator enters all addresses, passwords, invite and codes privately.
+**Signup blocked before the first send.** After the 02:30 UTC pause the
+operator clarified that A and B use mock addresses. This supersedes the
+earlier inbox assumption. Leave both accounts intact and do not send
+resets to them. Recovery needs separately agreed deliverable test accounts.
+The initial C address was unavailable for new signup. Use only a fresh
+operator-approved address. Keep credentials and codes out of evidence.
+
+At 02:32–02:33 UTC public smoke passed, Brevo showed 300/300 remaining,
+the sender was verified and the projected A/B baseline was unchanged.
+No signup, resets or mail. The 90-minute window had not started.
 
 Follow the [approved A1 sequence](#attended-evidence) on the public
 account pages. Keep the G7.5 publication hold. Use one cumulative
