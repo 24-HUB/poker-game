@@ -450,6 +450,11 @@ for real local sessions and sockets.
 
 ### Before inviting friends
 
+**Release hold (2026-12-27).** The operator requires mail delivery and
+backup checks to pass before publication. A verified sender and local
+restore tests alone do not satisfy this decision. See the
+[G7.5 preflight](../../docs/releases/2026-10-19-m5-completion.md#g75-worker-preflight--2026-12-27-utc).
+
 **Stop after rehearsal.** The [candidate configuration](../../apps/web/wrangler.club.jsonc)
 names `poker-anime-gacha-web`. The [P1 inventory](../../docs/releases/2026-10-19-m5-completion.md#compatibility-and-recovery)
 identifies the existing app Worker as `poker-game`. Removing `--dry-run`

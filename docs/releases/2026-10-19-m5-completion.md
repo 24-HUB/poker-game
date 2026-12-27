@@ -1,5 +1,42 @@
 # Remaining M5 execution — 2026-10-19
 
+## G7.5 Worker preflight — 2026-12-27 UTC
+
+**Publication on hold by user decision.** Complete mail delivery and backup
+checks before publishing. No upload, traffic change, rollback, mail, account
+action, database operation or gameplay during this preflight.
+
+- At 02:15–02:17 UTC the latest deployment by timestamp served
+  `poker-game` version `e4cfba62-ffca-4f1e-9864-eda43f85f3a0` at 100%.
+  Both origin hosts matched P1 and `PROXY_SECRET` was a secret binding.
+  Re-read the active version and allocation before any later release.
+- Render showed merged `2785cc4c` live. GitHub CI passed on that push
+  and the #78 head. Only documentation changed since #78 merged.
+  The public shell and reset page returned 200. Two standard smoke runs
+  failed at readiness. A 60-second budget passed, then the default
+  15-second budget passed. No measured cold-start duration.
+- `/club/` returned 308 to `/club`, which returned 404. Neither response
+  included the auth flag. No hosted Godot acceptance or phone testing.
+- Fresh Godot 4.5.1 export from `2785cc4c`, both headless smoke scripts
+  and Linux OpenNext build with frozen dependencies succeeded. SHA-256
+  matched the previous local export for both files.
+- Windows offline install lacked a cached package. Frozen online install
+  succeeded. Wrangler dry run with explicit `--name poker-game` read 56
+  assets. Local Chromium passed account routes, foreign-origin rejection,
+  engine and pack comparisons and mocked signed-out startup at 1280 × 720
+  and 360 × 640. Local runtime used 2026-08-27. Hosted 2026-09-26 remains
+  untested for the candidate.
+
+| Export | SHA-256 |
+| --- | --- |
+| `index.wasm` | `6498359ba889796a0d95a2f71113ac184badc0f2d84cf28f4103c7e399d2d547` |
+| `index.pck` | `177d5b7a369683032b810f0cccf72147aaaf0de262430aa7521e16b5ff38c344` |
+
+Resume with A1 on the existing account pages in an attended window.
+Complete the backup checks under the separately scoped recovery procedure.
+Then refresh CI, provider controls, quotas, readiness and rollback evidence
+before following the [release guide](../../prototype/web/README.md#before-inviting-friends).
+
 ## A1 account verification and recovery — 2026-12-26 Bangkok
 
 **Entry checks passed at 23:15 Bangkok. No sends or account changes yet.**
