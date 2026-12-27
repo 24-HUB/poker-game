@@ -75,6 +75,13 @@ Operator enters credentials, invite and codes privately. No gameplay.
 - 05:43 UTC. Requested C reset one from signed-out Chrome. Brevo showed
   one reset sent and delivered to C. Operator confirmed receipt. Five of
   nine window sends used, no retries. Leave the code unused until 05:54 UTC.
+- 05:55 UTC. Operator confirmed rejection after expiry. Chrome had returned
+  to signed-out Collection, so the alert was not independently observed.
+  Reopened recovery. Brevo recorded reset two sent and delivered at 05:55.
+  Operator confirmed receipt.
+- 05:57 UTC. Requested reset three 78 seconds after reset two. Brevo
+  recorded send and delivery. Seven planned emails sent, no retries.
+  The original in-app HTTP session still identified C before password change.
 
 ## A1 attended verification — 2026-12-27 UTC
 

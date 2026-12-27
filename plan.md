@@ -521,23 +521,23 @@ Section 19 supplies the detailed M0/M1 implementation plan. Review it before exe
 ## 18. Checkpoint and resumption notes
 ### A1 recovery with C and D — 2026-12-27
 
-Branch `codex/a1-attended-verification`, previous checkpoint `d78c463f`,
+Branch `codex/a1-attended-verification`, previous checkpoint `4d35b850`,
 [draft PR #83](https://github.com/24-HUB/poker-game/pull/83) to `dev`.
-At 05:42 UTC five-hour remaining 36% (reset Dec 27 09:46 UTC),
-weekly 90% (reset Jan 3 04:46 UTC).
+At 05:57 UTC five-hour remaining 21% (reset Dec 27 09:46 UTC),
+weekly 88% (reset Jan 3 04:46 UTC).
 
 [Recovery entry](docs/releases/2026-10-19-m5-completion.md#a1-recovery-with-c-and-d--2026-12-27-utc).
 Approved window 04:50–06:20 UTC. CI, health, Worker, Render, sender,
-quota and projected baseline passed. Five of nine sends used, all delivered.
+quota and projected baseline passed. Seven of nine sends used, all delivered.
 D expiry, replacement, password change, reuse rejection and HTTP revocation
 passed. Chrome Collection shows signed out. Socket revocation unverified.
 Operator confirmed D's old password failed, new login showed avatars and
 they signed out. Atlas confirmed unchanged progression and zero live sessions.
-In-app Collection and HTTP identified C. Preserve this session. Chrome
-requested C reset one at 05:43 UTC and the operator confirmed receipt.
-Next, at or after 05:54 UTC test expiry privately in Chrome before any
-resend. C recovery, socket evidence, remaining switching and exit checks
-pending. No A/B resets.
+In-app Collection and HTTP identified C. Preserve this session. Operator
+confirmed expiry rejection and receipt of reset two. Reset three delivered.
+Next, privately test superseded code two then code three in Chrome before
+expiry. Check old HTTP access, reuse rejection, password login, socket
+evidence, switching and exit. No A/B resets or further planned sends.
 No pending code edits. Documentation diff checked.
 G7.5 remains on hold.
 
