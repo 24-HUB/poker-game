@@ -519,6 +519,22 @@ Implementation prerequisites are concrete: prove the Cloudflare frontend/runtime
 Section 19 supplies the detailed M0/M1 implementation plan. Review it before execution. Build subsequent milestones sequentially, each with a usable frontend slice and its acceptance evidence. Keep all future implementation on a separate development branch so this planning branch retains its single-file purpose. This design task creates no application code, provider accounts, deployed resources, or paid subscriptions.
 
 ## 18. Checkpoint and resumption notes
+### A1 session checks — 2026-12-27
+
+A1 session checks on `codex/a1-session-checks`, test commit `2c3f3171`,
+[draft PR #84](https://github.com/24-HUB/poker-game/pull/84) to `dev`
+after #83 merged. At 14:04 UTC five-hour remaining 25% (reset Dec 27
+18:43 UTC), weekly 75% (reset Jan 3 04:46 UTC).
+
+[Evidence](docs/releases/2026-10-19-m5-completion.md#a1-session-checks--2026-12-27-utc).
+Focused local same-socket revocation and 18 web tests passed. Full check
+rerunning with the documented age tools after clean-tree and PATH issues.
+Hosted C/D switching only, 14:00–15:00 UTC. No resets, mail or gameplay.
+Chrome switched from signed-out C to D. D identity, collection, pull and
+room checks passed. Signed D out. Next, sign in as C in the same Chrome
+tab, verify isolation, sign out and audit. Hosted socket revocation
+remains unverified. G7.5 on hold. Manual merge only.
+
 ### A1 recovery with C and D — 2026-12-27
 
 Probe C signed out on `codex/a1-attended-verification`, previous checkpoint `44a5995c`,

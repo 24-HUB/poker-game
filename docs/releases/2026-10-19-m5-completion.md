@@ -1,5 +1,25 @@
 # Remaining M5 execution — 2026-10-19
 
+## A1 session checks — 2026-12-27 UTC
+
+The operator approved 60 minutes for C/D sign-in, sign-out and read-only
+checks only (14:00–15:00 UTC). No hosted resets, mail or gameplay.
+
+- Local disposable replica set, memory mail and a real Socket.IO client.
+  Before reset the protected check returned the signed-in account. After
+  reset HTTP returned 401 and the same connected socket with reconnection
+  disabled returned `UNAUTHENTICATED`. The focused test passed, as did
+  18 web tests covering private caches, pending pulls and room state.
+- 14:01–14:04 UTC. Public shell and readiness returned 200. The Chrome
+  tab used for C showed signed-out Collection and HTTP denied access.
+  Operator signed in as D. UI and HTTP identified D only. Zero tickets,
+  Alice and club default equipped, no current room or recovery prompt.
+  Signing D out hid the wallet, pull view and collection. HTTP denied access.
+- Live accounts share the same default inventory and zero balances.
+  Local fixtures cover distinct private data. Neither prior hosted reset
+  captured a protected event on its original connection. Local evidence
+  cannot establish hosted revocation after the fact.
+
 ## A1 recovery with C and D — 2026-12-27 UTC
 
 Operator approved **04:50–06:20 UTC (11:50–13:20 Bangkok)** after
