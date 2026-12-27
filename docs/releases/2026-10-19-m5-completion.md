@@ -52,7 +52,20 @@ Bangkok, 299/300 remaining. Count one message, not two events. C 1/4,
 A and B zero. The stale signup form must not be submitted again.
 Opened verification without resending. Wait until 02:59 UTC or later
 to submit the first code privately for expiry rejection. The operator
-confirmed receipt in the intended inbox. Expiry and verification pending.
+confirmed receipt in the intended inbox.
+
+### Probe C expiry and replacement
+
+At 03:02 UTC the operator reported rejection of the first code beyond
+its ten-minute lifetime. The browser showed the expected generic invalid
+or expired alert before any resend. Requested code two once. The app
+acknowledged the request and started the 60-second cooldown.
+Brevo confirmed send and delivery at 10:02 Bangkok. The operator confirmed
+receipt. After the cooldown finished, requested code three once and
+observed the app start a new cooldown. No retry requested.
+Brevo confirmed send and delivery at 10:03 Bangkok. C now has three
+provider sends, three delivered events and zero retries. No further
+send planned. Test code two once before accepting code three.
 
 ## G7.5 Worker preflight — 2026-12-27 UTC
 
