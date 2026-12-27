@@ -15,6 +15,20 @@ checks only (14:00–15:00 UTC). No hosted resets, mail or gameplay.
   Operator signed in as D. UI and HTTP identified D only. Zero tickets,
   Alice and club default equipped, no current room or recovery prompt.
   Signing D out hid the wallet, pull view and collection. HTTP denied access.
+- 14:06–14:07 UTC. The same Chrome tab returned to C. Collection and
+  a fresh HTTP request identified C only. Zero tickets, 20 available,
+  Alice and the default card back equipped. No current room, pending
+  purchase prompt or prior identity visible. After sign-out both private
+  views required login and HTTP returned `UNAUTHENTICATED`.
+- 14:07:44 UTC. Atlas confirmed C and D verified with zero live sessions,
+  unchanged credential timestamps, zero wallet balances and revisions,
+  no earnings, progression or active memberships. Shell and readiness
+  returned 200 with readiness ready. Same-tab switching passed for these
+  accounts. No email or reset was requested.
+- Local `pnpm check` passed including 282 server tests and production
+  builds. Earlier attempts stopped at the restore runner's clean-commit
+  requirement and missing age executable. Committed the test changes
+  and used the documented age installation on the test process PATH.
 - Live accounts share the same default inventory and zero balances.
   Local fixtures cover distinct private data. Neither prior hosted reset
   captured a protected event on its original connection. Local evidence
