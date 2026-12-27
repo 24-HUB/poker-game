@@ -519,6 +519,24 @@ Implementation prerequisites are concrete: prove the Cloudflare frontend/runtime
 Section 19 supplies the detailed M0/M1 implementation plan. Review it before execution. Build subsequent milestones sequentially, each with a usable frontend slice and its acceptance evidence. Keep all future implementation on a separate development branch so this planning branch retains its single-file purpose. This design task creates no application code, provider accounts, deployed resources, or paid subscriptions.
 
 ## 18. Checkpoint and resumption notes
+### G7.5 Worker preflight — 2026-12-27
+
+Branch `codex/g75-release-preflight` from `2785cc4c`, guide `4b142683`,
+[draft PR #82](https://github.com/24-HUB/poker-game/pull/82) targeting `dev`.
+At 02:20 UTC five-hour remaining 89% (reset Dec 27 07:12 UTC), weekly
+69% (reset Jan 2 01:59 UTC).
+
+[Preflight evidence](docs/releases/2026-10-19-m5-completion.md#g75-worker-preflight--2026-12-27-utc).
+Confirmed Worker target, rollback version and live Render revision.
+Readiness recovered after two failures. Hosted `/club/` still ends at 404.
+Fresh Godot export, Linux build, dry run, local Chromium at both sizes
+and whitespace checks passed. No pending implementation edits.
+
+User requires mail delivery and backup checks before publication. No upload.
+Next refresh A1 entry evidence and run `node scripts/smoke-deployment.mjs`
+with the P1 public origin before starting the attended A1 window.
+Keep backup operations separately scoped and refresh preflight before release.
+
 ### A1 pre-send checkpoint — 2026-12-26
 
 Branch `codex/a1-account-verification` from `f3eb6cf7`, evidence `1a0c015b`,
