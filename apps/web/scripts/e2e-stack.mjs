@@ -40,6 +40,8 @@ const backendEnvironment = {
   ACCOUNT_EMAIL_TRANSPORT: 'memory',
   ACCOUNT_EMAIL_TEST_IPC: 'true',
   ACCOUNT_RECOVERY_ENFORCED: 'true',
+  A1_SIGNUP_EMAIL: 'a1+probe@example.com',
+  A1_SIGNUP_START_UTC: new Date().toISOString(),
   REGISTRATION_INVITE_CODE_SHA256: createHash('sha256').update(registrationCode).digest('hex'),
 };
 

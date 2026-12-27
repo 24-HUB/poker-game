@@ -1,6 +1,28 @@
 import { expect, test } from '@playwright/test';
 import { createAccount, prepareFixtureClient, readAccountEmail, registrationCode } from './support/accounts';
 
+test('A1 signup skips the invite but still requires verification and password login', async ({ page }) => {
+  const email = 'a1+probe@example.com';
+  await prepareFixtureClient(page.context());
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Sign in', exact: true }).first().click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByRole('button', { name: 'Create account' }).click();
+  await expect(dialog.getByText(/Only the approved test address/)).toBeVisible();
+  await expect(dialog.getByLabel('Registration code')).toHaveJSProperty('required', false);
+  await dialog.getByLabel('Display name').fill('Probe C');
+  await dialog.getByLabel('Email').fill(email);
+  await dialog.getByLabel('Password').fill('private-test-password');
+  await page.setViewportSize({ width: 360, height: 800 });
+  await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await dialog.getByRole('button', { name: 'Create private account' }).click();
+  await expect(dialog.getByRole('status')).toContainText('Check your email');
+  await dialog.getByLabel('Email code').fill(await readAccountEmail(page.context(), email, 'verification'));
+  await dialog.getByRole('button', { name: 'Verify email' }).click();
+  await expect(dialog.getByRole('status')).toContainText('Email verified');
+  expect((await page.context().request.get('/api/me')).status()).toBe(401);
+});
+
 test('verified account resets with a code on mobile, retains wallet, rejects reuse and old password', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 });
   const account = { displayName: 'Recoverable friend', email: `recovery-${Date.now()}@example.com` };

@@ -42,10 +42,15 @@ async function readBody(request: Request): Promise<unknown> {
   catch { throw new EmailCodeError('INVALID_INPUT'); }
 }
 
-export function wrapEmailCodeAuth<T extends PokerAuth>(auth: T, service: EmailCodeService, publicOrigin: string): T {
+export function wrapEmailCodeAuth<T extends PokerAuth>(
+  auth: T, service: EmailCodeService, publicOrigin: string, probeActive: () => boolean,
+): T {
   const native = auth.handler.bind(auth);
   return { ...auth, handler: async (request: Request) => {
     const url = new URL(request.url);
+    if (url.pathname === '/api/auth/registration-policy' && request.method === 'GET') {
+      return json({ probeActive: probeActive() });
+    }
     let path: string;
     try { path = decodeURIComponent(url.pathname).replace(/\/+$/, ''); } catch { return json({ code: 'INVALID_INPUT' }, 400); }
     const legacy = /^\/api\/auth\/(verify-email|send-verification-email|request-password-reset|forget-password|reset-password)(\/|$)/.test(path);

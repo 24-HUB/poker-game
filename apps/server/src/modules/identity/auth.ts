@@ -11,6 +11,7 @@ import {
 import { accountEmailFromEnvironment } from './accountEmail.service';
 import { EmailCodeService } from './emailCode.service';
 import { wrapEmailCodeAuth } from './emailCodeAuthHandler';
+import { a1Signup } from './a1Signup';
 
 export const AUTH = Symbol('AUTH');
 
@@ -36,6 +37,7 @@ export async function createPokerAuth(db: Db, client: MongoClient): Promise<Poke
   const expectedInviteDigest = parseInviteDigest(requireEnvironmentValue('REGISTRATION_INVITE_CODE_SHA256'));
   const accountEmail = accountEmailFromEnvironment(publicOrigin);
   const enforceRecovery = recoveryEnforced();
+  const probe = a1Signup(process.env, enforceRecovery);
   const { betterAuth } = await loadBetterAuth();
   const { createAuthMiddleware, APIError } = await loadBetterAuthApi();
   const { mongodbAdapter } = await loadBetterAuthMongoAdapter();
@@ -88,7 +90,8 @@ export async function createPokerAuth(db: Db, client: MongoClient): Promise<Poke
         if (context.path !== '/sign-up/email') return;
 
         const submittedCode = context.body?.registrationCode;
-        if (typeof submittedCode !== 'string' || !inviteCodeMatches(submittedCode, expectedInviteDigest)) {
+        if (!probe.allows(context.body?.email, Date.now()) &&
+          (typeof submittedCode !== 'string' || !inviteCodeMatches(submittedCode, expectedInviteDigest))) {
           throw APIError.from('FORBIDDEN', {
             code: 'INVALID_REGISTRATION_CODE',
             message: 'The registration code is invalid.',
@@ -106,7 +109,7 @@ export async function createPokerAuth(db: Db, client: MongoClient): Promise<Poke
     deliver: (email, purpose, code) => purpose === 'email-verification'
       ? accountEmail.sendVerification(email, code) : accountEmail.sendPasswordReset(email, code),
   });
-  return wrapEmailCodeAuth(auth, emailCodes, publicOrigin);
+  return wrapEmailCodeAuth(auth, emailCodes, publicOrigin, () => probe.active(Date.now()));
 }
 
 export function recoveryEnforced(): boolean {

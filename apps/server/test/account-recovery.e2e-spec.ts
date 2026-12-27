@@ -22,6 +22,7 @@ describe('native account code recovery', () => {
       BETTER_AUTH_SECRET: 'test-better-auth-secret-with-32-characters',
       REGISTRATION_INVITE_CODE_SHA256: createHash('sha256').update(registrationCode).digest('hex'),
       ACCOUNT_EMAIL_TRANSPORT: 'memory', ACCOUNT_RECOVERY_ENFORCED: 'true',
+      A1_SIGNUP_EMAIL: 'probe+test@example.com', A1_SIGNUP_START_UTC: new Date().toISOString(),
     };
     const previous = new Map(Object.keys(values).map((key) => [key, process.env[key]])); Object.assign(process.env, values);
     restore = () => { for (const [key, value] of previous) { if (value === undefined) delete process.env[key]; else process.env[key] = value; } };
@@ -35,6 +36,25 @@ describe('native account code recovery', () => {
   const reset = (otp: string, newPassword = 'new-correct-password') => post('/api/auth/email-otp/reset-password', { email, otp, password: newPassword });
   const signin = (value = password) => post('/api/auth/sign-in/email', { email, password: value });
   const me = (cookie = '') => request(app.getHttpServer()).get('/api/me').set('cookie', cookie).set('x-poker-proxy-secret', proxySecret);
+
+  it('waives only the probe invite and still requires email verification before sign-in', async () => {
+    const policy = await request(app.getHttpServer()).get('/api/auth/registration-policy').set('x-poker-proxy-secret', proxySecret);
+    expect(policy.body).toEqual({ probeActive: true });
+    expect(policy.headers['cache-control']).toBe('no-store');
+    const path = '/api/auth/sign-up/email';
+    expect((await post(path, { name: 'Other', email, password })).status).toBe(403);
+    expect(testAccountEmailInbox).toHaveLength(0);
+    const probe = { email: 'probe+test@example.com', password };
+    const created = await post(path, { name: 'Probe', ...probe });
+    expect(created.status).toBe(200);
+    expect(created.body.token).toBeNull();
+    expect(testAccountEmailInbox).toHaveLength(1);
+    expect((await post('/api/auth/sign-in/email', probe)).body.code).toBe('EMAIL_NOT_VERIFIED');
+    const confirmed = await post('/api/auth/email-otp/verify-email', { email: probe.email, otp: testAccountEmailInbox[0]!.code });
+    expect(confirmed.status).toBe(200);
+    expect(confirmed.headers['set-cookie']).toBeUndefined();
+    expect((await post('/api/auth/sign-in/email', probe)).status).toBe(200);
+  });
 
   it('issues one code and verifies without a session or identity change', async () => {
     const created = await signup(); expect(created.status).toBe(200); expect(created.body.token).toBeNull();

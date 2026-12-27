@@ -45,6 +45,7 @@ describe('SignInButton', () => {
     await user.click(screen.getByRole('button', { name: 'Sign in' }));
     const dialog = screen.getByRole('dialog');
     await user.click(within(dialog).getByRole('button', { name: 'Create account' }));
+    expect(within(dialog).getByLabelText('Registration code')).toBeRequired();
     await user.type(within(dialog).getByLabelText('Display name'), 'Alice');
     await user.type(within(dialog).getByLabelText('Email'), 'alice@example.com');
     await user.type(within(dialog).getByLabelText('Password'), 'correct-horse-battery-staple');

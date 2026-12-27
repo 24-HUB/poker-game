@@ -75,6 +75,17 @@ export async function signUp(input: SignUpInput, fetcher: Fetcher = fetch): Prom
   await submitAuth('/api/auth/sign-up/email', input, fetcher);
 }
 
+export async function probeSignupActive(signal: AbortSignal): Promise<boolean> {
+  try {
+    const response = await fetch('/api/auth/registration-policy', { cache: 'no-store', signal });
+    if (!response.ok) return false;
+    const policy: unknown = await response.json();
+    return isRecord(policy) && policy.probeActive === true;
+  } catch {
+    return false;
+  }
+}
+
 export async function requestPasswordReset(email: string, fetcher: Fetcher = fetch): Promise<void> {
   await submitRecovery('/api/auth/email-otp/request-password-reset', { email }, fetcher);
 }

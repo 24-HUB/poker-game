@@ -51,6 +51,8 @@ Configure these values in provider dashboards; never commit their live values.
 | Render | `MONGODB_DATABASE` | Dedicated playtest database name |
 | Render | `BETTER_AUTH_SECRET` | At least 32 random characters |
 | Render | `REGISTRATION_INVITE_CODE_SHA256` | Lowercase SHA-256 hex digest of the temporary registration code |
+| Render only | `A1_SIGNUP_EMAIL` | Optional single approved Probe C email address. Leave unset outside the attended test. |
+| Render only | `A1_SIGNUP_START_UTC` | Optional absolute UTC start in ISO 8601 format with a trailing Z. The exception expires 90 minutes later. |
 | Render | `ALLOW_NEW_SESSIONS` | Server-only `true`/`false`: permit new poker sessions; current blueprint explicitly sets `true` |
 | Render | `ECONOMY_WRITES_ENABLED` | Server-only `true`/`false`: permit new pulls/equipment changes; blueprint starts closed |
 | Render secret | `BREVO_API_KEY` | Transactional email API credential |
@@ -64,6 +66,31 @@ settings, confirm the linked branch is `dev` and Auto-Deploy says **After CI Che
 Pass** after Blueprint sync. Render treats successful, neutral and skipped GitHub
 checks as passing; zero detected checks or a failed check blocks automatic deploys.
 See [Render's CI integration](https://render.com/docs/deploys#integrating-with-ci).
+
+### Temporary A1 signup
+
+Keep the existing invite digest configured. Both optional A1 values are
+absent by default. Missing or invalid values, disabled email verification,
+and times outside the window all retain invite enforcement. The server
+checks the normalized address and clock for each signup. A cold start
+does not extend the deadline. Only use an unused address controlled by
+the operator. Anyone who knows it could start its signup during the window.
+
+1. After manual merge and green CI, confirm the matching Render revision
+   and regular account Worker UI are live. The older UI requires a code
+   even when the server would allow the probe. Keep the Godot release on hold.
+2. In the approved attended window, set the two values privately on Render
+   with the agreed UTC start. Never put the address in the repository or
+   client build. Allow for rollout time. Check readiness and the public
+   `GET /api/auth/registration-policy` response. Only `probeActive` is public.
+3. When active, leave the registration code blank for Probe C. The server
+   still requires an invite for every other address. Signup sends the first
+   verification code. Follow the [A1 sequence](releases/2026-10-19-m5-completion.md#attended-evidence)
+   without repeating signup. Do not reset the mock accounts.
+4. Remove both values after the test or to stop early and apply the change.
+   Confirm readiness and `probeActive: false` on the new revision. Reopen
+   signup to refresh the field. The server enforces expiry even for an
+   already open form. Existing accounts and email challenges are unaffected.
 
 Before merging a schema-dependent release, disable Auto-Deploy and pause automatic
 Blueprint sync so the merge cannot re-enable deployment while migrations are
