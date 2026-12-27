@@ -1,5 +1,224 @@
 # Remaining M5 execution — 2026-10-19
 
+## A1 recovery with C and D — 2026-12-27 UTC
+
+Operator approved **04:50–06:20 UTC (11:50–13:20 Bangkok)** after
+preflight. Use verified C and a new Verification Probe D alias in the
+same operator-owned inbox. Leave mock A/B unchanged. D signup uses one
+verification message. Each reset uses three messages, with at most one
+justified delivery retry per account across this window. Seven planned,
+nine maximum. The prior three C verification sends are recorded separately.
+Operator enters credentials, invite and codes privately. No gameplay.
+
+- 04:47–04:50 UTC. CI green, Render live on `05440b27`, Worker
+  `e4cfba62` at 100%, origin hosts matched and proxy binding encrypted.
+  Admission enabled, economy writes disabled. Verified sender matched,
+  freemail warning persists, 297/300 remaining. Shell 200, readiness ready.
+- 04:49:52 UTC. Read-only projection matched only verified C with one
+  zero-balance wallet at revision zero, no earnings today, progression or
+  non-left membership. Neither D name nor address in use. No global active
+  participants or memberships. Migrations 1–7, matching catalogue hash,
+  one live authority at epoch 49.
+- Before D signup handoff, zero new sends. Verify D normally with the
+  signup code. For each reset follow the [A1 sequence](#attended-evidence)
+  in isolated contexts. Preserve the original signed-in context. Record
+  HTTP and Socket.IO evidence separately. A screen change alone is insufficient.
+
+### D recovery
+
+- 04:53 UTC. Brevo recorded one D signup message sent and delivered.
+  The operator confirmed verification. Chrome showed D signed in with
+  zero tickets and 20 available to earn. Kept Collection open.
+- 04:55:12 UTC. Both aliases and names matched verified users in a
+  read-only projection. D had one live session, C zero. Each had one
+  wallet at zero balance and revision, no daily earnings, progression
+  or non-left memberships. No global active participants or memberships.
+  Authority epoch 49. No session identifiers collected.
+- 04:56 UTC. Requested D reset one in the signed-out in-app browser.
+  Brevo recorded one reset send and delivery. Operator confirmed receipt.
+  Window total two of nine,
+  including signup. No retries. Keep Chrome signed in and use the
+  separate reset form for the real expiry test at or after 05:07 UTC.
+- 05:17–05:18 UTC. Operator confirmed rejection of the expired first
+  reset code and the form displayed the invalid-code alert. Brevo recorded
+  reset two sent and delivered at 05:18. Operator confirmed receipt.
+  A separate Chrome request to `/api/me` still identified D before reset.
+- 05:20 UTC. Requested reset three over 60 seconds after reset two.
+  Brevo recorded send and delivery. Four sends in this window including
+  signup, no retries.
+- By 05:22 UTC the operator confirmed rejection of reset two and a
+  successful password change with reset three. Chrome's original
+  `/api/me` request now returned `UNAUTHENTICATED`. The separate in-app
+  browser showed D in the lobby and was signed out for the reuse check.
+- 05:23 UTC. Operator confirmed reuse of reset three was rejected before
+  expiry. The reset form showed the invalid-code alert. The original
+  Chrome Collection now required sign-in. Neither observation proves
+  Socket.IO revocation. No additional reset requested.
+- 05:24–05:25 UTC. Operator reported rejection of D's old password and
+  successful login with the new one. Fresh Collection pages in both
+  browsers required sign-in. Post-login identity and progression remain
+  unconfirmed. Paused before C recovery to check D on Collection.
+- 05:38 UTC. Operator confirmed D's new password opened the avatars and
+  they signed out afterward. Both browsers showed signed-out Collection.
+  The signed-in view was operator-reported. Atlas at 05:38:19 UTC showed
+  both probes verified with zero live sessions, one wallet each at balance
+  and revision zero, no daily earnings, collection or equipment records,
+  banner progress, ledger entries, reward or pull receipts or active
+  memberships. No further mail sent. Socket revocation remains unverified.
+
+### C recovery
+
+- 05:42 UTC. After D signed out, the in-app Collection showed C, zero
+  tickets, 20 available today and the free Alice avatar equipped. A fresh
+  `/api/me` request in that browser identified C and did not show D.
+  Preserved the Collection tab for the recovery check. Four sends so far.
+- 05:43 UTC. Requested C reset one from signed-out Chrome. Brevo showed
+  one reset sent and delivered to C. Operator confirmed receipt. Five of
+  nine window sends used, no retries. Leave the code unused until 05:54 UTC.
+- 05:55 UTC. Operator confirmed rejection after expiry. Chrome had returned
+  to signed-out Collection, so the alert was not independently observed.
+  Reopened recovery. Brevo recorded reset two sent and delivered at 05:55.
+  Operator confirmed receipt.
+- 05:57 UTC. Requested reset three 78 seconds after reset two. Brevo
+  recorded send and delivery. Seven planned emails sent, no retries.
+  The original in-app HTTP session still identified C before password change.
+- 05:59–06:00 UTC. Operator reported rejection of reset two and clarified
+  that reset three also returned the invalid-code message. This supersedes
+  the initial success report. Chrome showed the alert and two fresh
+  in-app `/api/me` reads still identified C. No confirmed password change.
+  These observations do not establish a revocation failure or its cause.
+- Stopped at operator request before running the follow-up Atlas projection.
+  No additional mail, reset submission or sign-out by the assistant.
+  Reconcile account update and session times when resumed. Reuse, password
+  login, revocation and exit checks remain open.
+
+### Probe C recovery resumed — 2026-12-27 UTC
+
+- 13:44 UTC. The read-only Atlas check showed C's credential timestamp
+  still at 02:48 UTC and one live session created at 05:42 UTC. The prior
+  challenge had expired at 06:07 UTC with one recorded failure. No password
+  change committed. The cause of the rejected submission remains unknown.
+  Wallet balance and revision were zero with no progression or membership.
+- Operator approved C only, carrying forward the earlier expiry result.
+  The 60-minute window runs 13:47–14:47 UTC. Two planned reset emails.
+  CI passed on `05440b27`, shell and readiness returned 200, Brevo showed
+  290 sends left. In-app Collection showed C with Alice equipped, zero
+  tickets and 20 available. A fresh HTTP identity check confirmed C.
+  Keep Collection open and enter credentials privately in separate Chrome.
+- Brevo confirmed both sends and deliveries at 13:47 and 13:49 UTC.
+  Operator confirmed first receipt. Requests were 75 seconds apart.
+  The original HTTP session still identified C before password change.
+- 13:52 UTC. Operator confirmed rejection of the earlier code followed
+  by acceptance of the replacement. Chrome displayed password-change
+  success. A fresh in-app `/api/me` request returned `UNAUTHENTICATED`.
+- 13:53 UTC. Operator reported rejection on reuse before expiry and Chrome
+  showed the invalid-code alert. Original Collection required sign-in.
+  Neither UI nor HTTP evidence establishes Socket.IO revocation.
+- 13:54:09 UTC. Read-only Atlas projection showed C verified, credential
+  updated at 13:52:16 UTC and zero live sessions. Wallet balance and
+  revision remained zero with no progression or active membership.
+- 13:55–13:56 UTC. Operator reported old password rejection and successful
+  new-password login. Chrome and a fresh HTTP identity request confirmed
+  C. Collection showed zero tickets, 20 available, Alice and the club
+  default card back equipped. Brevo still showed only the two planned
+  C resets for this window.
+- Signed C out. Chrome hid the wallet and collection. Fresh `/api/me`
+  requests in both contexts returned `UNAUTHENTICATED`. At 13:56:30 UTC
+  Atlas showed zero live C sessions, the same verified account and
+  credential update time, unchanged zero wallet and revision, no earnings,
+  progression or active membership. Shell and readiness returned 200
+  with readiness ready. Render showed `05440b2`, admission enabled and
+  economy writes disabled. No service configuration changes.
+- C recovery email and password checks are complete. Neither reset
+  captured a protected Socket.IO event on the original connection.
+  Hosted socket revocation and full same-browser switching isolation
+  remain unverified. Keep A1 open. Do not repeat mail checks automatically.
+
+## A1 attended verification — 2026-12-27 UTC
+
+**Probe C only.** After the 02:30 UTC pause the
+operator clarified that A and B use mock addresses. This supersedes the
+earlier inbox assumption. Leave both accounts intact and do not send
+resets to them. Recovery needs separately agreed deliverable test accounts.
+The two proposed base addresses were unavailable for new signup.
+The operator chose a fresh alias delivered to the second inbox. At 02:35
+UTC neither the alias nor the display name matched an existing user.
+Keep addresses, credentials and codes out of evidence.
+
+At 02:32–02:33 UTC public smoke passed, Brevo showed 300/300 remaining,
+the sender was verified and the projected A/B baseline was unchanged.
+No signup, resets or mail. The 90-minute window had not started.
+
+Follow the [approved A1 sequence](#attended-evidence) on the public
+account pages. Keep the G7.5 publication hold. Use one cumulative
+send count across handoffs. The original invite requirement remains active.
+
+### Entry refresh
+
+- 02:25–02:27 UTC. Worker `poker-game` still at `e4cfba62` (100%),
+  matching origins and encrypted proxy binding. Shell 200 and readiness
+  ready at Render revision `2785cc4c`. Admission enabled, economy writes
+  disabled. Brevo showed 300/300 sends left and a verified sender matching
+  Render. Freemail warning persists. No delivery evidence yet.
+- 02:27:47 UTC. Atlas showed 143.21 MB of 512 MB. An unsaved projection
+  matched only verified Playtest A and B among the three probe names.
+  Each had one zero-balance wallet at revision zero, no UTC Dec 27 earnings,
+  no ownership, equipment, banner progress, ledger, reward or pull receipts
+  and no non-left membership. No global active memberships or participants.
+  Schema 1–7, matching October catalogue hash, one live authority at epoch 47.
+  No exact-name Verification Probe C.
+- [Merged #82 CI](https://github.com/24-HUB/poker-game/actions/runs/52044071586)
+  for `05440b27` passed. Only documentation changed since `2785cc4c`.
+- At 02:38 UTC Render showed `dep-dco7jabbc2fs7382rukg` live on
+  `05440b27`. Standard smoke returned shell 200 and readiness ready.
+
+**Attended C window 02:39–04:09 UTC (09:39–11:09 Bangkok).**
+Zero sends before private signup handoff. Registration supplies code one.
+Check delivery and provider counts before proceeding. Maximum three
+planned sends plus one justified retry for C. Do not use A/B budgets.
+
+### Probe C first send
+
+At 02:49 UTC an unsaved projection confirmed one matching account created
+at 02:48:22 UTC, still unverified. Public smoke passed. Brevo showed one
+verification send and one delivered event for the same alias at 09:48
+Bangkok, 299/300 remaining. Count one message, not two events. C 1/4,
+A and B zero. The stale signup form must not be submitted again.
+Opened verification without resending. Wait until 02:59 UTC or later
+to submit the first code privately for expiry rejection. The operator
+confirmed receipt in the intended inbox.
+
+### Probe C expiry and replacement
+
+At 03:02 UTC the operator reported rejection of the first code beyond
+its ten-minute lifetime. The browser showed the expected generic invalid
+or expired alert before any resend. Requested code two once. The app
+acknowledged the request and started the 60-second cooldown.
+Brevo confirmed send and delivery at 10:02 Bangkok. The operator confirmed
+receipt. After the cooldown finished, requested code three once and
+observed the app start a new cooldown. No retry requested.
+Brevo confirmed send and delivery at 10:03 Bangkok. C now has three
+provider sends, three delivered events and zero retries. No further
+send planned. Operator confirmed receipt of all three messages and
+rejection of code two before submitting code three. At 03:06 UTC the
+browser confirmed verification and prompted for password sign-in.
+A fresh page in the same browser still required sign-in at 03:07 UTC.
+At 03:08 UTC the operator retried the accepted third code. Both the
+operator and browser reported the generic rejection before its ten-minute
+expiry, with no intervening resend. Reuse check passed.
+
+**Probe C passed.** At 03:09 UTC the operator confirmed password login.
+The browser showed Verification Probe C in the lobby with zero tickets
+and 20 available to earn. Sign-out returned to the signed-out lobby.
+Brevo showed 297/300 remaining, consistent with three sends and no retries.
+At 03:10:05 UTC the same projection showed A/B unchanged and C verified
+with one zero-balance, revision-zero wallet, no progression or memberships.
+No global active participants or memberships. One live authority at epoch
+48. Public smoke returned shell 200 and readiness ready.
+
+A1 stays open for deliverable recovery fixtures, HTTP/socket revocation,
+switching and final control checks. No resets to mock accounts.
+
 ## G7.5 Worker preflight — 2026-12-27 UTC
 
 **Publication on hold by user decision.** Complete mail delivery and backup

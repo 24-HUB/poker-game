@@ -1,4 +1,56 @@
 # Checkpoint — Remaining phases through production
+## A1 recovery with C and D — 2026-12-27
+
+Probe C signed out on `codex/a1-attended-verification`, previous checkpoint `44a5995c`,
+[draft PR #83](https://github.com/24-HUB/poker-game/pull/83) to `dev`.
+At 13:56 UTC five-hour remaining 54% (reset Dec 27 18:43 UTC),
+weekly 79% (reset Jan 3 04:46 UTC).
+
+[Recovery entry](docs/releases/2026-10-19-m5-completion.md#a1-recovery-with-c-and-d--2026-12-27-utc).
+Prior window 04:50–06:20 UTC. CI, health, Worker, Render, sender,
+quota and projected baseline passed. Seven of nine sends used, all delivered.
+D expiry, replacement, password change, reuse rejection and HTTP revocation
+passed. D socket revocation remains unverified.
+Operator confirmed D's old password failed, new login showed avatars and
+they signed out. Atlas confirmed unchanged progression and zero live sessions.
+The first C reset sequence ended without a password change. The operator
+carried forward expiry evidence into the C-only 13:47–14:47 UTC window.
+Two fresh sends delivered. C replacement, password change, HTTP revocation
+and reuse rejection passed. Operator confirmed old password rejected.
+New login confirmed in Chrome and HTTP. Signed out, both browsers rejected
+access. Atlas confirmed zero C sessions and unchanged progression.
+Health, Render flags and send counts checked. No more mail planned.
+Next, review how to observe a protected event on a pre-reset Socket.IO
+connection before any separately approved hosted test. C and D socket
+revocation and full switching isolation remain open. Documentation diff checked.
+No pending code edits. Keep PR draft for manual review.
+G7.5 remains on hold.
+
+## A1 Probe C passed — 2026-12-27
+
+Branch `codex/a1-attended-verification` from `05440b27`, delivery evidence
+`e122719a`,
+[draft PR #83](https://github.com/24-HUB/poker-game/pull/83) targeting
+`dev`. At 03:10 UTC five-hour remaining 2% (reset Dec 27 07:12 UTC),
+weekly 55% (reset Jan 2 01:59 UTC). Previous checkpoint `5a3cad9c`.
+
+[Entry refresh](docs/releases/2026-10-19-m5-completion.md#a1-attended-verification--2026-12-27-utc).
+Sender, quota and projected baseline checked. Merged #82 CI passed,
+Render live at `05440b27`, standard public smoke passed after deploy.
+Documentation diff checked. No local application suite.
+
+Probe C only, 02:39–04:09 UTC. Signup succeeded at 02:48:22 UTC with
+the normal invite requirement. First code rejected after expiry. Brevo
+confirmed all three sends delivered. No retries or additional sends planned.
+Operator confirmed code two was rejected before using code three.
+Browser confirmed verification and a fresh page remained signed out.
+Reuse rejected before expiry. Password login, lobby identity, sign-out,
+projected exit baseline, mail count and public smoke passed. Do not
+repeat C. Next recheck usage, fetch and agree on two deliverable recovery
+fixtures and a new attended window. No resets to mock A/B addresses.
+Recovery, revocation, switching and final controls remain open.
+Keep G7.5 on hold. No pending code edits.
+
 ## G7.5 Worker preflight — 2026-12-27
 
 Branch `codex/g75-release-preflight` from `2785cc4c`, guide `4b142683`,
