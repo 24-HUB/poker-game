@@ -519,13 +519,13 @@ Implementation prerequisites are concrete: prove the Cloudflare frontend/runtime
 Section 19 supplies the detailed M0/M1 implementation plan. Review it before execution. Build subsequent milestones sequentially, each with a usable frontend slice and its acceptance evidence. Keep all future implementation on a separate development branch so this planning branch retains its single-file purpose. This design task creates no application code, provider accounts, deployed resources, or paid subscriptions.
 
 ## 18. Checkpoint and resumption notes
-### A1 Probe C replacement test — 2026-12-27
+### A1 Probe C verified — 2026-12-27
 
 Branch `codex/a1-attended-verification` from `05440b27`, delivery evidence
 `e122719a`,
 [draft PR #83](https://github.com/24-HUB/poker-game/pull/83) targeting
-`dev`. At 03:04 UTC five-hour remaining 19% (reset Dec 27 07:12 UTC),
-weekly 58% (reset Jan 2 01:59 UTC).
+`dev`. At 03:07 UTC five-hour remaining 11% (reset Dec 27 07:12 UTC),
+weekly 56% (reset Jan 2 01:59 UTC). Previous checkpoint `fff91227`.
 
 [Entry refresh](docs/releases/2026-10-19-m5-completion.md#a1-attended-verification--2026-12-27-utc).
 Sender, quota and projected baseline checked. Merged #82 CI passed,
@@ -535,10 +535,11 @@ Documentation diff checked. No local application suite.
 Probe C only, 02:39–04:09 UTC. Signup succeeded at 02:48:22 UTC with
 the normal invite requirement. First code rejected after expiry. Brevo
 confirmed all three sends delivered. No retries or additional sends planned.
-Check usage, fetch and confirm the operator's result. Test superseded
-code two once while code three is live (issued 03:03 UTC, ten-minute TTL),
-then verify with three only after rejection. Reuse and password login
-remain pending. A/B addresses are mock. No resets to them.
+Operator confirmed code two was rejected before using code three.
+Browser confirmed verification and a fresh page remained signed out.
+Next test reuse of code three once before 03:13 UTC, then password
+sign-in. On return recheck usage, fetch and record results. Do not
+resend or repeat signup. A/B addresses are mock. No resets to them.
 Keep G7.5 on hold. No pending code edits.
 
 ### G7.5 Worker preflight — 2026-12-27

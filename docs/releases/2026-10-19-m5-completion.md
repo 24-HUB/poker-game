@@ -65,7 +65,11 @@ receipt. After the cooldown finished, requested code three once and
 observed the app start a new cooldown. No retry requested.
 Brevo confirmed send and delivery at 10:03 Bangkok. C now has three
 provider sends, three delivered events and zero retries. No further
-send planned. Test code two once before accepting code three.
+send planned. Operator confirmed receipt of all three messages and
+rejection of code two before submitting code three. At 03:06 UTC the
+browser confirmed verification and prompted for password sign-in.
+A fresh page in the same browser still required sign-in at 03:07 UTC.
+Reuse rejection and password login remain pending.
 
 ## G7.5 Worker preflight — 2026-12-27 UTC
 
