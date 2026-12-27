@@ -519,13 +519,13 @@ Implementation prerequisites are concrete: prove the Cloudflare frontend/runtime
 Section 19 supplies the detailed M0/M1 implementation plan. Review it before execution. Build subsequent milestones sequentially, each with a usable frontend slice and its acceptance evidence. Keep all future implementation on a separate development branch so this planning branch retains its single-file purpose. This design task creates no application code, provider accounts, deployed resources, or paid subscriptions.
 
 ## 18. Checkpoint and resumption notes
-### A1 Probe C reuse rejected — 2026-12-27
+### A1 Probe C passed — 2026-12-27
 
 Branch `codex/a1-attended-verification` from `05440b27`, delivery evidence
 `e122719a`,
 [draft PR #83](https://github.com/24-HUB/poker-game/pull/83) targeting
-`dev`. At 03:08 UTC five-hour remaining 8% (reset Dec 27 07:12 UTC),
-weekly 56% (reset Jan 2 01:59 UTC). Previous checkpoint `64bf65d2`.
+`dev`. At 03:10 UTC five-hour remaining 2% (reset Dec 27 07:12 UTC),
+weekly 55% (reset Jan 2 01:59 UTC). Previous checkpoint `5a3cad9c`.
 
 [Entry refresh](docs/releases/2026-10-19-m5-completion.md#a1-attended-verification--2026-12-27-utc).
 Sender, quota and projected baseline checked. Merged #82 CI passed,
@@ -537,10 +537,11 @@ the normal invite requirement. First code rejected after expiry. Brevo
 confirmed all three sends delivered. No retries or additional sends planned.
 Operator confirmed code two was rejected before using code three.
 Browser confirmed verification and a fresh page remained signed out.
-Reuse rejected at 03:08 UTC, before expiry. Next the operator signs in
-privately with the Probe C password. On return recheck usage, fetch,
-confirm the signed-in identity and record the result in #83. Do not
-resend or repeat signup. A/B addresses are mock. No resets to them.
+Reuse rejected before expiry. Password login, lobby identity, sign-out,
+projected exit baseline, mail count and public smoke passed. Do not
+repeat C. Next recheck usage, fetch and agree on two deliverable recovery
+fixtures and a new attended window. No resets to mock A/B addresses.
+Recovery, revocation, switching and final controls remain open.
 Keep G7.5 on hold. No pending code edits.
 
 ### G7.5 Worker preflight — 2026-12-27

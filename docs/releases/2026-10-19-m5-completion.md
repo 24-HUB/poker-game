@@ -71,8 +71,19 @@ browser confirmed verification and prompted for password sign-in.
 A fresh page in the same browser still required sign-in at 03:07 UTC.
 At 03:08 UTC the operator retried the accepted third code. Both the
 operator and browser reported the generic rejection before its ten-minute
-expiry, with no intervening resend. Reuse check passed. Password login
-remains pending.
+expiry, with no intervening resend. Reuse check passed.
+
+**Probe C passed.** At 03:09 UTC the operator confirmed password login.
+The browser showed Verification Probe C in the lobby with zero tickets
+and 20 available to earn. Sign-out returned to the signed-out lobby.
+Brevo showed 297/300 remaining, consistent with three sends and no retries.
+At 03:10:05 UTC the same projection showed A/B unchanged and C verified
+with one zero-balance, revision-zero wallet, no progression or memberships.
+No global active participants or memberships. One live authority at epoch
+48. Public smoke returned shell 200 and readiness ready.
+
+A1 stays open for deliverable recovery fixtures, HTTP/socket revocation,
+switching and final control checks. No resets to mock accounts.
 
 ## G7.5 Worker preflight — 2026-12-27 UTC
 
