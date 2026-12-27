@@ -1,5 +1,30 @@
 # Remaining M5 execution — 2026-10-19
 
+## A1 attended verification — 2026-12-27 UTC
+
+Follow the [approved A1 sequence](#attended-evidence) on the public
+account pages. Keep the G7.5 publication hold. Use one cumulative
+send count across handoffs. No live steps have run yet beyond read-only
+entry checks.
+
+### Entry refresh
+
+- 02:25–02:27 UTC. Worker `poker-game` still at `e4cfba62` (100%),
+  matching origins and encrypted proxy binding. Shell 200 and readiness
+  ready at Render revision `2785cc4c`. Admission enabled, economy writes
+  disabled. Brevo showed 300/300 sends left and a verified sender matching
+  Render. Freemail warning persists. No delivery evidence yet.
+- 02:27:47 UTC. Atlas showed 143.21 MB of 512 MB. An unsaved projection
+  matched only verified Playtest A and B among the three probe names.
+  Each had one zero-balance wallet at revision zero, no UTC Dec 27 earnings,
+  no ownership, equipment, banner progress, ledger, reward or pull receipts
+  and no non-left membership. No global active memberships or participants.
+  Schema 1–7, matching October catalogue hash, one live authority at epoch 47.
+  No exact-name Verification Probe C.
+- [Merged #82 CI](https://github.com/24-HUB/poker-game/actions/runs/52044071586)
+  for `05440b27` was running at entry. Only documentation changed since
+  `2785cc4c`. Check the automatic deployment before starting the clock.
+
 ## G7.5 Worker preflight — 2026-12-27 UTC
 
 **Publication on hold by user decision.** Complete mail delivery and backup
