@@ -1,5 +1,29 @@
 # Remaining M5 execution — 2026-10-19
 
+## A1 recovery with C and D — 2026-12-27 UTC
+
+Operator approved **04:50–06:20 UTC (11:50–13:20 Bangkok)** after
+preflight. Use verified C and a new Verification Probe D alias in the
+same operator-owned inbox. Leave mock A/B unchanged. D signup uses one
+verification message. Each reset uses three messages, with at most one
+justified delivery retry per account across this window. Seven planned,
+nine maximum. The prior three C verification sends are recorded separately.
+Operator enters credentials, invite and codes privately. No gameplay.
+
+- 04:47–04:50 UTC. CI green, Render live on `05440b27`, Worker
+  `e4cfba62` at 100%, origin hosts matched and proxy binding encrypted.
+  Admission enabled, economy writes disabled. Verified sender matched,
+  freemail warning persists, 297/300 remaining. Shell 200, readiness ready.
+- 04:49:52 UTC. Read-only projection matched only verified C with one
+  zero-balance wallet at revision zero, no earnings today, progression or
+  non-left membership. Neither D name nor address in use. No global active
+  participants or memberships. Migrations 1–7, matching catalogue hash,
+  one live authority at epoch 49.
+- Before D signup handoff, zero new sends. Verify D normally with the
+  signup code. For each reset follow the [A1 sequence](#attended-evidence)
+  in isolated contexts. Preserve the original signed-in context. Record
+  HTTP and Socket.IO evidence separately. A screen change alone is insufficient.
+
 ## A1 attended verification — 2026-12-27 UTC
 
 **Probe C only.** After the 02:30 UTC pause the

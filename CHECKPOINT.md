@@ -1,4 +1,20 @@
 # Checkpoint — Remaining phases through production
+## A1 recovery with C and D — 2026-12-27
+
+Branch `codex/a1-attended-verification`, previous commit `f818780b`,
+[draft PR #83](https://github.com/24-HUB/poker-game/pull/83) to `dev`.
+At 04:50 UTC five-hour remaining 89% (reset Dec 27 09:46 UTC),
+weekly 98% (reset Jan 3 04:46 UTC).
+
+[Recovery entry](docs/releases/2026-10-19-m5-completion.md#a1-recovery-with-c-and-d--2026-12-27-utc).
+Approved window 04:50–06:20 UTC. CI, health, Worker, Render, sender,
+quota and projected baseline passed. No sends in this window before
+private D signup. No pending code edits. On return recheck usage,
+fetch and confirm D signup and delivery before doing anything else.
+Verify D with its first message. No duplicate signup. Leave mock A/B
+untouched. Both resets, revocation, switching and exit checks pending.
+G7.5 remains on hold.
+
 ## A1 Probe C passed — 2026-12-27
 
 Branch `codex/a1-attended-verification` from `05440b27`, delivery evidence
