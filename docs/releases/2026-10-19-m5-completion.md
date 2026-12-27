@@ -117,6 +117,22 @@ Operator enters credentials, invite and codes privately. No gameplay.
 - 13:54:09 UTC. Read-only Atlas projection showed C verified, credential
   updated at 13:52:16 UTC and zero live sessions. Wallet balance and
   revision remained zero with no progression or active membership.
+- 13:55–13:56 UTC. Operator reported old password rejection and successful
+  new-password login. Chrome and a fresh HTTP identity request confirmed
+  C. Collection showed zero tickets, 20 available, Alice and the club
+  default card back equipped. Brevo still showed only the two planned
+  C resets for this window.
+- Signed C out. Chrome hid the wallet and collection. Fresh `/api/me`
+  requests in both contexts returned `UNAUTHENTICATED`. At 13:56:30 UTC
+  Atlas showed zero live C sessions, the same verified account and
+  credential update time, unchanged zero wallet and revision, no earnings,
+  progression or active membership. Shell and readiness returned 200
+  with readiness ready. Render showed `05440b2`, admission enabled and
+  economy writes disabled. No service configuration changes.
+- C recovery email and password checks are complete. Neither reset
+  captured a protected Socket.IO event on the original connection.
+  Hosted socket revocation and full same-browser switching isolation
+  remain unverified. Keep A1 open. Do not repeat mail checks automatically.
 
 ## A1 attended verification — 2026-12-27 UTC
 
