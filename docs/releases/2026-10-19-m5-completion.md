@@ -17,8 +17,7 @@ No signup, resets or mail. The 90-minute window had not started.
 
 Follow the [approved A1 sequence](#attended-evidence) on the public
 account pages. Keep the G7.5 publication hold. Use one cumulative
-send count across handoffs. No live steps have run yet beyond read-only
-entry checks.
+send count across handoffs. The original invite requirement remains active.
 
 ### Entry refresh
 
@@ -43,6 +42,16 @@ entry checks.
 Zero sends before private signup handoff. Registration supplies code one.
 Check delivery and provider counts before proceeding. Maximum three
 planned sends plus one justified retry for C. Do not use A/B budgets.
+
+### Probe C first send
+
+At 02:49 UTC an unsaved projection confirmed one matching account created
+at 02:48:22 UTC, still unverified. Public smoke passed. Brevo showed one
+verification send and one delivered event for the same alias at 09:48
+Bangkok, 299/300 remaining. Count one message, not two events. C 1/4,
+A and B zero. The stale signup form must not be submitted again.
+Opened verification without resending. Wait until 02:59 UTC or later
+to submit the first code privately for expiry rejection.
 
 ## G7.5 Worker preflight — 2026-12-27 UTC
 
