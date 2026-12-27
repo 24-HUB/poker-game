@@ -69,7 +69,10 @@ send planned. Operator confirmed receipt of all three messages and
 rejection of code two before submitting code three. At 03:06 UTC the
 browser confirmed verification and prompted for password sign-in.
 A fresh page in the same browser still required sign-in at 03:07 UTC.
-Reuse rejection and password login remain pending.
+At 03:08 UTC the operator retried the accepted third code. Both the
+operator and browser reported the generic rejection before its ten-minute
+expiry, with no intervening resend. Reuse check passed. Password login
+remains pending.
 
 ## G7.5 Worker preflight — 2026-12-27 UTC
 

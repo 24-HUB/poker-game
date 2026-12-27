@@ -1,11 +1,11 @@
 # Checkpoint — Remaining phases through production
-## A1 Probe C verified — 2026-12-27
+## A1 Probe C reuse rejected — 2026-12-27
 
 Branch `codex/a1-attended-verification` from `05440b27`, delivery evidence
 `e122719a`,
 [draft PR #83](https://github.com/24-HUB/poker-game/pull/83) targeting
-`dev`. At 03:07 UTC five-hour remaining 11% (reset Dec 27 07:12 UTC),
-weekly 56% (reset Jan 2 01:59 UTC). Previous checkpoint `fff91227`.
+`dev`. At 03:08 UTC five-hour remaining 8% (reset Dec 27 07:12 UTC),
+weekly 56% (reset Jan 2 01:59 UTC). Previous checkpoint `64bf65d2`.
 
 [Entry refresh](docs/releases/2026-10-19-m5-completion.md#a1-attended-verification--2026-12-27-utc).
 Sender, quota and projected baseline checked. Merged #82 CI passed,
@@ -17,8 +17,9 @@ the normal invite requirement. First code rejected after expiry. Brevo
 confirmed all three sends delivered. No retries or additional sends planned.
 Operator confirmed code two was rejected before using code three.
 Browser confirmed verification and a fresh page remained signed out.
-Next test reuse of code three once before 03:13 UTC, then password
-sign-in. On return recheck usage, fetch and record results. Do not
+Reuse rejected at 03:08 UTC, before expiry. Next the operator signs in
+privately with the Probe C password. On return recheck usage, fetch,
+confirm the signed-in identity and record the result in #83. Do not
 resend or repeat signup. A/B addresses are mock. No resets to them.
 Keep G7.5 on hold. No pending code edits.
 
