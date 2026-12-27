@@ -2,6 +2,11 @@
 
 ## A1 attended verification — 2026-12-27 UTC
 
+**Paused by the operator before any email at 02:30 UTC.** The 90-minute
+window has not started. Zero sends for A, B and C. No signup, reset or
+session changes. Confirm inbox access and availability before resuming.
+The operator enters all addresses, passwords, invite and codes privately.
+
 Follow the [approved A1 sequence](#attended-evidence) on the public
 account pages. Keep the G7.5 publication hold. Use one cumulative
 send count across handoffs. No live steps have run yet beyond read-only
