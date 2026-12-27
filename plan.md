@@ -521,10 +521,10 @@ Section 19 supplies the detailed M0/M1 implementation plan. Review it before exe
 ## 18. Checkpoint and resumption notes
 ### A1 recovery with C and D — 2026-12-27
 
-Resumed C only on `codex/a1-attended-verification` from `24aa8991`,
+Resumed C only on `codex/a1-attended-verification`, previous checkpoint `2b3ac176`,
 [draft PR #83](https://github.com/24-HUB/poker-game/pull/83) to `dev`.
-At 13:46 UTC five-hour remaining 85% (reset Dec 27 18:43 UTC),
-weekly 84% (reset Jan 3 04:46 UTC).
+At 13:53 UTC five-hour remaining 67% (reset Dec 27 18:43 UTC),
+weekly 81% (reset Jan 3 04:46 UTC).
 
 [Recovery entry](docs/releases/2026-10-19-m5-completion.md#a1-recovery-with-c-and-d--2026-12-27-utc).
 Prior window 04:50–06:20 UTC. CI, health, Worker, Render, sender,
@@ -539,9 +539,11 @@ Chrome showed an invalid-code alert and the old HTTP session still
 identified C. No confirmed password change or revocation result for C.
 Atlas confirmed no credential change and one live pre-reset session.
 New C-only window 13:47–14:47 UTC. Carry forward expiry per operator.
-Two fresh sends delivered. Next, in Chrome privately test the earlier
-code once, then the latest only after rejection. Preserve in-app Collection.
-Check HTTP revocation, reuse and login. Socket evidence remains open.
+Two fresh sends delivered. C replacement, password change, HTTP revocation
+and reuse rejection passed. Atlas confirmed zero live sessions and unchanged
+progression. Next, privately try C's old password once on Chrome Collection.
+After rejection sign in with the new password and leave Collection open.
+Socket evidence and exit checks remain open.
 No automatic resend. Documentation diff checked.
 No pending code edits. Keep PR draft for manual review.
 G7.5 remains on hold.

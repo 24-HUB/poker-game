@@ -108,6 +108,15 @@ Operator enters credentials, invite and codes privately. No gameplay.
 - Brevo confirmed both sends and deliveries at 13:47 and 13:49 UTC.
   Operator confirmed first receipt. Requests were 75 seconds apart.
   The original HTTP session still identified C before password change.
+- 13:52 UTC. Operator confirmed rejection of the earlier code followed
+  by acceptance of the replacement. Chrome displayed password-change
+  success. A fresh in-app `/api/me` request returned `UNAUTHENTICATED`.
+- 13:53 UTC. Operator reported rejection on reuse before expiry and Chrome
+  showed the invalid-code alert. Original Collection required sign-in.
+  Neither UI nor HTTP evidence establishes Socket.IO revocation.
+- 13:54:09 UTC. Read-only Atlas projection showed C verified, credential
+  updated at 13:52:16 UTC and zero live sessions. Wallet balance and
+  revision remained zero with no progression or active membership.
 
 ## A1 attended verification — 2026-12-27 UTC
 
