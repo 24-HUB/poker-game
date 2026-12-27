@@ -450,17 +450,26 @@ for real local sessions and sockets.
 
 ### Before inviting friends
 
-**Stop after rehearsal.** The candidate configuration targets the existing
-app Worker. Publishing replaces its active version. Obtain separate approval
-for provider access, deployment and any disruptive drills. Follow the
+**Stop after rehearsal.** The [candidate configuration](../../apps/web/wrangler.club.jsonc)
+names `poker-anime-gacha-web`. The [P1 inventory](../../docs/releases/2026-10-19-m5-completion.md#compatibility-and-recovery)
+identifies the existing app Worker as `poker-game`. Removing `--dry-run`
+from the rehearsal command could publish to the wrong Worker. Obtain separate
+approval for provider access, deployment and any disruptive drills. Follow the
 [deployment guide](../../docs/deployment.md) and
 [M5 gates](../../docs/releases/2026-10-19-m5-completion.md#gate-status).
 
-1. Record the approved commit, export checksums, active rollback version,
+1. With read access approved, confirm the account, Worker name, public origin
+   and effective name override. Stop if they differ from the approved target.
+   Capture the full active version ID and traffic allocation for rollback.
+   Confirm the release and rollback window before changing traffic.
+   Record the approved commit, export checksums,
    matching backend revision and free-tier headroom. Verify the public
    and backend HTTPS origins, encrypted proxy secret, registration controls,
    mail delivery and backup readiness privately. Keep credentials out of assets.
-2. After an authorized release, verify root sign-in, recovery, logout and
+2. After an authorized release, check that `/club` leads to `/club/` and the
+   final HTML returns 200 with both `data-club-auth="same-origin"` and
+   `data-club-rooms="same-origin"`. A redirect to a 404 or an account page
+   fails this check. Verify root sign-in, recovery, logout and
    cached reload. Check the engine and pack against the candidate and test
    physical phones. Use two approved accounts in isolated contexts to verify
    HttpOnly session restore, WebSocket upgrades, invite rotation, takeover,
