@@ -1,4 +1,22 @@
 # Checkpoint — Remaining phases through production
+## A1 session checks — 2026-12-27
+
+A1 session checks on `codex/a1-session-checks`, test commit `2c3f3171`,
+[draft PR #84](https://github.com/24-HUB/poker-game/pull/84) to `dev`
+after #83 merged. At 14:08 UTC five-hour remaining 16% (reset Dec 27
+18:43 UTC), weekly 73% (reset Jan 3 04:46 UTC).
+
+[Evidence](docs/releases/2026-10-19-m5-completion.md#a1-session-checks--2026-12-27-utc).
+Focused local same-socket revocation and 18 web tests passed. Full
+`pnpm check` passed with the documented age tools on the process PATH.
+Hosted C/D switching only, 14:00–15:00 UTC. No resets, mail or gameplay.
+Same-tab C → D → C passed for the default accounts. Both signed out.
+Atlas confirmed zero live sessions and unchanged progression at 14:07 UTC.
+Next, prepare an observable hosted socket check before seeking separate
+reset approval. Preserve each original socket and compare protected
+`connection:check` acknowledgements before and after reset. Do not
+repeat mail or switching automatically. G7.5 on hold. Manual merge only.
+
 ## A1 recovery with C and D — 2026-12-27
 
 Probe C signed out on `codex/a1-attended-verification`, previous checkpoint `44a5995c`,

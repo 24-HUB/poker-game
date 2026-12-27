@@ -76,8 +76,14 @@ describe('native account code recovery', () => {
       extraHeaders: { origin, cookie, 'x-poker-proxy-secret': proxySecret } });
     try {
       await new Promise<void>((resolve, reject) => { socket.once('connection:ready', resolve); socket.once('connect_error', reject); socket.connect(); });
+      const check = () => socket.timeout(3000).emitWithAck('connection:check', {});
+      const originalId = socket.id;
+      expect(originalId).toBeDefined();
+      expect(await check()).toEqual({ data: { accountId: signed.body.user.id }, error: null });
       await requestReset(); expect((await reset(testAccountEmailInbox.at(-1)!.code)).status).toBe(200); expect((await me(cookie)).status).toBe(401);
-      expect(await new Promise<unknown>((resolve) => socket.emit('connection:check', {}, resolve))).toMatchObject({ error: { code: 'UNAUTHENTICATED' } });
+      expect(socket.connected).toBe(true);
+      expect(socket.id).toBe(originalId);
+      expect(await check()).toMatchObject({ error: { code: 'UNAUTHENTICATED' } });
     } finally { socket.close(); }
   });
 

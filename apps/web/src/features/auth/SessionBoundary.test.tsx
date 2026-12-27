@@ -73,21 +73,30 @@ describe('SessionBoundary', () => {
     expect(client.getQueryData(['session'])).toEqual({ status: 'unauthenticated' });
     view.unmount(); client.clear();
   });
-  it('clears the previous wallet cache when a refreshed session switches accounts', async () => {
+  it('clears private wallet, collection, room and history caches when switching accounts', async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     client.setQueryData(['wallet', 'account-a'], { balance: 7 });
     client.setQueryData(['collection', 'account-a'], { items: ['private-owned-item'] });
     client.setQueryData(['equipment', 'account-a'], { avatar: 'private-owned-item' });
+    const roomKey = ['current-room', 'account-a'];
+    const historyKey = ['hand-history', 'account-a', 'room-a', 'session-a'];
+    client.setQueryData(roomKey, { roomId: 'room-a' });
+    client.setQueryData(historyKey, { hands: ['private-history'] });
     const reader = vi.fn().mockResolvedValueOnce({ status: 'authenticated', account: { accountId: 'account-a', displayName: 'Alice' } })
       .mockResolvedValueOnce({ status: 'authenticated', account: { accountId: 'account-b', displayName: 'Bob' } });
     const wrapper = ({ children }: { children: React.ReactNode }) => createElement(QueryClientProvider, { client },
       createElement(SessionProvider, { sessionReader: reader, children }));
     const view = renderHook(() => useSession(), { wrapper });
     await waitFor(() => expect(view.result.current.session.status).toBe('authenticated'));
+    expect(client.getQueryData(roomKey)).toBeDefined();
+    expect(client.getQueryData(historyKey)).toBeDefined();
     await act(async () => { await view.result.current.refresh(); });
+    expect(view.result.current.session).toMatchObject({ account: { accountId: 'account-b' } });
     await waitFor(() => expect(client.getQueryData(['wallet', 'account-a'])).toBeUndefined());
     expect(client.getQueryData(['collection', 'account-a'])).toBeUndefined();
     expect(client.getQueryData(['equipment', 'account-a'])).toBeUndefined();
+    expect(client.getQueryData(roomKey)).toBeUndefined();
+    expect(client.getQueryData(historyKey)).toBeUndefined();
     view.unmount();
     client.clear();
   });
