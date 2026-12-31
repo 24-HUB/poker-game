@@ -1,8 +1,30 @@
 # Remaining M5 execution — 2026-10-19
 
+## A1 hosted socket checks — 2026-12-31 UTC
+
+- The terminal screenshots show the authorized connection before each reset.
+  The operator reported success and a revoked result for both probes. The
+  final terminal lines were not independently observed. The observer requires
+  a protected rejection on the original socket and HTTP 401 to report success.
+- C/D window 04:17–05:17. At 04:16 both verified probes had zero active
+  sessions and unchanged progression. Brevo showed C delivery at 05:53,
+  **after the window ended**. No follow-up C database access under D's
+  approval. C's final account state and new login remain unconfirmed.
+- D-only window 05:56–06:26. CI passed on dev and the observer procedure.
+  Shell 200, readiness ready, verified sender with freemail warning and
+  299/300 available. At 05:56:08 D had no live sessions. At 06:04:09 the
+  session created at 05:57:33 was active and the credential still dated
+  Dec 27. The earlier report of completion was premature.
+- Brevo showed D sent and delivered at 06:05. Atlas at 06:06:28 showed
+  a credential update at 06:06:00 and zero live sessions. D remained
+  verified with wallet balance and revision zero, no ledger entries,
+  earnings, receipts, owned cosmetics, banner progress, equipment or active
+  memberships. Shell 200 and readiness ready at 06:06:38. Verify sign-in
+  and sign-out with the new password. Do not repeat the reset.
+
 ## A1 hosted socket procedure — 2026-12-31 UTC
 
-**Prepared locally. Hosted proof still pending.** The switching approval
+**Procedure for separately approved runs.** The switching approval
 excluded resets. Obtain a separate attended window for C and D, one reset
 message and one password change each, revocation of their existing sessions,
 sign-in/out and read-only account checks. Confirm inbox access, CI, target,
