@@ -1,5 +1,63 @@
 # Remaining M5 execution — 2026-10-19
 
+## A1 hosted socket checks — 2026-12-31 UTC
+
+- The terminal screenshots show the authorized connection before each reset.
+  The operator reported success and a revoked result for both probes. The
+  final terminal lines were not independently observed. The observer requires
+  a protected rejection on the original socket and HTTP 401 to report success.
+- C/D window 04:17–05:17. At 04:16 both verified probes had zero active
+  sessions and unchanged progression. Brevo showed C delivery at 05:53,
+  **after the window ended**. No follow-up C database access under D's
+  approval. C's final account state and new login remain unconfirmed.
+- D-only window 05:56–06:26. CI passed on dev and the observer procedure.
+  Shell 200, readiness ready, verified sender with freemail warning and
+  299/300 available. At 05:56:08 D had no live sessions. At 06:04:09 the
+  session created at 05:57:33 was active and the credential still dated
+  Dec 27. The earlier report of completion was premature.
+- Brevo showed D sent and delivered at 06:05. Atlas at 06:06:28 showed
+  a credential update at 06:06:00 and zero live sessions. D remained
+  verified with wallet balance and revision zero, no ledger entries,
+  earnings, receipts, owned cosmetics, banner progress, equipment or active
+  memberships. Shell 200 and readiness ready at 06:06:38. Verify sign-in
+  and sign-out with the new password. Do not repeat the reset.
+
+## A1 hosted socket procedure — 2026-12-31 UTC
+
+**Procedure for separately approved runs.** The switching approval
+excluded resets. Obtain a separate attended window for C and D, one reset
+message and one password change each, revocation of their existing sessions,
+sign-in/out and read-only account checks. Confirm inbox access, CI, target,
+readiness, sender, quota and unchanged account/progression baselines first.
+Stop on any mismatch. Do not repeat expiry, resend or switching.
+
+1. From the workspace root with dependencies, built contracts and Playwright
+   Chromium installed, run once per approved account in an interactive
+   terminal with debugging and recording disabled.
+   `pnpm --filter @poker/web exec node scripts/operators/hosted-socket-revocation.mjs`
+2. Check the printed Worker origin, select C or D and confirm the prompt.
+   Sign in privately in the first window as the selected probe. Press Enter
+   in the terminal. Keep that window open without navigating or signing out.
+   The observer compares the expected display name and HTTP account identity
+   with a protected socket acknowledgement. Reconnection is disabled.
+3. Only after the authorized socket message, use the second window to request
+   one code for **the same probe** and complete the reset within ten minutes.
+   Enter credentials and codes in the browser only. The operator selects the
+   recipient manually. The tool never requests mail or submits passwords.
+4. Record only the probe alias, UTC time and result. `revoked` requires a
+   successful reset response and UI confirmation, then `UNAUTHENTICATED` on
+   the original socket and HTTP 401 with the same error on the old session.
+   A disconnect alone proves nothing. Stop on any other outcome, reconcile
+   session and password state privately and do not automatically retry.
+   Sign out if still authenticated before closing. After success verify new
+   login, sign-out and unchanged progression before advancing to the next probe.
+
+Local Chromium rehearsal used memory mail and a disposable replica set.
+Both tests passed. The wrong target and wrong display name stopped before
+recovery. A normal reset revoked both channels. Reloading the original page
+made the result inconclusive despite a successful reset and HTTP denial.
+Full `pnpm check` passed including all 29 server suites and production builds.
+
 ## A1 session checks — 2026-12-27 UTC
 
 The operator approved 60 minutes for C/D sign-in, sign-out and read-only

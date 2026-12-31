@@ -1,4 +1,35 @@
 # Checkpoint — Remaining phases through production
+## A1 hosted socket checks — 2026-12-31
+
+`codex/a1-socket-observer`, observer `5e81f121`, procedure `2aa1e88e`,
+[draft PR #85](https://github.com/24-HUB/poker-game/pull/85) to `dev`.
+At 06:06 UTC five-hour remaining 43% (reset Dec 31 08:59 UTC),
+weekly 72% (reset Jan 6 02:27 UTC). CI passed on the procedure commit.
+
+[Hosted evidence](docs/releases/2026-10-19-m5-completion.md#a1-hosted-socket-checks--2026-12-31-utc).
+Operator reported revocation for C and D. D delivery, password update,
+zero remaining sessions and unchanged progression confirmed. Smoke passed.
+Next, verify D's new login on Collection, sign out and recheck D's session
+count by 06:26 UTC. No more sends. C delivery fell outside its window.
+Reconcile C's timing and post-reset login separately before closing A1.
+G7.5 remains on hold pending A1 and the hosted backup drill. Manual merge only.
+
+## A1 socket observer — 2026-12-31
+
+`codex/a1-socket-observer`, observer commit `5e81f121` after #84 merged,
+[draft PR #85](https://github.com/24-HUB/poker-game/pull/85) to `dev`.
+At 04:11 UTC five-hour remaining 76% (reset Dec 31 08:59 UTC),
+weekly 78% (reset Jan 6 02:27 UTC).
+
+Two local Chromium tests passed including explicit same-socket rejection,
+HTTP 401 and an inconclusive reload. Full `pnpm check` passed including
+282 server tests, 177 web tests, local restore checks and production builds.
+No hosted operations. The switching window excluded resets and has ended.
+Next, obtain separate attended C/D approval and repeat preflight before
+using the [operator procedure](docs/releases/2026-10-19-m5-completion.md#a1-hosted-socket-procedure--2026-12-31-utc).
+Hosted socket evidence and the hosted backup drill remain outstanding.
+Keep G7.5 on hold. Manual merge only.
+
 ## A1 session checks — 2026-12-27
 
 A1 session checks on `codex/a1-session-checks`, test commit `2c3f3171`,
