@@ -519,6 +519,24 @@ Implementation prerequisites are concrete: prove the Cloudflare frontend/runtime
 Section 19 supplies the detailed M0/M1 implementation plan. Review it before execution. Build subsequent milestones sequentially, each with a usable frontend slice and its acceptance evidence. Keep all future implementation on a separate development branch so this planning branch retains its single-file purpose. This design task creates no application code, provider accounts, deployed resources, or paid subscriptions.
 
 ## 18. Checkpoint and resumption notes
+### Two-player release preparation — 2026-12-31
+
+`codex/g76-release-sequence`, worksheet `6b59abe5` after #86 merged,
+[draft PR #87](https://github.com/24-HUB/poker-game/pull/87) to `dev`.
+At 06:13 UTC five-hour remaining 22% (reset Dec 31 08:59 UTC),
+weekly 69% (reset Jan 6 02:27 UTC).
+
+[Two-player worksheet](docs/releases/2026-10-19-m5-completion.md#two-player-release-worksheet)
+and release checklist prepared. Checked against reward and settlement
+code, operator runner and audit. Local links, tables and whitespace passed.
+Documentation only. No application tests, hosted actions or new approvals.
+
+Operator kept C paused. D is complete. Leave A1 open until the operator
+resumes C to reconcile delivery timing, account state and login/logout.
+No more mail or resets planned. After A1, refresh P1 and complete the
+private G1–G3 entry fields with two humans before requesting authorization.
+R2/R3 methods and R4 remain pending. Hold G7.5 and G7.6. Manual merge only.
+
 ### A1 hosted socket checks — 2026-12-31
 
 `codex/a1-login-evidence`, evidence `f354a12e` after #85 merged,
