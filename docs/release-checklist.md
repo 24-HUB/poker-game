@@ -1,8 +1,16 @@
 # Private release checklist
 
-**A1 entry checked · 2026-12-26 Bangkok.** [Approved scope and baseline](releases/2026-10-19-m5-completion.md#a1-account-verification-and-recovery--2026-12-26-bangkok).
-Live verification, resets, session isolation and exit checks remain pending.
-The approval covers only the account window on the existing Worker.
+**A1 paused · 2026-12-31 Bangkok.** [Hosted results](releases/2026-10-19-m5-completion.md#a1-hosted-socket-checks--2026-12-31-utc).
+Probe D signed out with zero live sessions and unchanged progression.
+Probe C's reset delivery fell outside its window. Its reported revocation
+does not establish the final login, sign-out or progression. The operator
+kept C paused. No further resets or mail are planned.
+
+**Next hosted work · blocked.** The [two-player worksheet](releases/2026-10-19-m5-completion.md#two-player-release-worksheet)
+requires A1 closure and separate approval. Use the existing public app for
+G1–G3. Preserve the hold on G7.5 publication through mail and backup checks.
+R4 needs real earned purchases. Controlled overlap, lost settlement
+acknowledgement and runtime database isolation still lack approved methods.
 
 **P1 on hold · 2026-12-26 Bangkok.** See the [hosted inventory and recovery sequence](releases/2026-10-19-m5-completion.md#p1-hosted-refresh--2026-12-26-bangkok).
 Atlas recovered from an inactivity pause. Render deployed #79 automatically
