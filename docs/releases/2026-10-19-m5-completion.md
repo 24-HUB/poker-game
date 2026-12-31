@@ -19,8 +19,14 @@
   a credential update at 06:06:00 and zero live sessions. D remained
   verified with wallet balance and revision zero, no ledger entries,
   earnings, receipts, owned cosmetics, banner progress, equipment or active
-  memberships. Shell 200 and readiness ready at 06:06:38. Verify sign-in
-  and sign-out with the new password. Do not repeat the reset.
+  memberships. Shell 200 and readiness ready at 06:06:38.
+- D sign-in and sign-out passed. The operator reported using the new
+  password and seeing avatars in Chrome for Testing. Atlas at 06:08:43
+  confirmed one new session created at 06:08:22. After operator sign-out,
+  Atlas at 06:09:34 confirmed zero live sessions, the same credential
+  timestamp and unchanged progression. Shell 200 and readiness ready at
+  06:09:44. The operator stopped A1 after D. C follow-up is deferred.
+  No further email or reset requested.
 
 ## A1 hosted socket procedure — 2026-12-31 UTC
 
