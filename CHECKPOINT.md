@@ -1,17 +1,18 @@
 # Checkpoint — Remaining phases through production
 ## A1 hosted socket checks — 2026-12-31
 
-`codex/a1-socket-observer`, observer `5e81f121`, procedure `2aa1e88e`,
-[draft PR #85](https://github.com/24-HUB/poker-game/pull/85) to `dev`.
-At 06:06 UTC five-hour remaining 43% (reset Dec 31 08:59 UTC),
-weekly 72% (reset Jan 6 02:27 UTC). CI passed on the procedure commit.
+`codex/a1-login-evidence`, evidence `f354a12e` after #85 merged,
+[draft PR #86](https://github.com/24-HUB/poker-game/pull/86) to `dev`.
+At 06:10 UTC five-hour remaining 32% (reset Dec 31 08:59 UTC),
+weekly 71% (reset Jan 6 02:27 UTC).
 
 [Hosted evidence](docs/releases/2026-10-19-m5-completion.md#a1-hosted-socket-checks--2026-12-31-utc).
 Operator reported revocation for C and D. D delivery, password update,
 zero remaining sessions and unchanged progression confirmed. Smoke passed.
-Next, verify D's new login on Collection, sign out and recheck D's session
-count by 06:26 UTC. No more sends. C delivery fell outside its window.
-Reconcile C's timing and post-reset login separately before closing A1.
+D login and sign-out passed. Atlas confirmed one new session then zero
+at 06:09:34 UTC. Documentation diff checked. Operator stopped after D.
+No further testing or sends. C delivery fell outside its window. Resume
+only if requested with separate approval for C account and login checks.
 G7.5 remains on hold pending A1 and the hosted backup drill. Manual merge only.
 
 ## A1 socket observer — 2026-12-31
