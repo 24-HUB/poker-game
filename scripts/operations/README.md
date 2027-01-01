@@ -95,13 +95,20 @@ good backup. The October 17 archive predates A/B and cannot certify their progre
 
 ## One-time friends playtest account provisioning
 
+**E/F preparation only, 2027-01-01.** These commands are for a future
+approved session. Do not connect to Atlas or create hosted accounts now.
+The original A/B creation path is retired. Preserve A/B and the C/D mail
+probes. The hosted pull and restore tools still expect A/B and require
+separate review before E/F can be used for those checks.
+
 This operator-only helper creates **two new preverified accounts** for the existing
 `poker_g / Cluster0 / poker_playtest` target. The source hostname is pinned to the
 Atlas driver template inspected on 2026-10-18: `cluster0.lxb4kqs.mongodb.net`.
 It changes no deployed auth settings and sends no email. Each account still uses
 an email-shaped login identifier and password. Preverified here means an explicit
 operator override; it does **not** prove mailbox ownership or pass signup/recovery
-acceptance. Use the two operator-controlled aliases requested for A/B.
+acceptance. The tool derives `+playteste` and `+playtestf` from the same
+operator-controlled Gmail inbox. Both logins share a recovery destination.
 
 Requires Node 22.16.0, pinned workspace dependencies, **PowerShell 7 (`pwsh`)**,
 and an existing permitted Atlas connection. Minimum source privileges are `find`
@@ -123,8 +130,8 @@ The wrapper rejects older versions before asking for any private inputs. If
 by its full path with PowerShell's `&` call operator. The older shell lacks the
 `ProcessStartInfo.ArgumentList` API used to launch Node safely.
 
-Enter the connection URI and new A/B passwords only in the masked prompts; enter
-two distinct new aliases when asked. Nothing is written to credential files,
+Enter the connection URI, untagged Gmail address and separate E/F passwords
+only in the masked prompts. Nothing is written to credential files,
 command arguments or logs. Passwords must be 16–128 characters. Preserve them in
 your own password manager. A successful plan prints only counts and `planned`.
 
@@ -134,9 +141,10 @@ After reviewing the exact target and authorizing these source inserts, run:
 pwsh -NoProfile -File .\scripts\operations\Provision-PlaytestAccounts.ps1 -Apply
 ```
 
-The operator must type `CREATE TWO PREVERIFIED PLAYTEST ACCOUNTS`. The two user
+The operator must type `CREATE PLAYTEST E AND F`. The two user
 and two credential records commit in **one majority-write transaction**, with
-passwords hashed by the installed Better Auth implementation. Existing aliases
+passwords hashed by the installed Better Auth implementation. Existing logins
+or display names (`Playtest E` and `Playtest F`)
 are refused: no overwrite, password reset or automatic adoption of existing users.
 No sessions, wallets, tickets, receipts, cosmetics or equipment are created by
 this operation. The normal app initializes a zero-ticket wallet after sign-in.

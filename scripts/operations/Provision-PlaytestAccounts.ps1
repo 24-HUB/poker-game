@@ -10,21 +10,21 @@ function Read-PrivateText([string]$Prompt) {
 $expectedHost='cluster0.lxb4kqs.mongodb.net'
 Write-Host "Approved target: poker_g / Cluster0 / poker_playtest on $expectedHost"
 $sourceUri=Read-PrivateText 'Existing write-capable Atlas URI for poker_playtest (masked; do not paste into chat)'
+$inbox=Read-PrivateText 'Second Gmail address without a +tag (masked, no mail will be sent)'
 $accountInputs=@()
-foreach($alias in @('A','B')) {
-  $email=(Read-Host "New login email/alias for Playtest $alias").Trim().ToLowerInvariant()
+foreach($alias in @('E','F')) {
   $password=Read-PrivateText "New password for Playtest $alias (16-128 characters)"
   $passwordAgain=Read-PrivateText "Confirm new password for Playtest $alias"
   if($password -cne $passwordAgain){throw 'Passwords differ; nothing submitted.'}
-  $accountInputs+=@{alias=$alias;email=$email;password=$password}
+  $accountInputs+=@{alias=$alias;password=$password}
   $password=$null;$passwordAgain=$null
 }
 $confirmation=''
 if($Apply) {
   Write-Host 'Target: poker_g / Cluster0 / poker_playtest. Inserts two users and two credential records in one transaction.'
   Write-Host 'These two users are preverified without mailbox ownership checks. No email, ticket grants, cosmetics, existing-account updates or deployment.'
-  $confirmation=Read-Host 'Type CREATE TWO PREVERIFIED PLAYTEST ACCOUNTS to authorize the write'
-  if($confirmation -cne 'CREATE TWO PREVERIFIED PLAYTEST ACCOUNTS'){throw 'Not confirmed; nothing submitted.'}
+  $confirmation=Read-Host 'Type CREATE PLAYTEST E AND F to authorize the write'
+  if($confirmation -cne 'CREATE PLAYTEST E AND F'){throw 'Not confirmed; nothing submitted.'}
 } else {Write-Host 'DRY RUN: validate target and absence of both emails; no records will be written.'}
 $startInfo=[Diagnostics.ProcessStartInfo]::new()
 $startInfo.FileName=(Get-Command node -CommandType Application | Select-Object -First 1).Source
@@ -33,12 +33,13 @@ $startInfo.WorkingDirectory=$PSScriptRoot
 $startInfo.UseShellExecute=$false
 $startInfo.CreateNoWindow=$true
 $startInfo.RedirectStandardInput=$true
+$startInfo.StandardInputEncoding=[Text.UTF8Encoding]::new($false)
 $startInfo.RedirectStandardOutput=$true
 $startInfo.RedirectStandardError=$true
 $process=[Diagnostics.Process]::new();$process.StartInfo=$startInfo
 try {
   if(-not $process.Start()){throw 'Could not start provisioning helper.'}
-  $inputJson=@{uri=$sourceUri;expectedHost=$expectedHost;database='poker_playtest';accounts=$accountInputs;apply=[bool]$Apply;confirm=$confirmation}|ConvertTo-Json -Depth 4 -Compress
+  $inputJson=@{uri=$sourceUri;expectedHost=$expectedHost;database='poker_playtest';inbox=$inbox;accounts=$accountInputs;apply=[bool]$Apply;confirm=$confirmation}|ConvertTo-Json -Depth 4 -Compress
   $process.StandardInput.Write($inputJson);$process.StandardInput.Close()
   $sourceUri=$null;$accountInputs=$null;$inputJson=$null
   $outputTask=$process.StandardOutput.ReadToEndAsync();$errorTask=$process.StandardError.ReadToEndAsync()
