@@ -1,9 +1,10 @@
 # Private release checklist
 
-**A1 paused · 2026-12-31 Bangkok.** [Hosted results](releases/2026-10-19-m5-completion.md#a1-hosted-socket-checks--2026-12-31-utc).
+**A1 paused · 2027-01-01 Bangkok.** [Hosted results](releases/2026-10-19-m5-completion.md#a1-hosted-socket-checks--2026-12-31-utc).
 Probe D signed out with zero live sessions and unchanged progression.
-Probe C's reset delivery fell outside its window. Its reported revocation
-does not establish the final login, sign-out or progression. The operator
+Probe C's delivery and password change fell outside the original window.
+Atlas subsequently confirmed zero sessions and unchanged progression
+before login. The final login and sign-out remain unverified. The operator
 kept C paused. No further resets or mail are planned.
 
 **Next hosted work · blocked.** The [two-player worksheet](releases/2026-10-19-m5-completion.md#two-player-release-worksheet)

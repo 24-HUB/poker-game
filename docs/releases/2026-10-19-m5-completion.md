@@ -2,15 +2,15 @@
 
 ## Two-player release worksheet
 
-**Prepared 2026-12-31. Blocked before entry.** The operator kept Probe C
-paused after [D signed out](#a1-hosted-socket-checks--2026-12-31-utc).
+**Prepared 2026-12-31. Blocked before entry.** Probe C remains paused
+after the [account baseline check](#a1-hosted-socket-checks--2026-12-31-utc).
 No live action is authorized by this worksheet. Keep the filled copy and
 receipt references private. Record sanitized outcomes in this file.
 
 ### Before booking play
 
-1. Resolve C's out-of-window delivery and remaining login evidence only
-   when the operator resumes A1. Do not repeat the completed code tests.
+1. Review C's documented timing exception and verify login and sign-out
+   only when the operator resumes A1. Do not repeat the completed code tests.
    Record the A1 decision ___ and refreshed P1 evidence ___.
 2. Confirm two humans with access to **Playtest A** and **Playtest B**.
    The [recovery runner](../../apps/web/scripts/operators/hosted-pull-recovery.mjs)
@@ -122,6 +122,16 @@ until its prerequisites pass and the six-person window is approved.
   timestamp and unchanged progression. Shell 200 and readiness ready at
   06:09:44. The operator stopped A1 after D. C follow-up is deferred.
   No further email or reset requested.
+- C-only preflight at 06:15:19 UTC on December 31. Atlas confirmed the
+  credential changed at 05:54:30, after the earlier window expired, consistent
+  with delivery at 05:53. C was verified with zero active sessions, zero
+  wallet balance and revision, and unchanged progression and memberships.
+  This read cannot independently confirm the original socket response.
+- The approved login window ran from 06:15:32 to 06:30:32 UTC. Chrome
+  reported a DNS error. The in-app browser reached the sign-in form.
+  Neither a new login nor subsequent sign-out was verified in that window.
+  On January 1 the operator kept live checks paused. No new account access,
+  mail or reset. A1 remains open.
 
 ## A1 hosted socket procedure — 2026-12-31 UTC
 
