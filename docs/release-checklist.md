@@ -1,15 +1,14 @@
 # Private release checklist
 
-**A1 paused · 2027-01-01 Bangkok.** [Hosted results](releases/2026-10-19-m5-completion.md#a1-hosted-socket-checks--2026-12-31-utc).
-Probe D signed out with zero live sessions and unchanged progression.
-Probe C's delivery and password change fell outside the original window.
-Atlas subsequently confirmed zero sessions and unchanged progression
-before login. The final login and sign-out remain unverified. The operator
-kept C paused. No further resets or mail are planned.
+**A1 closed with a timing exception · 2027-01-01 Bangkok.** [Hosted results](releases/2026-10-19-m5-completion.md#a1-closeout--2027-01-01-utc).
+Both probes finished their respective checks signed out with zero active
+sessions and unchanged progression. Final socket results were reported
+by the operator. C's December 31 delivery and reset fell outside the
+approved window. Retain this exception for review before gameplay.
 
 **Next hosted work · blocked.** The [two-player worksheet](releases/2026-10-19-m5-completion.md#two-player-release-worksheet)
-requires A1 closure and separate approval. Use the existing public app for
-G1–G3. Preserve the hold on G7.5 publication through mail and backup checks.
+requires a P1 refresh, two humans and separate approval. Use the existing
+public app for G1–G3. Keep G7.5 on hold pending the hosted backup drill.
 R4 needs real earned purchases. Controlled overlap, lost settlement
 acknowledgement and runtime database isolation still lack approved methods.
 
