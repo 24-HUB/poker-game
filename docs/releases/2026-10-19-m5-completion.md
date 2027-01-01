@@ -1,17 +1,40 @@
 # Remaining M5 execution — 2026-10-19
 
+## A1 closeout — 2027-01-01 UTC
+
+**Functional checks passed for C/D. A1 closed with a timing exception.**
+The operator approved 12:47–13:02 UTC (19:47–20:02 Bangkok) for C only,
+with private sign-in, sign-out and read-only Atlas checks. No email,
+password reset, gameplay, deployment or configuration change in this window.
+
+| UTC | Observed on the public Worker and playtest Atlas |
+| --- | --- |
+| 12:46:37 | Preflight matched one verified C with no active sessions, one credential and one wallet. Credential update still dated Dec 31 at 05:54:30 UTC. |
+| 12:47:48 | A new session began after the operator signed in. Atlas confirmed exactly one at 12:48:08. Chrome Collection identified C with zero tickets, 20 available, Alice and the club default card back equipped. |
+| 12:48:19 | After sign-out, Collection required sign-in even after reload. Atlas showed zero live sessions and the same credential timestamp. Balance and revision stayed zero. No ledger, earnings, rewards, purchases, owned cosmetics, equipment, banner progress or active room memberships appeared. |
+| 12:48:27 | Public shell returned 200 and readiness returned ready. End of live checks. |
+
+This closes the remaining login and exit check alongside the December 27
+[signup](#a1-attended-verification--2026-12-27-utc),
+[recovery](#a1-recovery-with-c-and-d--2026-12-27-utc) and
+[same-tab switching](#a1-session-checks--2026-12-27-utc) results.
+The [socket checks](#a1-hosted-socket-checks--2026-12-31-utc) rely on
+operator-reported final results for C and D. C's December 31 delivery
+and password change occurred after the approved window. Today's check
+confirms the resulting account state only. It cannot retroactively authorize
+the reset or independently demonstrate the earlier socket response.
+Retain this exception for release review. No further mail tests planned.
+
 ## Two-player release worksheet
 
-**Prepared 2026-12-31. Blocked before entry.** Probe C remains paused
-after the [account baseline check](#a1-hosted-socket-checks--2026-12-31-utc).
+**Prepared 2026-12-31. Awaiting fresh P1 evidence and separate approval.**
 No live action is authorized by this worksheet. Keep the filled copy and
 receipt references private. Record sanitized outcomes in this file.
 
 ### Before booking play
 
-1. Review C's documented timing exception and verify login and sign-out
-   only when the operator resumes A1. Do not repeat the completed code tests.
-   Record the A1 decision ___ and refreshed P1 evidence ___.
+1. Review the [A1 closeout and timing exception](#a1-closeout--2027-01-01-utc).
+   Record the release review decision ___ and refreshed P1 evidence ___.
 2. Confirm two humans with access to **Playtest A** and **Playtest B**.
    The [recovery runner](../../apps/web/scripts/operators/hosted-pull-recovery.mjs)
    checks those names. Do not substitute mail probes C/D. Use the existing
@@ -819,6 +842,12 @@ original flags/triggers, operator and start/end times. A missing field blocks en
 | Friends/exit | Six distinct humans, all seats, two hands, phone/desktop, reconnect and group earned pull/equip/return; drain, controls, smoke/audit and certified backup. | All P1–R4 passed; participants' consent/devices; named new operator/window and bounded pull count; operator free-tier acceptance. | Stop on blocking defect; retain unresolved issue; do not reopen questionable writes. No agent sends invitations to friends. |
 
 ## Gate status
+
+**2027-01-01 update.** [A1 functional checks closed with an exception](#a1-closeout--2027-01-01-utc).
+Refresh P1 before G1–G3. G7.5 publication remains on hold for the hosted
+backup drill. No other gate advanced during this account check.
+
+### Earlier tooling session
 
 P1 is incomplete: candidate CI is known, but provider/account/mail inventories and
 live packets lack current evidence and approval. A1, G1, G2, G3, R1, R2, R3, R4,
