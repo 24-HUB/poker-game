@@ -1,5 +1,100 @@
 # Remaining M5 execution — 2026-10-19
 
+## Two-player release worksheet
+
+**Prepared 2026-12-31. Blocked before entry.** Probe C remains paused
+after the [account baseline check](#a1-hosted-socket-checks--2026-12-31-utc).
+No live action is authorized by this worksheet. Keep the filled copy and
+receipt references private. Record sanitized outcomes in this file.
+
+### Before booking play
+
+1. Review C's documented timing exception and verify login and sign-out
+   only when the operator resumes A1. Do not repeat the completed code tests.
+   Record the A1 decision ___ and refreshed P1 evidence ___.
+2. Confirm two humans with access to **Playtest A** and **Playtest B**.
+   The [recovery runner](../../apps/web/scripts/operators/hosted-pull-recovery.mjs)
+   checks those names. Do not substitute mail probes C/D. Use the existing
+   app at `https://poker-game.nearyou1474.workers.dev`. This run cannot
+   verify the unpublished Godot client.
+3. Fill and approve the live packet before changing anything. Proposed
+   ceiling is 180 minutes, zero email, two earned single pulls total
+   (one per player), one of those with a withheld response. Hand records,
+   rewards, purchases and equipment persist. Stop at the approved cutoff
+   even if a case remains unobserved.
+
+| Required private entry | Record before starting |
+| --- | --- |
+| Operator, participants, Bangkok start/end, approval and exit owner | ___ |
+| Merged SHA and CI, Worker version, Render service and deploy, rollback artifacts | ___ |
+| Atlas target, schema, catalogue, available storage and provider quotas | ___ |
+| Actual admission, economy and deployment settings, approved changes and restoration | ___ |
+| One authority, no unrelated players, drain evidence and smoke | ___ |
+| Read-only audit access, A/B balances, revisions, UTC allowance and inventory | ___ |
+
+Economy writes are global. The [Blueprint](../../render.yaml) defaults
+to disabled. Read back the actual settings. After approval and drain,
+pause only authorized triggers, deploy the approved settings, verify
+the running revision and flags, then repeat smoke and baseline checks.
+Stop if unrelated users could be affected. Use the
+[read-only audit](../operations.md#read-only-economy-verification) before
+and after play. Require `report.ok` and reconcile source deltas. Atlas
+counts alone cannot establish the ledger invariants.
+
+### G1 and G2 · record each hand
+
+Check room creation and join, host permissions, seats, observer and outsider
+privacy, intentional tab takeover, stale control rejection, polling upgrade
+and authenticated reconnect. Confirm each player sees only permitted cards.
+Keep cards, room codes, identifiers and network frames out of the record.
+Finish consecutive human-only hands covering a fold and a showdown.
+
+| Hand and completion UTC | Player | Dealt / manual | Contribution incl. blinds / payout / net | Earned today before | Expected participation / bonus | Actual receipt reason / amounts | Wallet before → after |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| ___ | A | ___ | ___ | ___ | ___ | ___ | ___ |
+| ___ | B | ___ | ___ | ___ | ___ | ___ | ___ |
+
+- Check stacks plus chips in play against the starting total (2,000 at
+  current defaults). Count each chip once, including uncalled returns.
+  Net is payout minus contribution. A payout alone does not prove a win.
+- [Policy v1](../../apps/server/src/modules/tickets/rewardPolicy.ts) grants
+  one for being dealt in and acting manually, then one for positive net
+  if allowance remains. At 19 earned, a qualifying positive-net hand
+  grants 1 + 0. At 20 another qualifying hand grants 0 + 0 with
+  `DAILY_CAP`. Observe both on the same account. If play skips 19,
+  defer the boundary to another approved UTC day. Never edit the cap.
+- Check timeout-only play before exhaustion so the cap cannot mask a
+  mistake. A dealt-in player with no manual action gets `NO_MANUAL_ACTION`.
+  [Standard settlement](../../apps/server/src/modules/tickets/tickets.repository.ts)
+  writes a receipt and increments wallet revision even for zero tickets.
+  Run mixed-bot practice separately and verify no reward receipt or credit.
+
+### G3 · spend only earned tickets
+
+End and leave the room normally. Require at least five tickets each and a
+clean audit. For one approved pull only, run
+`pnpm --filter @poker/web exec node scripts/operators/hosted-pull-recovery.mjs`
+from the repository root. The operator signs in privately, waits for
+`Armed` and clicks once. If the outcome is uncertain, retain the original
+browser and request, stop purchases and reconcile the original receipt.
+Do not submit a second pull to test recovery.
+
+| Player | Before → after (−5) | One receipt, result, pity and ownership or duplicate | Response recovery or ordinary | Re-login, equip and next-hand appearance |
+| --- | --- | --- | --- | --- |
+| A | ___ | ___ | ___ | ___ |
+| B | ___ | ___ | ___ | ___ |
+
+Check rejected pulls leave state unchanged within the approved limits.
+Stop on a privacy, chip, reward or purchase discrepancy. Drain, reconcile
+and verify restoration of prior controls and triggers. Keep questionable
+writes closed and escalate. Record final smoke ___, audit ___, membership
+check ___ and exit decision ___. Retain private receipt references for R4.
+
+After G3, follow the [recovery and restore sequence](../superpowers/plans/2026-10-21-post-merge-release.md#task-6-certify-a-real-encrypted-recovery-point-r4).
+R2/R3 method gaps remain open. The hosted backup must contain the earned
+progression. Keep G7.5 on hold and [G7.6](g76-friends-session.md) unscheduled
+until its prerequisites pass and the six-person window is approved.
+
 ## A1 hosted socket checks — 2026-12-31 UTC
 
 - The terminal screenshots show the authorized connection before each reset.
@@ -27,6 +122,16 @@
   timestamp and unchanged progression. Shell 200 and readiness ready at
   06:09:44. The operator stopped A1 after D. C follow-up is deferred.
   No further email or reset requested.
+- C-only preflight at 06:15:19 UTC on December 31. Atlas confirmed the
+  credential changed at 05:54:30, after the earlier window expired, consistent
+  with delivery at 05:53. C was verified with zero active sessions, zero
+  wallet balance and revision, and unchanged progression and memberships.
+  This read cannot independently confirm the original socket response.
+- The approved login window ran from 06:15:32 to 06:30:32 UTC. Chrome
+  reported a DNS error. The in-app browser reached the sign-in form.
+  Neither a new login nor subsequent sign-out was verified in that window.
+  On January 1 the operator kept live checks paused. No new account access,
+  mail or reset. A1 remains open.
 
 ## A1 hosted socket procedure — 2026-12-31 UTC
 
