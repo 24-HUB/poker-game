@@ -1,5 +1,37 @@
 # Remaining M5 execution — 2026-10-19
 
+## G1–G3 read-only preflight — 2027-01-01 UTC
+
+**P1 partial. G1–G3 blocked before play.** The operator approved read-only
+inventory. Retain the [A1 timing exception](#a1-closeout--2027-01-01-utc)
+for release review. No play window started. No player login,
+mail, reset, pull, deployment, access grant or setting change.
+
+| Check | Observation, 12:51–12:55 UTC | Decision |
+| --- | --- | --- |
+| Candidate | #88 merged at `239eb2ce`. [Push CI](https://github.com/24-HUB/poker-game/actions/runs/53140957175) still running at inspection. Only documentation differs from the observed #86 revision. | Recheck CI and live deployment together after automatic updates. |
+| Render | Free Singapore service `poker-anime-gacha-server` showed #86 live (`ef990104`), auto-deploy after CI, admission enabled, economy writes disabled. Workspace reported 0.75/750 free hours, 0/500 pipeline minutes and 0 MB/5 GB bandwidth. | Keep writes off. Record exact live and rollback artifacts again before approval. |
+| Cloudflare | `poker-game` served `e4cfba62` at 100%. Builds disabled, public and backend origins matched, proxy binding encrypted. Requests today 66/100,000. | Shell 200 and readiness ready at 12:54:44. No Godot publication. |
+| Brevo | Verified sender, freemail warning, 300/300 daily sends available. | Zero sends planned. |
+| Atlas | `poker_g` / `Cluster0` / `poker_playtest`, 143.38/512 MB. At 12:52:34 migrations 1–7 present, expected celestial-v1 hash matched, one live authority, zero active participants and memberships. | Point-in-time observation only. Repeat before entry. |
+| A/B | Both verified, each with one credential, no live sessions, one wallet at zero balance and revision, no ledger, earnings, receipts, ownership, equipment or banner progress. Full policy-v1 allowance remaining. | The operator lacks both passwords. The [mock address decision](#a1-attended-verification--2026-12-27-utc) precludes recovery mail. Leave the accounts intact. |
+| Economy audit | Atlas reported the current IP absent from its access list. No read-only connection was configured in the runner environment. | Snapshot audit **not run**. Dashboard counts cannot certify the ledger. |
+
+### Resolve before scheduling
+
+1. Check for saved game logins privately. If unavailable, agree on a new
+   two-human account plan before changing anything. Preserve A/B and C/D.
+   Avoid duplicate display names. The current recovery runner checks names,
+   so a different pair requires a reviewed identity check and updated
+   restore references before use. No automatic substitution or provisioning.
+2. Arrange an approved [read-only audit](../operations.md#read-only-economy-verification)
+   from an allowed host with a database-scoped read credential. Any new
+   temporary access needs separate approval, an expiry and removal checks.
+   Require a clean report before play and reconcile again afterward.
+3. Refresh the [worksheet](#two-player-release-worksheet), including two
+   available humans, the exact target, cutoff and restoration plan. Obtain
+   separate approval for global economy changes and persistent play.
+
 ## A1 closeout — 2027-01-01 UTC
 
 **Functional checks passed for C/D. A1 closed with a timing exception.**
@@ -27,7 +59,7 @@ Retain this exception for release review. No further mail tests planned.
 
 ## Two-player release worksheet
 
-**Prepared 2026-12-31. Awaiting fresh P1 evidence and separate approval.**
+**Prepared 2026-12-31.** See the [entry blockers](#g1g3-read-only-preflight--2027-01-01-utc).
 No live action is authorized by this worksheet. Keep the filled copy and
 receipt references private. Record sanitized outcomes in this file.
 
