@@ -12,11 +12,23 @@ and cleanup tests, 177 web tests, 282 server tests and production builds.
 The local encrypted rehearsal rejected swapped logins. PowerShell parsing
 and diff checks passed. No hosted data, mail, gameplay or deployment.
 
-Next, review CI and merge manually. When the operator is ready, arrange
-approved read-only Atlas access and review the [E/F dry run](scripts/operations/README.md#one-time-friends-playtest-account-provisioning).
-Keep credentials private. Preserve A–D. Obtain separate approval for creation
-and live play. Review the A1 exception and refresh P1 before scheduling two
-players. R2–R4 and G7.5–G7.6 remain open.
+**Later update · 2027-01-02 14:38 UTC.** [PR #92](https://github.com/24-HUB/poker-game/pull/92)
+passed CI and records completed E/F provisioning and access cleanup. Do
+not repeat creation. The operator accepted A1 with its timing exception
+retained and chose two humans on one computer using separate profiles.
+
+[Shared-computer rehearsal](docs/releases/two-player-shared-computer.md)
+on `codex/two-player-rehearsal`, [PR #93](https://github.com/24-HUB/poker-game/pull/93)
+to `dev`, evidence `edc7853a`. Only checkpoint edits pending at capture.
+Five local Chromium tests passed. Public readiness initially timed out,
+then returned non-JSON. Two later smoke checks passed. Diff checked.
+At 14:38 UTC, 76% remained for five hours (reset Jan 2 17:57 UTC)
+and 84% weekly (reset Jan 9 04:59 UTC).
+
+Next, review CI and merge manually in order (#92 then #93). Confirm both
+people and the play window. Rehearse the physical handoff, refresh P1
+including authorized read-only access, then obtain separate gameplay and
+economy approval. No hosted play or configuration change in this step.
 
 ## G1–G3 preflight — 2027-01-01
 
