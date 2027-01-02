@@ -8,6 +8,12 @@ import { promisify } from 'node:util';
 import test from 'node:test';
 
 const run = promisify(execFile);
+test('restore requires one account per active playtest alias', async () => {
+  const { isPlaytestPair } = await import('./playtest-pair.mjs');
+  const rows = (aliases) => [...aliases].map((alias) => ({ alias }));
+  assert.ok(isPlaytestPair(rows('FE')));
+  for (const aliases of ['AB', 'CD', 'EE', 'EFG', 'E', 'AF']) assert.equal(isPlaytestPair(rows(aliases)), false);
+});
 test('rejects non-loopback and non-restore database targets before opening a browser', async () => {
   const { checkRestoredAccounts } = await import('./restore-account-check.mjs');
   for (const input of [{ origin: 'https://source.invalid', database: 'poker_playtest' },
@@ -46,7 +52,7 @@ test('real age pipeline restores auth/replay with egress denied and rejects miss
     const input = { confirmation: RESTORE_PHRASE, candidate, archive, manifestArchive, key,
       sha256: createHash('sha256').update(encrypted).digest('hex'), accounts: generated.accounts };
     const result = await restoreArchive(input);
-    assert.equal(result.ok, true, JSON.stringify(result)); assert.equal(result.accounts.length, 2);
+    assert.equal(result.ok, true, JSON.stringify(result)); assert.deepEqual(result.accounts.map((row) => row.alias), ['E', 'F']);
     for (const row of result.accounts) assert.deepEqual(row, { alias: row.alias, signedIn: true, receiptReplayUnchanged: true, progressionUnchanged: true });
     t.diagnostic('NORMAL_RESTORE_PASSED');
     // A successful account check must still reject when detached workloads
@@ -64,6 +70,9 @@ test('real age pipeline restores auth/replay with egress denied and rejects miss
     });
     for (const name of retained) assert.equal(JSON.parse((await run('docker', ['inspect', name])).stdout)[0].State.Running, true);
     await cleanupRestoreContainers(retained); retained = [];
+    const swapped = await restoreArchive({ ...input, accounts: generated.accounts.map((account, i) => ({ ...account, alias: i ? 'E' : 'F' })) });
+    assert.equal(swapped.ok, false);
+    assert.deepEqual(swapped.violations, ['CONTENT_MISSING']);
     const missing = await restoreArchive({ ...input, accounts: generated.accounts.map((account) => ({ ...account, requestIds: [randomUUID()] })) });
     assert.equal(missing.ok, false); assert.ok(missing.violations.includes('CONTENT_MISSING'));
     await assert.rejects(restoreArchive({ ...input, confirmation: '' }), /ISOLATION_FAILED/);

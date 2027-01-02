@@ -16,7 +16,7 @@ $sha256=Read-Host 'Expected encrypted archive SHA256'
 $manifestArchive=Read-Host 'Encrypted full pre-application manifest .age path'
 $key=Read-Host 'Existing local age identity-file path (never pasted key material)'
 $accounts=@()
-foreach($alias in @('A','B')) {
+foreach($alias in @('E','F')) {
   $email=Read-PrivateText "Backed-up login for $alias (masked)"
   $password=Read-PrivateText "Backed-up password for $alias (masked)"
   $requestId=Read-PrivateText "Original backed-up purchase request ID for $alias (masked)"

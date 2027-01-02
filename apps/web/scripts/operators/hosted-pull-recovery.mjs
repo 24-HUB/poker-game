@@ -1,3 +1,4 @@
+import { playtestAliases } from '../../../../scripts/operations/playtest-pair.mjs';
 import { createInterface } from 'node:readline/promises';
 import { ARM_PHRASE, HOSTED_ORIGIN, runPullResponseLoss } from './pull-response-loss.mjs';
 import { finishRecoveryBrowser, launchRecoveryBrowser } from './recovery-browser.mjs';
@@ -13,8 +14,8 @@ if (process.argv.length !== 2 || !process.stdin.isTTY) {
   for (const signal of ['SIGINT', 'SIGTERM', 'SIGHUP']) process.on(signal, interrupted);
   try {
     process.stdout.write(`Approved operator window required. Target: ${HOSTED_ORIGIN}\n`);
-    const alias = await terminal.question('Account alias (A or B): ');
-    if (!['A', 'B'].includes(alias)) throw new Error();
+    const alias = await terminal.question('Account alias (E or F): ');
+    if (!playtestAliases.includes(alias)) throw new Error();
     const confirmation = await terminal.question(`Type ${ARM_PHRASE}: `);
     if (confirmation !== ARM_PHRASE) throw new Error();
     const { chromium } = await import('@playwright/test');

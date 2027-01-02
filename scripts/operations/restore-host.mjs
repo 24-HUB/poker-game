@@ -1,4 +1,5 @@
 import { spawn, execFile } from 'node:child_process';
+import { isPlaytestPair, playtestAliases } from './playtest-pair.mjs';
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 import { createReadStream } from 'node:fs';
 import { promisify } from 'node:util';
@@ -59,7 +60,7 @@ export async function startIsolatedRunner(candidate, { cleanupCommand = run } = 
 }
 
 export async function restoreArchive(input, options) {
-  if (input?.confirmation !== RESTORE_PHRASE || !/^[a-f0-9]{40}$/.test(input.candidate ?? '')
+  if (!isPlaytestPair(input?.accounts) || input.confirmation !== RESTORE_PHRASE || !/^[a-f0-9]{40}$/.test(input.candidate ?? '')
     || !/^[a-f0-9]{64}$/.test(input.sha256 ?? '') || typeof input.archive !== 'string' || typeof input.key !== 'string'
     || typeof input.manifestArchive !== 'string') throw new Error('ISOLATION_FAILED');
   const started = Date.now();
@@ -86,8 +87,10 @@ export async function restoreArchive(input, options) {
     const report = JSON.parse(output.toString('utf8'));
     if (!verifyRestoreIsolation(await inspectRestoreIsolation(isolated.mongo, isolated.runner)).ok) throw new Error('ISOLATION_FAILED');
     const labels = ['ISOLATION_FAILED', 'CONTENT_MISSING', 'AUTH_FAILED', 'RECEIPT_MISMATCH', 'PROGRESSION_MISMATCH', 'ECONOMY_MISMATCH'];
+    if (report.ok && (!isPlaytestPair(report.accounts) || report.violations?.length
+      || report.accounts.some((row) => !row.signedIn || !row.receiptReplayUnchanged || !row.progressionUnchanged))) throw new Error('ISOLATION_FAILED');
     if (typeof report.ok !== 'boolean' || !Array.isArray(report.violations) || report.violations.some((label) => !labels.includes(label))
-      || !Array.isArray(report.accounts) || report.accounts.some((row) => !['A', 'B'].includes(row.alias)
+      || !Array.isArray(report.accounts) || report.accounts.some((row) => !playtestAliases.includes(row.alias)
         || ['signedIn', 'receiptReplayUnchanged', 'progressionUnchanged'].some((key) => typeof row[key] !== 'boolean'))) throw new Error('ISOLATION_FAILED');
     return { ok: report.ok, violations: report.violations,
       accounts: report.accounts.map(({ alias, signedIn, receiptReplayUnchanged, progressionUnchanged }) => ({ alias, signedIn, receiptReplayUnchanged, progressionUnchanged })), elapsedMs: Date.now() - started };

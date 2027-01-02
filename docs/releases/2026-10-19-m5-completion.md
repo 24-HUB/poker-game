@@ -19,11 +19,10 @@ mail, reset, pull, deployment, access grant or setting change.
 
 ### Resolve before scheduling
 
-1. Check for saved game logins privately. If unavailable, agree on a new
-   two-human account plan before changing anything. Preserve A/B and C/D.
-   Avoid duplicate display names. The current recovery runner checks names,
-   so a different pair requires a reviewed identity check and updated
-   restore references before use. No automatic substitution or provisioning.
+1. Saved A/B logins were unavailable. Preserve A/B and C/D. Review the
+   [E/F plan](../../scripts/operations/README.md#one-time-friends-playtest-account-provisioning)
+   and obtain approval before provisioning. Confirm unique display names,
+   private sign-in and zero progression for each new player before play.
 2. Arrange an approved [read-only audit](../operations.md#read-only-economy-verification)
    from an allowed host with a database-scoped read credential. Any new
    temporary access needs separate approval, an expiry and removal checks.
@@ -67,7 +66,7 @@ receipt references private. Record sanitized outcomes in this file.
 
 1. Review the [A1 closeout and timing exception](#a1-closeout--2027-01-01-utc).
    Record the release review decision ___ and refreshed P1 evidence ___.
-2. Confirm two humans with access to **Playtest A** and **Playtest B**.
+2. Confirm two humans with access to **Playtest E** and **Playtest F**.
    The [recovery runner](../../apps/web/scripts/operators/hosted-pull-recovery.mjs)
    checks those names. Do not substitute mail probes C/D. Use the existing
    app at `https://poker-game.nearyou1474.workers.dev`. This run cannot
@@ -85,7 +84,7 @@ receipt references private. Record sanitized outcomes in this file.
 | Atlas target, schema, catalogue, available storage and provider quotas | ___ |
 | Actual admission, economy and deployment settings, approved changes and restoration | ___ |
 | One authority, no unrelated players, drain evidence and smoke | ___ |
-| Read-only audit access, A/B balances, revisions, UTC allowance and inventory | ___ |
+| Read-only audit access, E/F balances, revisions, UTC allowance and inventory | ___ |
 
 Economy writes are global. The [Blueprint](../../render.yaml) defaults
 to disabled. Read back the actual settings. After approval and drain,
@@ -106,8 +105,8 @@ Finish consecutive human-only hands covering a fold and a showdown.
 
 | Hand and completion UTC | Player | Dealt / manual | Contribution incl. blinds / payout / net | Earned today before | Expected participation / bonus | Actual receipt reason / amounts | Wallet before → after |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| ___ | A | ___ | ___ | ___ | ___ | ___ | ___ |
-| ___ | B | ___ | ___ | ___ | ___ | ___ | ___ |
+| ___ | E | ___ | ___ | ___ | ___ | ___ | ___ |
+| ___ | F | ___ | ___ | ___ | ___ | ___ | ___ |
 
 - Check stacks plus chips in play against the starting total (2,000 at
   current defaults). Count each chip once, including uncalled returns.
@@ -136,8 +135,8 @@ Do not submit a second pull to test recovery.
 
 | Player | Before → after (−5) | One receipt, result, pity and ownership or duplicate | Response recovery or ordinary | Re-login, equip and next-hand appearance |
 | --- | --- | --- | --- | --- |
-| A | ___ | ___ | ___ | ___ |
-| B | ___ | ___ | ___ | ___ |
+| E | ___ | ___ | ___ | ___ |
+| F | ___ | ___ | ___ | ___ |
 
 Check rejected pulls leave state unchanged within the approved limits.
 Stop on a privacy, chip, reward or purchase discrepancy. Drain, reconcile

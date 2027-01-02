@@ -1,3 +1,4 @@
+import { isPlaytestPair } from './playtest-pair.mjs';
 import { createHash } from 'node:crypto';
 import { readFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
@@ -41,8 +42,8 @@ export async function checkRestoredAccounts(input, db) {
     // Inside-workload defense, in addition to the host's Docker inspection before decryption.
     const routes = await readFile('/proc/net/route', 'utf8');
     if (routes.split('\n').slice(1).some((line) => line.trim().split(/\s+/)[1] === '00000000')) { fail('ISOLATION_FAILED'); return result; }
-    if (!Array.isArray(input.accounts) || input.accounts.length !== 2 || new Set(input.accounts.map((row) => row.alias)).size !== 2
-      || input.accounts.some((row) => !['A', 'B'].includes(row.alias) || typeof row.email !== 'string' || typeof row.password !== 'string'
+    if (!isPlaytestPair(input.accounts)
+      || input.accounts.some((row) => typeof row.email !== 'string' || typeof row.password !== 'string'
         || !Array.isArray(row.requestIds) || !row.requestIds.length || row.requestIds.some((id) => !/^[a-f0-9-]{36}$/i.test(id)))
       || new Set(input.accounts.map((row) => row.email.toLowerCase())).size !== 2) { fail('CONTENT_MISSING'); return result; }
     const before = await restoreManifest(db, durableCollections);
@@ -58,7 +59,7 @@ export async function checkRestoredAccounts(input, db) {
       // actual Docker/routes/TCP containment is checked before and after the run.
       await context.addInitScript(() => Object.defineProperty(navigator, 'onLine', { get: () => true }));
       try {
-        const user = await db.collection('user').findOne({ email: account.email.toLowerCase() });
+        const user = await db.collection('user').findOne({ email: account.email.toLowerCase(), name: `Playtest ${account.alias}`, emailVerified: true });
         const id = user?._id.toString();
         const owned = id && await db.collection('ownedCosmetics').countDocuments({ accountId: id });
         const equipped = id && await db.collection('equipment').countDocuments({ accountId: id, itemId: { $ne: null } });
