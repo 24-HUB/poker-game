@@ -533,11 +533,28 @@ Smoke passed. No additional emails or resets. Socket results were
 operator-reported. C's December 31 reset was outside the earlier window.
 Documentation only. Diff and local links checked. No pending code changes.
 
-Next, review the exception and refresh P1 before completing the
-[two-player worksheet](docs/releases/2026-10-19-m5-completion.md#two-player-release-worksheet)
-with two humans. Separate approval required for hosted gameplay and
-economy changes. R2/R3 methods and R4 remain pending. Keep G7.5
-publication and G7.6 on hold. Manual merge only.
+### Playtest E/F preparation — 2027-01-01
+
+A/B passwords unavailable after the saved-login check. Follow-up to
+[#89](https://github.com/24-HUB/poker-game/pull/89) on `codex/playtest-ef`,
+tool commit `5fc885c6`, [draft PR #90](https://github.com/24-HUB/poker-game/pull/90)
+to `dev`. Only this checkpoint pending at capture. Manual merge only.
+At 13:10 UTC, 17% remained in the five-hour window (reset Jan 1 17:39 UTC)
+and 87% weekly (reset Jan 8 12:39 UTC).
+
+**Preparation only.** The [operator tool](scripts/operations/README.md#one-time-friends-playtest-account-provisioning)
+derives E/F logins from one private Gmail input. No hosted creation,
+Atlas connection, email, reset or deployment. Preserve A–D.
+All five provisioning tests, typecheck, local encrypted restore and diff
+checks passed. After providing a clean commit and age on PATH, `pnpm check`
+hit one poker setup timeout (281/282 server tests passed). The separate
+poker rerun passed 23/23 and `pnpm build` passed. Check CI before merge.
+
+Next, wait for the operator to resume hosted work and arrange permitted
+Atlas access before any private dry run. Review A/B-specific pull recovery
+and restore checks before using E/F. Review the A1 exception and refresh
+P1 before scheduling two humans. Gameplay and economy changes require
+separate approval. R2–R4, G7.5 publication and G7.6 remain on hold.
 
 ### Two-player release preparation — 2027-01-01
 
