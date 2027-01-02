@@ -521,6 +521,33 @@ Section 19 supplies the detailed M0/M1 implementation plan. Review it before exe
 ## 18. Checkpoint and resumption notes
 ### Playtest E/F recovery checks — 2027-01-02
 
+#### E/F live window open — 2027-01-02 15:00 UTC
+
+`codex/live-ef-window`, draft for dev at `e23b6a57` (#93 merged, both
+CI runs passed). Last completed step was the 14:59:29 UTC pre-game audit.
+At 15:00 UTC, 3% five-hour remaining (reset 17:57 UTC), 72% weekly
+(reset Jan 9 04:59 UTC). Do not merge or deploy unrelated changes during play.
+
+Two humans confirmed the handoff. Operator approved live testing and one
+five-ticket pull per player. Original Render admission true, economy false,
+auto-deploy after CI. Changed only ECONOMY_WRITES_ENABLED to true via
+Save and deploy on poker-anime-gacha-server. Both flags read true.
+Worker e4cfba62, builds disabled. Render deploy dep-dcsh0snb9u1s73df3cag
+succeeded. Smoke initially 503 then ready. Read-only audit clean, one live
+lease epoch 65, no active memberships, migrations 1–7, catalogue matched.
+E/F verified with zero balances, revisions and progression. Temporary
+six-hour read user and single-IP access active. No hands or pulls verified yet.
+
+Next, obtain standings and balances after a normal end and exit. Reconcile
+with a fresh read-only audit before purchases. Follow the [worksheet](docs/releases/2026-10-19-m5-completion.md#two-player-release-worksheet)
+for E recovery and F ordinary pull. Never retry an uncertain purchase.
+Stop by Jan 3 00:40 Bangkok. After drain, restore ECONOMY_WRITES_ENABLED
+to false via Render Environment → Save and deploy. Leave admission true.
+Verify live deploy, flag readback, smoke and final audit. Confirm access
+cleanup. A local follow-up is scheduled. Restoration remains pending.
+
+#### Earlier checks
+
 `codex/ef-recovery-checks`, [PR #91](https://github.com/24-HUB/poker-game/pull/91)
 to `dev`, implementation `e12c096a`. Only checkpoint edits pending at capture.
 At 07:15 UTC, 86% remained for five hours (reset Jan 2 09:59 UTC)
