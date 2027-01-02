@@ -1,5 +1,44 @@
 # Remaining M5 execution — 2026-10-19
 
+## Playtest E/F hosted baseline — 2027-01-02 UTC
+
+[PR #91](https://github.com/24-HUB/poker-game/pull/91) merged at `cf2575e8`
+after [CI passed](https://github.com/24-HUB/poker-game/actions/runs/53264969921).
+This identifies the reviewed tools, not the running deployment.
+
+- The pre-creation read-only audit passed with 7 wallets, 22 ledger entries,
+  28 reward receipts, 15 hands, 3 daily earnings rows and one banner version.
+  Pulls, ownership, banner progress and equipment were empty.
+- After an availability check and operator confirmation, the transaction
+  reported two preverified users, two credentials and zero provisioning
+  emails. Both logins share one recovery inbox. Do not provision them again.
+  The initial readback looked up a string instead of an ObjectId for
+  `account.userId`. Corrected checks found one linked credential per player.
+- After an initial rejected login, the operator reported resetting E's
+  password. This is separate from provisioning and does not establish
+  provider send counts or a new recovery certification.
+- Chrome showed the expected display name before and after reload for each
+  player. E signed out and a reload showed no player details before F signed
+  in. Each had 0 tickets, 20 available to earn, Alice and Club default equipped,
+  and all six collectible avatars and six card backs marked unowned.
+  F remained signed in. Public smoke at 08:02 UTC returned 200 and ready.
+- At 08:02 UTC the read-only economy snapshot passed with zero mismatches.
+  Wallet count rose from 7 to 9. All other audited counts were unchanged.
+  A separate snapshot found one verified user per name, each with wallet
+  balance and revision zero and no daily earnings, ledger, reward or pull
+  receipts, ownership, equipment or banner progress. Global active participants
+  and active room memberships were both zero.
+- After operator approval, removed both six-hour database users and the
+  single current-IP entry added for this session. Atlas showed three other
+  database users, both Render ranges and the original setup entry remaining.
+  The provisioning role was pre-existing and remains unchanged. Future local
+  audits require newly approved read-only access.
+
+No play, purchase, deployment or economy setting change in this step.
+Before scheduling, review the A1 timing exception and refresh the
+[two-player worksheet](#two-player-release-worksheet). Obtain separate
+approval for the live window and global settings. Preserve A–D.
+
 ## G1–G3 read-only preflight — 2027-01-01 UTC
 
 **P1 partial. G1–G3 blocked before play.** The operator approved read-only

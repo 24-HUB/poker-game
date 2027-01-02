@@ -1,4 +1,22 @@
 # Checkpoint — Remaining phases through production
+## Playtest E/F hosted verification — 2027-01-02
+
+`codex/ef-hosted-baseline`, [PR #92](https://github.com/24-HUB/poker-game/pull/92)
+to `dev` after #91 merged at `cf2575e8`. Evidence commit `ed6bd1f6`.
+Only this checkpoint pending at capture. At 08:04 UTC, 22% remained
+for five hours (reset Jan 2 09:59 UTC) and 88% weekly (reset Jan 9 04:59 UTC).
+
+[Hosted evidence](docs/releases/2026-10-19-m5-completion.md#playtest-ef-hosted-baseline--2027-01-02-utc)
+confirms E/F created, linked credentials checked with corrected ID types,
+Chrome sign-ins and reloads, zero progression, public smoke and two clean
+economy audits. Temporary users and today's IP entry removed. Do not
+reprovision. Documentation only. Diff checked, no application tests.
+
+Next, review CI and merge manually. Before G1–G3, review the A1 timing
+exception, refresh P1 and the two-player worksheet, arrange fresh approved
+read-only access and confirm two human players. Obtain separate approval
+for gameplay and global economy changes. R2–R4 and G7.5–G7.6 remain open.
+
 ## Playtest E/F recovery checks — 2027-01-02
 
 `codex/ef-recovery-checks`, [PR #91](https://github.com/24-HUB/poker-game/pull/91)
