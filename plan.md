@@ -519,6 +519,25 @@ Implementation prerequisites are concrete: prove the Cloudflare frontend/runtime
 Section 19 supplies the detailed M0/M1 implementation plan. Review it before execution. Build subsequent milestones sequentially, each with a usable frontend slice and its acceptance evidence. Keep all future implementation on a separate development branch so this planning branch retains its single-file purpose. This design task creates no application code, provider accounts, deployed resources, or paid subscriptions.
 
 ## 18. Checkpoint and resumption notes
+### Playtest E/F recovery checks — 2027-01-02
+
+`codex/ef-recovery-checks`, [PR #91](https://github.com/24-HUB/poker-game/pull/91)
+to `dev`, implementation `e12c096a`. Only checkpoint edits pending at capture.
+At 07:15 UTC, 86% remained for five hours (reset Jan 2 09:59 UTC)
+and 98% weekly (reset Jan 9 04:59 UTC).
+
+The pull runner and isolated restore now require E/F. After correcting
+an import path, `pnpm check` passed including 8 operator tests, 10 restore
+and cleanup tests, 177 web tests, 282 server tests and production builds.
+The local encrypted rehearsal rejected swapped logins. PowerShell parsing
+and diff checks passed. No hosted data, mail, gameplay or deployment.
+
+Next, review CI and merge manually. When the operator is ready, arrange
+approved read-only Atlas access and review the [E/F dry run](scripts/operations/README.md#one-time-friends-playtest-account-provisioning).
+Keep credentials private. Preserve A–D. Obtain separate approval for creation
+and live play. Review the A1 exception and refresh P1 before scheduling two
+players. R2–R4 and G7.5–G7.6 remain open.
+
 ### G1–G3 preflight — 2027-01-01
 
 Branch `codex/g1-g3-preflight`, [draft PR #89](https://github.com/24-HUB/poker-game/pull/89)
