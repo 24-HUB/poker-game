@@ -6,13 +6,16 @@ sessions and unchanged progression. Final socket results were reported
 by the operator. C's December 31 delivery and reset fell outside the
 approved window. Retain this exception for review before gameplay.
 
-**Next hosted work · blocked.** The [two-player worksheet](releases/2026-10-19-m5-completion.md#two-player-release-worksheet)
-requires a P1 refresh, two humans and separate approval. Use the existing
+**G1–G3 blocked · 2027-01-01 Bangkok.** [Read-only preflight](releases/2026-10-19-m5-completion.md#g1g3-read-only-preflight--2027-01-01-utc)
+confirmed the A/B baseline. Passwords are unavailable and the full
+read-only audit lacks connection access. No reset or account substitution.
+The [two-player worksheet](releases/2026-10-19-m5-completion.md#two-player-release-worksheet)
+requires refreshed deployment evidence, two humans and separate approval. Use the existing
 public app for G1–G3. Keep G7.5 on hold pending the hosted backup drill.
 R4 needs real earned purchases. Controlled overlap, lost settlement
 acknowledgement and runtime database isolation still lack approved methods.
 
-**P1 on hold · 2026-12-26 Bangkok.** See the [hosted inventory and recovery sequence](releases/2026-10-19-m5-completion.md#p1-hosted-refresh--2026-12-26-bangkok).
+**Historical P1 hold · 2026-12-26 Bangkok.** See the [hosted inventory and recovery sequence](releases/2026-10-19-m5-completion.md#p1-hosted-refresh--2026-12-26-bangkok).
 Atlas recovered from an inactivity pause. Render deployed #79 automatically
 after CI and public readiness recovered. Godot still returns 404. Recheck
 health, artifacts and projected data before any approved live window.

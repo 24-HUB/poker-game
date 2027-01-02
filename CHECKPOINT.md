@@ -1,4 +1,25 @@
 # Checkpoint — Remaining phases through production
+## G1–G3 preflight — 2027-01-01
+
+Branch `codex/g1-g3-preflight`, [draft PR #89](https://github.com/24-HUB/poker-game/pull/89)
+against `dev` at `239eb2ce`. Evidence commit `a6eb36c8`. Only this
+checkpoint update pending at capture. Manual review and merge.
+
+[Read-only inventory](docs/releases/2026-10-19-m5-completion.md#g1g3-read-only-preflight--2027-01-01-utc)
+confirmed public smoke, hosting settings, empty rooms by active membership
+and two verified zero-balance accounts. Economy writes remain off.
+Whitespace check passed. Documentation only, no application tests or play.
+The operator lacks both passwords and the snapshot audit has no approved
+connection from this host.
+
+Next, check privately for saved A/B logins. If absent, review a distinct
+two-player account plan including runner and restore checks. Preserve A/B
+and C/D. No resets or mail. Arrange read-only audit access and refresh
+the worksheet before seeking approval for live play.
+
+At 12:56 UTC, 29% remained for five hours (reset Jan 1 17:39 UTC)
+and 89% weekly (reset Jan 8 12:39 UTC).
+
 ## A1 functional closeout — 2027-01-01
 
 `codex/a1-closeout`, evidence `b89a37ae` after #87 merged,
