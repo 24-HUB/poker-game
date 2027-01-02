@@ -5,6 +5,21 @@ import test from 'node:test';
 import { createServer } from 'node:http';
 
 const moduleUrl = new URL('./pull-response-loss.mjs', import.meta.url);
+test('hosted recovery accepts only E/F and checks the signed-in name before the wallet', async () => {
+  const { runPullResponseLoss, HOSTED_ORIGIN, ARM_PHRASE } = await import(moduleUrl);
+  for (const alias of ['A', 'B', 'C', 'D', 'E', 'F', 'EF']) {
+    const reads = [];
+    const page = { url: () => HOSTED_ORIGIN, evaluate: async (_, path) => {
+      reads.push(path);
+      return { displayName: alias === 'E' ? 'Playtest F' : 'Playtest E' };
+    } };
+    const report = await runPullResponseLoss(page, { mode: 'hosted', origin: HOSTED_ORIGIN,
+      confirmation: ARM_PHRASE, expectedDisplayName: `Playtest ${alias}` });
+    const allowed = ['E', 'F'].includes(alias);
+    assert.deepEqual(reads, allowed ? ['/api/me'] : []);
+    assert.deepEqual(report.mismatches, [allowed ? 'IDENTITY_MISMATCH' : 'TARGET_REJECTED']);
+  }
+});
 test('rejects unknown and credential-bearing targets', async () => {
   const { validateTarget } = await import(moduleUrl);
   for (const target of ['https://evil.invalid', 'https://secret:secret@poker-game.nearyou1474.workers.dev',

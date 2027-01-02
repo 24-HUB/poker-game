@@ -67,7 +67,7 @@ receipt references private. Record sanitized outcomes in this file.
 
 1. Review the [A1 closeout and timing exception](#a1-closeout--2027-01-01-utc).
    Record the release review decision ___ and refreshed P1 evidence ___.
-2. Confirm two humans with access to **Playtest A** and **Playtest B**.
+2. Confirm two humans with access to **Playtest E** and **Playtest F**.
    The [recovery runner](../../apps/web/scripts/operators/hosted-pull-recovery.mjs)
    checks those names. Do not substitute mail probes C/D. Use the existing
    app at `https://poker-game.nearyou1474.workers.dev`. This run cannot
@@ -85,7 +85,7 @@ receipt references private. Record sanitized outcomes in this file.
 | Atlas target, schema, catalogue, available storage and provider quotas | ___ |
 | Actual admission, economy and deployment settings, approved changes and restoration | ___ |
 | One authority, no unrelated players, drain evidence and smoke | ___ |
-| Read-only audit access, A/B balances, revisions, UTC allowance and inventory | ___ |
+| Read-only audit access, E/F balances, revisions, UTC allowance and inventory | ___ |
 
 Economy writes are global. The [Blueprint](../../render.yaml) defaults
 to disabled. Read back the actual settings. After approval and drain,

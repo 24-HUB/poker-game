@@ -1,3 +1,4 @@
+import { playtestAliases } from '../../../scripts/operations/playtest-pair.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { pullReceiptSchema, pullRequestSchema } from '@poker/contracts';
 
@@ -18,7 +19,7 @@ const report = (result, mismatches, committed = false, sameReceipt = false, sing
 export async function runPullResponseLoss(page, options) {
   try { validateTarget(options.origin, options.mode); } catch { return report('blocked', ['TARGET_REJECTED']); }
   if (options.confirmation !== ARM_PHRASE || !options.expectedDisplayName
-    || options.mode === 'hosted' && !['Playtest A', 'Playtest B'].includes(options.expectedDisplayName)) return report('blocked', ['TARGET_REJECTED']);
+    || options.mode === 'hosted' && !playtestAliases.some((alias) => options.expectedDisplayName === `Playtest ${alias}`)) return report('blocked', ['TARGET_REJECTED']);
   const origin = new URL(options.origin).origin;
   const read = async (path) => page.evaluate(async (path) => {
     const response = await fetch(path, { cache: 'no-store', redirect: 'error' });

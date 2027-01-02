@@ -18,11 +18,11 @@ try {
   Object.assign(process.env, { NODE_ENV: 'test', PUBLIC_ORIGIN: 'http://127.0.0.1:3100', BETTER_AUTH_SECRET: randomBytes(32).toString('hex'),
     REGISTRATION_INVITE_CODE_SHA256: createHash('sha256').update('disposable-only').digest('hex'), ACCOUNT_EMAIL_TRANSPORT: 'memory', ACCOUNT_RECOVERY_ENFORCED: 'true' });
   const auth = await createPokerAuth(db, client), accounts = [];
-  for (const alias of ['A', 'B']) {
+  for (const alias of ['E', 'F']) {
     const email = `restore-${alias.toLowerCase()}@fixture.invalid`, password = randomBytes(32).toString('hex');
     const response = await auth.handler(new Request('http://127.0.0.1:3100/api/auth/sign-up/email', { method: 'POST',
       headers: { origin: 'http://127.0.0.1:3100', 'content-type': 'application/json' },
-      body: JSON.stringify({ name: `Restore ${alias}`, email, password, registrationCode: 'disposable-only' }) }));
+      body: JSON.stringify({ name: `Playtest ${alias}`, email, password, registrationCode: 'disposable-only' }) }));
     if (!response.ok) throw new Error();
     const id = (await response.json()).user.id;
     await db.collection('user').updateOne({ _id: new ObjectId(id) }, { $set: { emailVerified: true } });

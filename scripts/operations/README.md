@@ -5,7 +5,7 @@
 Use only in a separately approved gameplay/economy window after the reviewed
 tooling is merged and its candidate is compatible with the deployed API.
 Run `node apps/web/scripts/operators/hosted-pull-recovery.mjs` from the repository
-root in an interactive terminal. It accepts **no arguments**. Select A or B and
+root in an interactive terminal. It accepts **no arguments**. Select E or F and
 type `WITHHOLD ONE 5-TICKET PULL RESPONSE` at its prompt. Sign in privately in its
 ephemeral headed browser, open Pulls, and press Enter in the terminal. Wait for
 **Armed** before clicking the single five-ticket Open button exactly once.
@@ -59,7 +59,7 @@ The test uses generated local accounts, encryption and namespaces only. It accep
 no URI/archive environment override. The PowerShell 7 wrapper separately requires
 `RESTORE ARCHIVE INTO ISOLATED LOCAL RUNNER`, reviewed image SHA, encrypted archive
 path/checksum, encrypted manifest path and existing local age identity path. It
-asks A/B logins, backed-up passwords and original purchase request IDs through
+asks E/F logins, backed-up passwords and original purchase request IDs through
 masked prompts and sends them through stdin. age and Docker must be installed.
 No source database URI is accepted. No real archive is read by the agent.
 
@@ -90,16 +90,16 @@ containment and failed external TCP access are checked again after the browser r
 Only an `ok: true` result can support archive certification. Also record archive
 quiescence time, actual loss window, elapsed time to a local safe-reopen decision,
 and source controls restored/read back under the approved reopening procedure.
-A missing A/B purchase or any blocked check leaves R4 open. Retain the previous
-good backup. The October 17 archive predates A/B and cannot certify their progression.
+A missing E/F purchase or any blocked check leaves R4 open. Retain the previous
+good backup. The October 17 archive predates E/F and cannot certify their progression.
 
 ## One-time friends playtest account provisioning
 
 **E/F preparation only, 2027-01-01.** These commands are for a future
 approved session. Do not connect to Atlas or create hosted accounts now.
 The original A/B creation path is retired. Preserve A/B and the C/D mail
-probes. The hosted pull and restore tools still expect A/B and require
-separate review before E/F can be used for those checks.
+probes. The recovery and restore checks accept only E/F. Restore requires
+each verified login to match its Playtest display name and original receipt.
 
 This operator-only helper creates **two new preverified accounts** for the existing
 `poker_g / Cluster0 / poker_playtest` target. The source hostname is pinned to the
