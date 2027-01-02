@@ -58,14 +58,20 @@ Retain this exception for release review. No further mail tests planned.
 
 ## Two-player release worksheet
 
-**Prepared 2026-12-31.** See the [entry blockers](#g1g3-read-only-preflight--2027-01-01-utc).
+**Updated 2027-01-02.** Use the [shared-computer instructions](two-player-shared-computer.md)
+for two humans in separate Chrome profiles. The operator accepted the
+[A1 functional evidence](#a1-closeout--2027-01-01-utc) for this test and
+retained the timing exception. The late reset remains outside the approved
+window. The prior socket results remain operator-reported.
 No live action is authorized by this worksheet. Keep the filled copy and
 receipt references private. Record sanitized outcomes in this file.
 
 ### Before booking play
 
-1. Review the [A1 closeout and timing exception](#a1-closeout--2027-01-01-utc).
-   Record the release review decision ___ and refreshed P1 evidence ___.
+1. Refresh P1 immediately before entry. Record time and evidence ___.
+   The earlier E/F account checks in [PR #92](https://github.com/24-HUB/poker-game/pull/92)
+   used temporary access that has since been removed. Do not recreate the
+   game accounts. Arrange fresh authorized audit access.
 2. Confirm two humans with access to **Playtest E** and **Playtest F**.
    The [recovery runner](../../apps/web/scripts/operators/hosted-pull-recovery.mjs)
    checks those names. Do not substitute mail probes C/D. Use the existing
