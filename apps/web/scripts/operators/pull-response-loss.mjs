@@ -1,4 +1,4 @@
-import { playtestAliases } from '../../../scripts/operations/playtest-pair.mjs';
+import { playtestAliases } from '../../../../scripts/operations/playtest-pair.mjs';
 import { isDeepStrictEqual } from 'node:util';
 import { pullReceiptSchema, pullRequestSchema } from '@poker/contracts';
 

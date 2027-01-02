@@ -1,4 +1,4 @@
-import { playtestAliases } from '../../../scripts/operations/playtest-pair.mjs';
+import { playtestAliases } from '../../../../scripts/operations/playtest-pair.mjs';
 import { createInterface } from 'node:readline/promises';
 import { ARM_PHRASE, HOSTED_ORIGIN, runPullResponseLoss } from './pull-response-loss.mjs';
 import { finishRecoveryBrowser, launchRecoveryBrowser } from './recovery-browser.mjs';
